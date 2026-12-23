@@ -8,8 +8,10 @@ import { ResumeInsightPanel } from "@/components/resume/resume-insight";
 import { ResumeLatestDiff } from "@/components/resume/resume-revision-diff";
 import { ResumeLibrary } from "@/components/resume/resume-library";
 import { ResumeTextPanel } from "@/components/resume/resume-text-panel";
-import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { inspectResume } from "@/lib/resume/inspect";
 import { verdictLabel } from "@/lib/match/score";
 import {
@@ -62,6 +64,7 @@ async function ResumeContent() {
           (keyword) => !resume.text.toLowerCase().includes(keyword.toLowerCase()),
         )
       : [];
+  const compareTarget = analyses.length > 1 ? analyses[1] : null;
 
   return (
     <div className="grid gap-6">
@@ -123,23 +126,35 @@ async function ResumeContent() {
           />
 
           {latest ? (
-            <section className="overflow-hidden rounded-2xl border border-border bg-card">
-              <header className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-base font-semibold tracking-[-0.03em]">Last opening</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <CardTitle>Last opening</CardTitle>
+                  <CardDescription>
                     {latest.jobTitle || "Job opening"}
                     {latest.company ? ` · ${latest.company}` : ""} · {latest.score} ·{" "}
                     {verdictLabel(latest.verdict)}
-                  </p>
+                  </CardDescription>
                 </div>
-                <Button asChild variant="outline" className="h-10">
-                  <Link href={`/analyses/${latest.id}`} prefetch={true}>
-                    Open result
-                  </Link>
-                </Button>
-              </header>
-              <div className="px-5 py-4">
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" className="h-10">
+                    <Link href={`/analyses/${latest.id}`} prefetch={true}>
+                      Open result
+                    </Link>
+                  </Button>
+                  {compareTarget ? (
+                    <Button asChild variant="outline" className="h-10">
+                      <Link
+                        href={`/analyses/compare?left=${latest.id}&right=${compareTarget.id}`}
+                        prefetch={true}
+                      >
+                        Diff openings
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent>
                 {stillMissing.length > 0 ? (
                   <>
                     <p className="text-sm text-muted-foreground">
@@ -147,11 +162,8 @@ async function ResumeContent() {
                     </p>
                     <ul className="mt-3 flex flex-wrap gap-2">
                       {stillMissing.slice(0, 8).map((keyword) => (
-                        <li
-                          key={keyword}
-                          className="rounded-full border border-border px-3 py-1 text-sm"
-                        >
-                          {keyword}
+                        <li key={keyword}>
+                          <Badge variant="outline">{keyword}</Badge>
                         </li>
                       ))}
                     </ul>
@@ -161,8 +173,8 @@ async function ResumeContent() {
                     The last comparison did not leave missing keywords on this resume.
                   </p>
                 )}
-              </div>
-            </section>
+              </CardContent>
+            </Card>
           ) : null}
         </>
       ) : null}

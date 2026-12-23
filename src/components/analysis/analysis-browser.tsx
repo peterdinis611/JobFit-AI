@@ -25,6 +25,7 @@ import {
   type FilterFn,
 } from "@tanstack/react-table";
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
+import { ScoreMeter } from "@/components/analysis/score-meter";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { SortHeader } from "@/components/table/sort-header";
 import { TablePager } from "@/components/table/table-pager";
@@ -43,6 +44,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Table,
   TableBody,
@@ -191,6 +194,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("score", {
           header: "Score",
           sortFn: "basic",
+          cell: ({ row }) => <ScoreMeter score={row.original.score} />,
         }),
         helper.accessor("verdict", {
           header: "Verdict",
@@ -309,7 +313,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
       <div className="rounded-2xl border border-dashed border-border px-5 py-10 text-center">
         <p className="font-medium">No openings checked yet</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Save a resume and paste the first job opening. The score and verdict stay here.
+          Save a resume PDF and check the first job opening. Scores and diffs stay here.
         </p>
         <Button asChild className="mt-5 h-10">
           <Link href="/dashboard" prefetch={true}>
@@ -337,34 +341,40 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
               <HotkeyLabel hotkey="Mod+K" />
             </span>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <ToggleGroup
+            type="single"
+            value={verdict}
+            onValueChange={(value) => {
+              if (value) setVerdict(value as typeof verdict);
+            }}
+            variant="outline"
+            className="flex-wrap"
+          >
             {verdictFilters.map((filter) => (
-              <Button
-                key={filter.id}
-                type="button"
-                variant={verdict === filter.id ? "default" : "outline"}
-                className="h-10"
-                onClick={() => setVerdict(filter.id)}
-              >
+              <ToggleGroupItem key={filter.id} value={filter.id} className="h-10 gap-2 px-3">
                 {filter.label}
                 <HotkeyLabel hotkey={filter.hotkey} />
-              </Button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <Separator />
+        <ToggleGroup
+          type="single"
+          value={status}
+          onValueChange={(value) => {
+            if (value) setStatus(value as typeof status);
+          }}
+          variant="outline"
+          size="sm"
+          className="flex-wrap"
+        >
           {statusFilters.map((filter) => (
-            <Button
-              key={filter.id}
-              type="button"
-              variant={status === filter.id ? "secondary" : "ghost"}
-              className="h-9"
-              onClick={() => setStatus(filter.id)}
-            >
+            <ToggleGroupItem key={filter.id} value={filter.id} className="px-3">
               {filter.label}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
 
       {picked.length > 0 ? (

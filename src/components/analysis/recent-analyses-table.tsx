@@ -13,6 +13,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { ScoreMeter } from "@/components/analysis/score-meter";
 import { SortHeader } from "@/components/table/sort-header";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -61,6 +62,7 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("score", {
           header: "Score",
           sortFn: "basic",
+          cell: ({ row }) => <ScoreMeter score={row.original.score} />,
         }),
         helper.accessor("verdict", {
           header: "Verdict",

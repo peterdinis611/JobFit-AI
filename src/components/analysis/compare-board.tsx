@@ -23,6 +23,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { applicationStatusLabel } from "@/lib/application-status";
 import { diffLists } from "@/lib/diff/sets";
@@ -148,12 +149,47 @@ export function CompareBoard({
         <ScoreRail analysis={right} side="Right" />
       </section>
 
-      <Tabs defaultValue="keywords">
+      <Separator />
+
+      <Tabs defaultValue="jobs">
         <TabsList>
-          <TabsTrigger value="keywords">Keyword diff</TabsTrigger>
-          <TabsTrigger value="jobs">Job text</TabsTrigger>
+          <TabsTrigger value="jobs">Opening text</TabsTrigger>
+          <TabsTrigger value="summary">Summary</TabsTrigger>
+          <TabsTrigger value="keywords">Keywords</TabsTrigger>
           <TabsTrigger value="resume">Resume snapshot</TabsTrigger>
         </TabsList>
+        <TabsContent value="jobs" className="pt-4">
+          <article className="overflow-hidden rounded-2xl border border-border bg-card">
+            <header className="border-b border-border px-5 py-4">
+              <h2 className="text-base font-semibold tracking-[-0.03em]">Opening text diff</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Line and word changes between the two pasted job openings.
+              </p>
+            </header>
+            <TextDiffView
+              leftLabel={openingTitle(left)}
+              rightLabel={openingTitle(right)}
+              leftText={left.jobText}
+              rightText={right.jobText}
+            />
+          </article>
+        </TabsContent>
+        <TabsContent value="summary" className="pt-4">
+          <article className="overflow-hidden rounded-2xl border border-border bg-card">
+            <header className="border-b border-border px-5 py-4">
+              <h2 className="text-base font-semibold tracking-[-0.03em]">Fit summary diff</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                How the written verdict changed from the left opening to the right opening.
+              </p>
+            </header>
+            <TextDiffView
+              leftLabel={openingTitle(left)}
+              rightLabel={openingTitle(right)}
+              leftText={`${left.result.headline}\n\n${left.result.summary}`}
+              rightText={`${right.result.headline}\n\n${right.result.summary}`}
+            />
+          </article>
+        </TabsContent>
         <TabsContent value="keywords" className="grid gap-4 pt-4">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-muted-foreground">
@@ -191,22 +227,6 @@ export function CompareBoard({
               <KeywordColumn title="Right only" items={missing.onlyRight} empty="The right opening has no unique gaps." tone="right" />
             </div>
           </div>
-        </TabsContent>
-        <TabsContent value="jobs" className="pt-4">
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border px-5 py-4">
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Opening text diff</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Line and word changes from the left opening to the right opening.
-              </p>
-            </header>
-            <TextDiffView
-              leftLabel={openingTitle(left)}
-              rightLabel={openingTitle(right)}
-              leftText={left.jobText}
-              rightText={right.jobText}
-            />
-          </article>
         </TabsContent>
         <TabsContent value="resume" className="pt-4">
           <article className="overflow-hidden rounded-2xl border border-border bg-card">
