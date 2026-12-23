@@ -1,0 +1,212 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { authAction } from "@/lib/safe-action";
+import { analyzeMatch } from "@/lib/match/analyze";
+import { extractResume } from "@/lib/match/extract-resume";
+import { applicationStatuses } from "@/lib/application-status";
+import { getAnalysis, getProfile, getResume } from "@/lib/workspace";
+import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
+import {
+  deleteAnalysis,
+  renameResume,
+  restoreResumeRevision,
+  saveAnalysis,
+  saveResume,
+  setActiveResume,
+  updateAnalysisTracking,
+} from "@/lib/workspace";
+
+const resumeFileSchema = z
+  .custom<File>((value) => typeof File !== "undefined" && value instanceof File)
+  .optional();
+
+function resumeMimeType(file: File) {
+  if (file.type) return file.type;
+  return file.name.toLowerCase().endsWith(".pdf")
+    ? "application/pdf"
+    : "application/octet-stream";
+}
+
+const resumeSchema = z.object({
+  resume: resumeFileSchema,
+  label: z.string().trim().max(80).optional(),
+  resumeId: z.uuid().optional(),
+  asNew: z.boolean().optional(),
+  after: z.enum(["onboarding"]).optional(),
+});
+
+const matchSchema = z.object({
+  jobTitle: z.string().trim().max(120).optional(),
+  company: z.string().trim().max(120).optional(),
+  jobText: z.string().trim().min(80, "Paste the job opening, at least a few paragraphs."),
+  resumeId: z.uuid().optional(),
+});
+
+const deleteSchema = z.object({
+  id: z.uuid(),
+});
+
+export const saveResumeAction = authAction
+  .inputSchema(resumeSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const file = parsedInput.resume;
+    if (!file || file.size === 0) {
+      throw new Error("Upload a PDF resume.");
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const mimeType = resumeMimeType(file);
+    const extracted = await extractResume(
+      new File([buffer], file.name, { type: mimeType }),
+    );
+    await saveResume(ctx.user.id, {
+      ...extracted,
+      label: parsedInput.label,
+      resumeId: parsedInput.resumeId,
+      asNew: parsedInput.asNew,
+      mimeType: "application/pdf",
+      fileBase64: buffer.toString("base64"),
+      source: "upload",
+      note: parsedInput.asNew ? "Saved as a new resume version." : "Replaced from an uploaded PDF.",
+    });
+
+    refreshProfileCache(ctx.user.id);
+    if (parsedInput.after === "onboarding") redirect("/onboarding");
+    return { ok: true };
+  });
+
+export const runMatchAction = authAction
+  .inputSchema(matchSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const profile = await getProfile(ctx.user.id);
+    const resume = parsedInput.resumeId
+      ? await getResume(ctx.user.id, parsedInput.resumeId)
+      : profile.resume;
+    if (!resume?.text) {
+      throw new Error("Save a resume first.");
+    }
+    if (parsedInput.resumeId) {
+      await setActiveResume(ctx.user.id, resume.id);
+    }
+
+    const result = await analyzeMatch({
+      cvText: resume.text,
+      jobText: parsedInput.jobText,
+      jobTitle: parsedInput.jobTitle,
+      company: parsedInput.company,
+    });
+
+    const id = await saveAnalysis(ctx.user.id, {
+      resumeId: resume.id,
+      jobTitle: parsedInput.jobTitle || result.roleTitle,
+      company: parsedInput.company || result.company,
+      jobText: parsedInput.jobText,
+      cvText: resume.text,
+      score: result.score,
+      verdict: result.verdict,
+      result,
+    });
+
+    refreshProfileCache(ctx.user.id);
+    refreshAnalysesCache(ctx.user.id, id);
+    redirect(`/analyses/${id}`);
+  });
+
+export const deleteAnalysisAction = authAction
+  .inputSchema(deleteSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    await deleteAnalysis(ctx.user.id, parsedInput.id);
+    refreshAnalysesCache(ctx.user.id, parsedInput.id);
+    return { ok: true };
+  });
+
+export const setActiveResumeAction = authAction
+  .inputSchema(z.object({ resumeId: z.uuid() }))
+  .action(async ({ parsedInput, ctx }) => {
+    await setActiveResume(ctx.user.id, parsedInput.resumeId);
+    refreshProfileCache(ctx.user.id);
+    return { ok: true };
+  });
+
+export const renameResumeAction = authAction
+  .inputSchema(z.object({ resumeId: z.uuid(), label: z.string().trim().min(1).max(80) }))
+  .action(async ({ parsedInput, ctx }) => {
+    await renameResume(ctx.user.id, parsedInput.resumeId, parsedInput.label);
+    refreshProfileCache(ctx.user.id);
+    return { ok: true };
+  });
+
+export const restoreResumeRevisionAction = authAction
+  .inputSchema(z.object({ revisionId: z.uuid() }))
+  .action(async ({ parsedInput, ctx }) => {
+    await restoreResumeRevision(ctx.user.id, parsedInput.revisionId);
+    refreshProfileCache(ctx.user.id);
+    return { ok: true };
+  });
+
+export const applyResumeFixAction = authAction
+  .inputSchema(z.object({ analysisId: z.uuid(), fix: z.string().trim().min(8).max(500) }))
+  .action(async ({ parsedInput, ctx }) => {
+    const analysis = await getAnalysis(ctx.user.id, parsedInput.analysisId);
+    if (!analysis) throw new Error("That analysis is no longer available.");
+    const profile = await getProfile(ctx.user.id);
+    const resume =
+      (analysis.resumeId ? await getResume(ctx.user.id, analysis.resumeId) : null) ??
+      profile.resume;
+    if (!resume?.text) throw new Error("Save a resume first.");
+
+    const fix = parsedInput.fix.trim();
+    const nextText = resume.text.includes(fix)
+      ? resume.text
+      : `${resume.text.trim()}\n\n${fix}`.slice(0, 40000);
+
+    await saveResume(ctx.user.id, {
+      resumeId: resume.id,
+      filename: resume.filename,
+      text: nextText,
+      source: "apply-fix",
+      note: fix,
+    });
+
+    const result = await analyzeMatch({
+      cvText: nextText,
+      jobText: analysis.jobText,
+      jobTitle: analysis.jobTitle,
+      company: analysis.company,
+    });
+    const id = await saveAnalysis(ctx.user.id, {
+      resumeId: resume.id,
+      jobTitle: analysis.jobTitle,
+      company: analysis.company,
+      jobText: analysis.jobText,
+      cvText: nextText,
+      score: result.score,
+      verdict: result.verdict,
+      result,
+    });
+
+    refreshProfileCache(ctx.user.id);
+    refreshAnalysesCache(ctx.user.id, id);
+    redirect(`/analyses/${id}`);
+  });
+
+export const updateAnalysisTrackingAction = authAction
+  .inputSchema(
+    z.object({
+      id: z.uuid(),
+      status: z.enum(applicationStatuses),
+      notes: z.string().max(2000),
+      appliedAt: z.string().optional(),
+    }),
+  )
+  .action(async ({ parsedInput, ctx }) => {
+    await updateAnalysisTracking(ctx.user.id, parsedInput.id, {
+      status: parsedInput.status,
+      notes: parsedInput.notes.trim(),
+      appliedAt: parsedInput.appliedAt?.trim() ? parsedInput.appliedAt : null,
+    });
+    refreshAnalysesCache(ctx.user.id, parsedInput.id);
+    return { ok: true };
+  });

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/": {
+      "targetKind": "existing-ui",
+      "projectId": "215388d1-77a6-418f-892a-6d913139b687",
+      "baselineDraftId": "41f86e06-984f-48e9-9625-9a5d196dc475",
+      "activeDraftId": "45d20b44-0762-42e4-9bd3-9861a69918aa",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "706e43ed-4794-4723-8f75-f647cd2003b6",
+        "f6fcb295-89b4-4227-8ad6-a8532dda8491"
+      ],
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/app/page.tsx",
+        "src/components/landing-header.tsx",
+        "src/components/brand-mark.tsx",
+        "src/components/theme-toggle.tsx",
+        "src/components/ui/button.tsx",
+        "src/components/ui/sheet.tsx",
+        "src/app/layout.tsx",
+        "src/app/globals.css"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "61b5dfc556ff16b228fda30d2f3505abe235da2bf538cab455378ee3682bcf56",
+        "src/app/page.tsx": "4ffc0ba367a20b2791aee5665fec7553b022d85f421fc80e20afe2ac0a1a3c55",
+        "src/components/landing-header.tsx": "990897a57d2f8ac2bd3a8347b3bb160a38bad42534e96dde36b6e3fade128428",
+        "src/components/brand-mark.tsx": "3c9822c52a74393a2dec8f6f8029ab47f21fbfb92b69ea7524af1e48477ca25b",
+        "src/components/theme-toggle.tsx": "bbb4d44ab7d3fa3c74acf97529e5c8f1c42d02b3311d8763711ba31b7b927205",
+        "src/components/ui/button.tsx": "8e9e30f04208756504ddf4ff32c9f52f0920b440e5be627c77f0541a42f6fcbc",
+        "src/components/ui/sheet.tsx": "9af6a0da7258746624346506c3ff98c9e300ceb10ef17ca079a1c8c5d5090814",
+        "src/app/layout.tsx": "444f80d11650df41c8888d7f38968a5b348340bcaad4aa422948d942fb3b427c",
+        "src/app/globals.css": "83833ccf2dd1fdc9eb2a79cff7a3a5557e24a73b667e837780c163141888c73f"
+      },
+      "components": [
+        {
+          "name": "BrandMark",
+          "id": "3bf3e3a3-f5d9-4d82-b002-c395f84894aa",
+          "sourcePath": "src/components/brand-mark.tsx"
+        },
+        {
+          "name": "LandingHeader",
+          "id": "9b1ecde0-3f74-4931-900b-ba3f28aa85a1",
+          "sourcePath": "src/components/landing-header.tsx"
+        }
+      ],
+      "drafts": {
+        "3c5c2873-e5da-47ab-9a0c-46ace4ffcf40": {
+          "title": "Fits Landing Page Reproduction",
+          "visualDirection": "current paper-sheet landing",
+          "currentVersion": 1
+        },
+        "9d5c6f5d-bd29-4a16-9df9-8b93f55f1a80": {
+          "title": "Fits Night Studio Landing",
+          "visualDirection": "night studio score-first",
+          "parentDraftId": "3c5c2873-e5da-47ab-9a0c-46ace4ffcf40",
+          "currentVersion": 3
+        },
+        "92ae8968-df75-4740-8d97-8f75d7a7f2ea": {
+          "title": "Fits - Night Studio Redesign",
+          "visualDirection": "night studio comparison workspace",
+          "parentDraftId": "3c5c2873-e5da-47ab-9a0c-46ace4ffcf40",
+          "currentVersion": 1
+        },
+        "41f86e06-984f-48e9-9625-9a5d196dc475": {
+          "title": "Fits — Night Studio Landing",
+          "visualDirection": "pixel-perfect night studio landing reproduction",
+          "currentVersion": 1
+        },
+        "45d20b44-0762-42e4-9bd3-9861a69918aa": {
+          "title": "jobfitAI light marketing landing",
+          "visualDirection": "light Indeed-inspired jobfitAI marketing landing",
+          "parentDraftId": "41f86e06-984f-48e9-9625-9a5d196dc475",
+          "currentVersion": 2
+        }
+      },
+      "updatedAt": "2026-12-23T16:29:22Z"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+import { generateText, NoObjectGeneratedError, NoOutputGeneratedError, Output } from "ai";
+import { localMatch } from "@/lib/match/local";
+import { matchSchema, scoreVerdict, type MatchResult } from "@/lib/match/score";
+
+const MODEL = "google/gemini-3.8-flash";
+
+export async function analyzeMatch(input: {
+  cvText: string;
+  jobText: string;
+  jobTitle?: string;
+  company?: string;
+}): Promise<MatchResult> {
+  try {
+    const { output } = await generateText({
+      model: MODEL,
+      output: Output.object({
+        name: "ResumeJobMatch",
+        description: "Comparison of a resume against a job opening",
+        schema: matchSchema,
+      }),
+      prompt: [
+        "You are a strict but fair career analyst. Write in English.",
+        "Compare the resume with the job. Judge only what is in the texts.",
+        "Do not invent experience, companies, years, or skills that are not on the resume.",
+        "score is 0 to 100 based on real overlap between requirements and proven experience.",
+        "verdict: fit from 75, partial from 50, otherwise miss.",
+        "coverLetter should be first person, 120 to 180 words, specific, and free of cliches.",
+        "cvFixes should be concrete sentences for adapting the resume to this job.",
+        "improvements should be prioritized, specific tips that improve this resume for this job.",
+        "keepAsIs should name strong parts of the resume that should not be removed or weakened.",
+        "Never recommend adding an unproven skill. Say to add it only if the candidate truly has it.",
+        input.jobTitle ? `Role title from the user: ${input.jobTitle}` : "",
+        input.company ? `Company from the user: ${input.company}` : "",
+        "--- RESUME ---",
+        input.cvText.slice(0, 30000),
+        "--- JOB ---",
+        input.jobText.slice(0, 20000),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    });
+
+    const parsed = matchSchema.parse(output);
+    return {
+      ...parsed,
+      verdict: scoreVerdict(parsed.score),
+      roleTitle: parsed.roleTitle || input.jobTitle || "Job opening",
+      company: parsed.company || input.company || "",
+    };
+  } catch (error) {
+    if (NoObjectGeneratedError.isInstance(error) || NoOutputGeneratedError.isInstance(error)) {
+      return localMatch(input);
+    }
+    console.error("AI match failed, using local comparison", error);
+    return localMatch(input);
+  }
+}

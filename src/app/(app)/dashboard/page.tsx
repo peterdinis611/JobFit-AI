@@ -1,0 +1,206 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { RecentAnalysesTable } from "@/components/analysis/recent-analyses-table";
+import { MatchForm } from "@/components/forms/match-form";
+import { PageHeader } from "@/components/app/page-header";
+import { ResumeForm } from "@/components/forms/resume-form";
+import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
+import { StatCard } from "@/components/app/stat-card";
+import { Button } from "@/components/ui/button";
+import { getProfile, listAnalyses } from "@/server/db/queries";
+import { dashboardStatsFrom } from "@/lib/workspace";
+import { requireUser } from "@/lib/auth";
+import { DashboardFallback } from "@/components/app/page-fallback";
+import { verdictLabel } from "@/lib/match/score";
+
+export default function DashboardPage() {
+  return (
+    <div className="grid gap-6">
+      <PageHeader
+        title="Check an opening"
+        description="Paste a job opening and read whether this resume fits."
+        action={
+          <Button asChild variant="outline" className="h-10">
+            <Link href="/analyses" prefetch={true}>
+              Analysis history
+            </Link>
+          </Button>
+        }
+      />
+      <Suspense fallback={<DashboardFallback />}>
+        <DashboardContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function DashboardContent() {
+  const user = await requireUser();
+  const [profile, analyses] = await Promise.all([
+    getProfile(user.id),
+    listAnalyses(user.id),
+  ]);
+  const stats = dashboardStatsFrom(profile, analyses);
+  const resume = profile.resume;
+  const hasResume = Boolean(resume?.text);
+  const recent = analyses.slice(0, 6);
+  const fitCount = analyses.filter((item) => item.verdict === "fit").length;
+
+  return (
+    <div className="grid gap-6">
+      {!hasResume ? (
+        <div className="rounded-2xl border border-dashed border-border px-5 py-4">
+          <p className="font-medium">Save a resume to start</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Upload a PDF resume once. Comparisons start from that file.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Resume"
+          value={stats.resumeName ?? "Not saved yet"}
+          href="/resume"
+        />
+        <StatCard
+          label="Analyses"
+          value={String(stats.analysisCount)}
+          href="/analyses"
+        />
+        <StatCard
+          label="Average score"
+          value={stats.averageScore === null ? "—" : String(stats.averageScore)}
+        />
+        <StatCard
+          label="Fits"
+          value={analyses.length ? `${fitCount} / ${analyses.length}` : "—"}
+          href="/analyses"
+        />
+      </div>
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <header className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Job opening</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {hasResume
+                ? "Paste the requirements and the work. The result says whether the resume fits."
+                : "This stays locked until a resume is saved."}
+            </p>
+          </header>
+          <div className="p-5">
+            <MatchForm
+              hasResume={hasResume}
+              resumes={profile.resumes.map((item) => ({ id: item.id, label: item.label }))}
+              activeResumeId={resume?.id}
+            />
+          </div>
+        </article>
+
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <header className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Your resume</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {hasResume
+                ? `${resume?.label} · ${resume?.filename}`
+                : "Drop a PDF resume to start."}
+            </p>
+          </header>
+          <div className="p-5">
+            {hasResume && resume?.hasFile ? (
+              <div className="grid gap-4">
+                <EmbeddedPdf
+                  src={`/api/resumes/${resume.id}/pdf`}
+                  title="Resume PDF"
+                  height={420}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" className="h-10 w-fit">
+                    <Link href="/resume" prefetch={true}>
+                      Open resume
+                    </Link>
+                  </Button>
+                  {stats.latest ? (
+                    <Button asChild variant="outline" className="h-10 w-fit">
+                      <Link href={`/analyses/${stats.latest.id}`} prefetch={true}>
+                        Latest result
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            ) : hasResume ? (
+              <div className="grid gap-4">
+                <p className="text-sm text-muted-foreground">
+                  This resume is not an uploaded PDF yet. Upload the PDF to keep the original file.
+                </p>
+                <ResumeForm filename={resume?.filename} resumeId={resume?.id} />
+              </div>
+            ) : (
+              <ResumeForm />
+            )}
+          </div>
+        </article>
+      </div>
+
+      {stats.latest ? (
+        <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">Latest opening</p>
+            <h2 className="mt-2 text-2xl tracking-[-0.04em]">
+              {stats.latest.jobTitle || "Latest opening"}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{stats.latest.headline}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {verdictLabel(stats.latest.verdict)}
+              {stats.latest.company ? ` · ${stats.latest.company}` : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-4">
+            <p className="num text-5xl tracking-[-0.05em] text-primary">{stats.latest.score}</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild className="h-10">
+                <Link href={`/analyses/${stats.latest.id}`} prefetch={true}>
+                  Open result
+                </Link>
+              </Button>
+              {recent.length > 1 ? (
+                <Button asChild variant="outline" className="h-10">
+                  <Link href="/analyses" prefetch={true}>
+                    See all {analyses.length}
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </article>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-border px-5 py-6">
+          <p className="font-medium">No analysis yet</p>
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+            After the first comparison, the latest fit appears here and you can open it.
+          </p>
+        </div>
+      )}
+
+      {recent.length > 0 ? (
+        <section className="overflow-hidden rounded-2xl border border-border bg-card">
+          <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Recent openings</h2>
+            <Link
+              href="/analyses"
+              prefetch={true}
+              className="text-sm text-primary underline-offset-4 hover:underline"
+            >
+              View all
+            </Link>
+          </header>
+          <div className="px-2 py-1">
+            <RecentAnalysesTable items={recent} />
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

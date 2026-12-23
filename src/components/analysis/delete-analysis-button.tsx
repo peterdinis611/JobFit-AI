@@ -1,0 +1,74 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useActionState } from "react";
+import { toast } from "sonner";
+import { deleteAnalysisAction } from "@/server/actions/match";
+import { SubmitButton } from "@/components/forms/submit-button";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+
+const initialState: FormActionState = {};
+
+export function DeleteAnalysisButton({
+  id,
+  redirectTo,
+  onDeleted,
+}: {
+  id: string;
+  redirectTo?: string;
+  onDeleted?: () => void;
+}) {
+  const router = useRouter();
+  const [, formAction] = useActionState(async () => {
+    onDeleted?.();
+    const result = await deleteAnalysisAction({ id });
+    const state = toFormActionState(result);
+    if (state.data?.ok) {
+      toast.success("Analysis deleted.");
+      if (redirectTo) router.push(redirectTo);
+      else router.refresh();
+    }
+    if (state.serverError) toast.error(state.serverError);
+    return state;
+  }, initialState);
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="destructive" className="h-10">
+          Delete
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this analysis?</AlertDialogTitle>
+          <AlertDialogDescription>
+            The score, gaps, and cover letter for this opening will be removed.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep</AlertDialogCancel>
+          <form action={formAction}>
+            <SubmitButton
+              idle="Delete"
+              pendingLabel="Deleting…"
+              variant="destructive"
+              className="h-10"
+            />
+          </form>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

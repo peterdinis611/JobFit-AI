@@ -1,0 +1,795 @@
+import { cache } from "react";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { getDb, isDatabaseConfigured } from "@/server/db";
+import {
+  analyses,
+  profiles,
+  resumeRevisions,
+  resumes,
+} from "@/server/db/schema";
+import {
+  normalizeApplicationStatus,
+  type ApplicationStatus,
+} from "@/lib/application-status";
+import { withDbRetry } from "@/lib/db-retry";
+import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
+import { z } from "zod";
+
+export type StoredResume = {
+  id: string;
+  label: string;
+  filename: string;
+  text: string;
+  mimeType: string;
+  hasFile: boolean;
+  updatedAt: string;
+};
+
+export type ResumeRevision = {
+  id: string;
+  resumeId: string;
+  filename: string;
+  text: string;
+  source: string;
+  note: string;
+  createdAt: string;
+};
+
+export type AnalysisSummary = {
+  id: string;
+  jobTitle: string;
+  company: string;
+  score: number;
+  verdict: Verdict;
+  headline: string;
+  status: ApplicationStatus;
+  createdAt: string;
+};
+
+export type StoredAnalysis = AnalysisSummary & {
+  jobText: string;
+  cvText: string;
+  notes: string;
+  appliedAt: string | null;
+  resumeId: string | null;
+  result: MatchResult;
+};
+
+export type ProfileSummary = {
+  displayName: string;
+  resume: StoredResume | null;
+  resumes: StoredResume[];
+};
+
+export type DashboardStats = {
+  resumeName: string | null;
+  analysisCount: number;
+  averageScore: number | null;
+  latest: AnalysisSummary | null;
+};
+
+export type ResumeFile = {
+  filename: string;
+  mimeType: string;
+  bytes: Uint8Array | null;
+  text: string;
+  label: string;
+};
+
+type ResumeWrite = {
+  filename: string;
+  text: string;
+  label?: string;
+  mimeType?: string;
+  fileBase64?: string;
+  source?: string;
+  note?: string;
+  asNew?: boolean;
+  resumeId?: string;
+};
+
+const dataDir = path.join(process.cwd(), ".data", "fits");
+
+function filePath(userId: string) {
+  return path.join(dataDir, `${userId}.json`);
+}
+
+type LocalResume = StoredResume & { fileBase64: string };
+
+type LocalWorkspace = {
+  displayName: string;
+  activeResumeId: string | null;
+  resumes: LocalResume[];
+  revisions: ResumeRevision[];
+  analyses: StoredAnalysis[];
+  cv?: StoredResume | null;
+};
+
+async function readLocal(userId: string): Promise<LocalWorkspace | null> {
+  try {
+    const raw = await readFile(filePath(userId), "utf8");
+    const parsed = JSON.parse(raw) as LocalWorkspace;
+    const resumesList = (parsed.resumes ?? []).map((item) => ({
+      ...item,
+      mimeType: item.mimeType || "",
+      hasFile: Boolean(item.fileBase64),
+      fileBase64: item.fileBase64 || "",
+    }));
+    if (!resumesList.length && parsed.cv?.text) {
+      const id = parsed.cv.id || crypto.randomUUID();
+      resumesList.push({
+        id,
+        label: parsed.cv.label || "Resume",
+        filename: parsed.cv.filename,
+        text: parsed.cv.text,
+        mimeType: "",
+        hasFile: false,
+        fileBase64: "",
+        updatedAt: parsed.cv.updatedAt,
+      });
+    }
+    return {
+      displayName: parsed.displayName,
+      activeResumeId: parsed.activeResumeId ?? resumesList[0]?.id ?? null,
+      resumes: resumesList,
+      revisions: parsed.revisions ?? [],
+      analyses: parsed.analyses.map((item) => ({
+        ...item,
+        verdict: normalizeVerdict(item.verdict),
+        status: normalizeApplicationStatus(item.status),
+        notes: item.notes ?? "",
+        appliedAt: item.appliedAt ?? null,
+        resumeId: item.resumeId ?? null,
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function writeLocal(userId: string, workspace: LocalWorkspace) {
+  await mkdir(dataDir, { recursive: true });
+  await writeFile(filePath(userId), JSON.stringify(workspace, null, 2));
+}
+
+function emptyWorkspace(displayName: string): LocalWorkspace {
+  return {
+    displayName,
+    activeResumeId: null,
+    resumes: [],
+    revisions: [],
+    analyses: [],
+  };
+}
+
+function toResume(row: {
+  id: string;
+  label: string;
+  filename: string;
+  text: string;
+  fileMime: string;
+  fileBase64?: string;
+  hasFile?: boolean;
+  updatedAt: Date | string;
+}): StoredResume {
+  return {
+    id: row.id,
+    label: row.label || "Resume",
+    filename: row.filename || "Resume",
+    text: row.text,
+    mimeType: row.fileMime,
+    hasFile: row.hasFile ?? Boolean(row.fileBase64),
+    updatedAt:
+      typeof row.updatedAt === "string" ? row.updatedAt : row.updatedAt.toISOString(),
+  };
+}
+
+function toSummary(row: {
+  id: string;
+  jobTitle: string;
+  company: string;
+  score: number;
+  verdict: string;
+  headline?: string | null;
+  result?: MatchResult;
+  status?: string | null;
+  createdAt: Date | string;
+}): AnalysisSummary {
+  return {
+    id: row.id,
+    jobTitle: row.jobTitle,
+    company: row.company,
+    score: row.score,
+    verdict: normalizeVerdict(row.verdict),
+    headline: row.headline || row.result?.headline || "",
+    status: normalizeApplicationStatus(row.status),
+    createdAt:
+      typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString(),
+  };
+}
+
+async function migrateLegacyResume(userId: string) {
+  const [profile] = await getDb()
+    .select({
+      cvFilename: profiles.cvFilename,
+      cvText: profiles.cvText,
+      activeResumeId: profiles.activeResumeId,
+    })
+    .from(profiles)
+    .where(eq(profiles.id, userId))
+    .limit(1);
+  if (!profile) return;
+  if (profile.activeResumeId) return;
+
+  const existing = await getDb()
+    .select({ id: resumes.id })
+    .from(resumes)
+    .where(eq(resumes.userId, userId))
+    .limit(1);
+
+  if (!existing.length && profile.cvText.length >= 80) {
+    const [created] = await getDb()
+      .insert(resumes)
+      .values({
+        userId,
+        label: "Resume",
+        filename: profile.cvFilename || "Resume",
+        text: profile.cvText,
+      })
+      .returning({ id: resumes.id });
+    await getDb()
+      .update(profiles)
+      .set({ activeResumeId: created.id })
+      .where(eq(profiles.id, userId));
+    await getDb().insert(resumeRevisions).values({
+      resumeId: created.id,
+      userId,
+      filename: profile.cvFilename || "Resume",
+      text: profile.cvText,
+      source: "migrate",
+      note: "Imported from the previous saved resume.",
+    });
+    return;
+  }
+
+  if (!profile.activeResumeId && existing[0]) {
+    await getDb()
+      .update(profiles)
+      .set({ activeResumeId: existing[0].id })
+      .where(eq(profiles.id, userId));
+  }
+}
+
+async function syncActiveProfile(userId: string, resume: StoredResume | null) {
+  await getDb()
+    .update(profiles)
+    .set({
+      activeResumeId: resume?.id ?? null,
+      cvFilename: resume?.filename ?? "",
+      cvText: resume?.text ?? "",
+      updatedAt: new Date(),
+    })
+    .where(eq(profiles.id, userId));
+}
+
+const migrateLegacyResumeOnce = cache(async (userId: string) => {
+  await withDbRetry(() => migrateLegacyResume(userId));
+});
+
+async function ensureDatabaseProfile(userId: string, displayName: string) {
+  await withDbRetry(() =>
+    getDb()
+      .insert(profiles)
+      .values({ id: userId, displayName })
+      .onConflictDoNothing(),
+  );
+  await migrateLegacyResumeOnce(userId);
+}
+
+export async function ensureProfile(userId: string, displayName: string) {
+  if (isDatabaseConfigured()) {
+    await ensureDatabaseProfile(userId, displayName);
+    return;
+  }
+
+  const current = await readLocal(userId);
+  if (!current) {
+    const legacy = path.join(process.cwd(), ".data", "sedi", `${userId}.json`);
+    try {
+      const raw = await readFile(legacy, "utf8");
+      await writeLocal(userId, JSON.parse(raw) as LocalWorkspace);
+      return;
+    } catch {
+      await writeLocal(userId, emptyWorkspace(displayName));
+    }
+  }
+}
+
+export async function listResumes(userId: string): Promise<StoredResume[]> {
+  if (isDatabaseConfigured()) {
+    await ensureProfile(userId, "You");
+    const rows = await withDbRetry(() =>
+      getDb()
+        .select({
+          id: resumes.id,
+          label: resumes.label,
+          filename: resumes.filename,
+          text: resumes.text,
+          fileMime: resumes.fileMime,
+          hasFile: sql<boolean>`(length(${resumes.fileBase64}) > 0)`,
+          updatedAt: resumes.updatedAt,
+        })
+        .from(resumes)
+        .where(eq(resumes.userId, userId))
+        .orderBy(desc(resumes.updatedAt)),
+    );
+    return rows.map(toResume);
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  return workspace.resumes.map((resume) => ({
+    id: resume.id,
+    label: resume.label,
+    filename: resume.filename,
+    text: resume.text,
+    mimeType: resume.mimeType,
+    hasFile: resume.hasFile,
+    updatedAt: resume.updatedAt,
+  }));
+}
+
+export async function getProfile(userId: string): Promise<ProfileSummary> {
+  if (isDatabaseConfigured()) {
+    await ensureProfile(userId, "You");
+    const [profile] = await withDbRetry(() =>
+      getDb()
+        .select({
+          displayName: profiles.displayName,
+          activeResumeId: profiles.activeResumeId,
+        })
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .limit(1),
+    );
+    const items = await listResumes(userId);
+    const active =
+      items.find((item) => item.id === profile?.activeResumeId) ?? items[0] ?? null;
+    return {
+      displayName: profile?.displayName || "You",
+      resume: active,
+      resumes: items,
+    };
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const items = workspace.resumes.map((resume) => ({
+    id: resume.id,
+    label: resume.label,
+    filename: resume.filename,
+    text: resume.text,
+    mimeType: resume.mimeType,
+    hasFile: resume.hasFile,
+    updatedAt: resume.updatedAt,
+  }));
+  const active =
+    items.find((item) => item.id === workspace.activeResumeId) ?? items[0] ?? null;
+  return { displayName: workspace.displayName, resume: active, resumes: items };
+}
+
+export async function getResume(userId: string, resumeId: string) {
+  if (!z.uuid().safeParse(resumeId).success) return null;
+  const items = await listResumes(userId);
+  return items.find((item) => item.id === resumeId) ?? null;
+}
+
+export async function getResumeFile(userId: string, resumeId: string): Promise<ResumeFile | null> {
+  if (!z.uuid().safeParse(resumeId).success) return null;
+  if (isDatabaseConfigured()) {
+    const [row] = await withDbRetry(() =>
+      getDb()
+        .select()
+        .from(resumes)
+        .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)))
+        .limit(1),
+    );
+    if (!row) return null;
+    return {
+      filename: row.filename || "resume",
+      mimeType: row.fileMime,
+      bytes: row.fileBase64 ? Uint8Array.from(Buffer.from(row.fileBase64, "base64")) : null,
+      text: row.text,
+      label: row.label,
+    };
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const row = workspace.resumes.find((item) => item.id === resumeId);
+  if (!row) return null;
+  return {
+    filename: row.filename || "resume",
+    mimeType: row.mimeType,
+    bytes: row.fileBase64 ? Uint8Array.from(Buffer.from(row.fileBase64, "base64")) : null,
+    text: row.text,
+    label: row.label,
+  };
+}
+
+export async function listResumeRevisions(userId: string, resumeId: string) {
+  if (!z.uuid().safeParse(resumeId).success) return [];
+  if (isDatabaseConfigured()) {
+    const rows = await withDbRetry(() =>
+      getDb()
+        .select()
+        .from(resumeRevisions)
+        .where(and(eq(resumeRevisions.userId, userId), eq(resumeRevisions.resumeId, resumeId)))
+        .orderBy(desc(resumeRevisions.createdAt)),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      resumeId: row.resumeId,
+      filename: row.filename,
+      text: row.text,
+      source: row.source,
+      note: row.note,
+      createdAt: row.createdAt.toISOString(),
+    })) satisfies ResumeRevision[];
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  return workspace.revisions
+    .filter((item) => item.resumeId === resumeId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listAnalyses(userId: string): Promise<AnalysisSummary[]> {
+  if (isDatabaseConfigured()) {
+    const rows = await withDbRetry(() =>
+      getDb()
+        .select({
+          id: analyses.id,
+          jobTitle: analyses.jobTitle,
+          company: analyses.company,
+          score: analyses.score,
+          verdict: analyses.verdict,
+          headline: sql<string>`coalesce(${analyses.result}->>'headline', '')`,
+          status: analyses.status,
+          createdAt: analyses.createdAt,
+        })
+        .from(analyses)
+        .where(eq(analyses.userId, userId))
+        .orderBy(desc(analyses.createdAt)),
+    );
+    return rows.map(toSummary);
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  return workspace.analyses.map(toSummary);
+}
+
+export function dashboardStatsFrom(
+  profile: ProfileSummary,
+  items: AnalysisSummary[],
+): DashboardStats {
+  const averageScore = items.length
+    ? Math.round(items.reduce((sum, item) => sum + item.score, 0) / items.length)
+    : null;
+  return {
+    resumeName: profile.resume?.label || profile.resume?.filename || null,
+    analysisCount: items.length,
+    averageScore,
+    latest: items[0] ?? null,
+  };
+}
+
+export async function getDashboardStats(userId: string): Promise<DashboardStats> {
+  const [profile, items] = await Promise.all([
+    getProfile(userId),
+    listAnalyses(userId),
+  ]);
+  return dashboardStatsFrom(profile, items);
+}
+
+export async function getAnalysis(userId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  if (isDatabaseConfigured()) {
+    const [row] = await withDbRetry(() =>
+      getDb()
+        .select()
+        .from(analyses)
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+        .limit(1),
+    );
+    if (!row) return null;
+    return {
+      ...toSummary(row),
+      jobText: row.jobText,
+      cvText: row.cvText,
+      notes: row.notes,
+      appliedAt: row.appliedAt ? row.appliedAt.toISOString() : null,
+      resumeId: row.resumeId,
+      result: row.result,
+    } satisfies StoredAnalysis;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  return workspace.analyses.find((item) => item.id === id) ?? null;
+}
+
+export async function saveResume(userId: string, resume: ResumeWrite) {
+  const updatedAt = new Date();
+  const label = resume.label?.trim() || "Resume";
+  if (isDatabaseConfigured()) {
+    await ensureProfile(userId, "You");
+    const profile = await getProfile(userId);
+    const targetId = resume.asNew ? null : resume.resumeId || profile.resume?.id || null;
+
+    let savedId = targetId;
+    if (targetId) {
+      await withDbRetry(() =>
+        getDb()
+          .update(resumes)
+          .set({
+            label: resume.label?.trim() || undefined,
+            filename: resume.filename,
+            text: resume.text,
+            fileMime: resume.fileBase64 ? resume.mimeType || "" : undefined,
+            fileBase64: resume.fileBase64 ?? undefined,
+            updatedAt,
+          })
+          .where(and(eq(resumes.userId, userId), eq(resumes.id, targetId))),
+      );
+    } else {
+      const [created] = await withDbRetry(() =>
+        getDb()
+          .insert(resumes)
+          .values({
+            userId,
+            label,
+            filename: resume.filename,
+            text: resume.text,
+            fileMime: resume.mimeType || "",
+            fileBase64: resume.fileBase64 || "",
+            updatedAt,
+          })
+          .returning({ id: resumes.id }),
+      );
+      savedId = created.id;
+    }
+
+    if (!savedId) throw new Error("The resume could not be saved.");
+    await getDb().insert(resumeRevisions).values({
+      resumeId: savedId,
+      userId,
+      filename: resume.filename,
+      text: resume.text,
+      source: resume.source || "save",
+      note: resume.note || "",
+    });
+    const saved = await getResume(userId, savedId);
+    await syncActiveProfile(userId, saved);
+    return savedId;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const targetId = resume.asNew ? null : resume.resumeId || workspace.activeResumeId;
+  const current = workspace.resumes.find((item) => item.id === targetId);
+  const next: LocalResume = {
+    id: current?.id ?? crypto.randomUUID(),
+    label: resume.label?.trim() || current?.label || "Resume",
+    filename: resume.filename,
+    text: resume.text,
+    mimeType: resume.fileBase64 ? resume.mimeType || "" : current?.mimeType || "",
+    hasFile: Boolean(resume.fileBase64 || current?.fileBase64),
+    fileBase64: resume.fileBase64 ?? current?.fileBase64 ?? "",
+    updatedAt: updatedAt.toISOString(),
+  };
+  workspace.resumes = [next, ...workspace.resumes.filter((item) => item.id !== next.id)];
+  workspace.activeResumeId = next.id;
+  workspace.revisions.unshift({
+    id: crypto.randomUUID(),
+    resumeId: next.id,
+    filename: next.filename,
+    text: next.text,
+    source: resume.source || "save",
+    note: resume.note || "",
+    createdAt: updatedAt.toISOString(),
+  });
+  await writeLocal(userId, workspace);
+  return next.id;
+}
+
+export async function setActiveResume(userId: string, resumeId: string) {
+  const resume = await getResume(userId, resumeId);
+  if (!resume) throw new Error("That resume is not in this workspace.");
+  if (isDatabaseConfigured()) {
+    await syncActiveProfile(userId, resume);
+    return;
+  }
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  workspace.activeResumeId = resume.id;
+  await writeLocal(userId, workspace);
+}
+
+export async function renameResume(userId: string, resumeId: string, label: string) {
+  const nextLabel = label.trim() || "Resume";
+  if (isDatabaseConfigured()) {
+    await getDb()
+      .update(resumes)
+      .set({ label: nextLabel, updatedAt: new Date() })
+      .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)));
+    return;
+  }
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  workspace.resumes = workspace.resumes.map((item) =>
+    item.id === resumeId ? { ...item, label: nextLabel } : item,
+  );
+  await writeLocal(userId, workspace);
+}
+
+export async function restoreResumeRevision(userId: string, revisionId: string) {
+  if (!z.uuid().safeParse(revisionId).success) {
+    throw new Error("That revision is not available.");
+  }
+  if (isDatabaseConfigured()) {
+    const [revision] = await getDb()
+      .select()
+      .from(resumeRevisions)
+      .where(and(eq(resumeRevisions.userId, userId), eq(resumeRevisions.id, revisionId)))
+      .limit(1);
+    if (!revision) throw new Error("That revision is not available.");
+    await saveResume(userId, {
+      resumeId: revision.resumeId,
+      filename: revision.filename,
+      text: revision.text,
+      source: "restore",
+      note: "Restored an earlier version.",
+    });
+    return revision.resumeId;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const revision = workspace.revisions.find((item) => item.id === revisionId);
+  if (!revision) throw new Error("That revision is not available.");
+  await saveResume(userId, {
+    resumeId: revision.resumeId,
+    filename: revision.filename,
+    text: revision.text,
+    source: "restore",
+    note: "Restored an earlier version.",
+  });
+  return revision.resumeId;
+}
+
+export async function saveAnalysis(
+  userId: string,
+  analysis: Omit<StoredAnalysis, "id" | "createdAt" | "headline" | "status" | "notes" | "appliedAt"> & {
+    status?: ApplicationStatus;
+    notes?: string;
+    appliedAt?: string | null;
+  },
+) {
+  const createdAt = new Date();
+  if (isDatabaseConfigured()) {
+    await ensureProfile(userId, "You");
+    const [row] = await withDbRetry(() =>
+      getDb()
+        .insert(analyses)
+        .values({
+          userId,
+          resumeId: analysis.resumeId,
+          jobTitle: analysis.jobTitle,
+          company: analysis.company,
+          jobText: analysis.jobText,
+          cvText: analysis.cvText,
+          score: analysis.score,
+          verdict: analysis.verdict,
+          result: analysis.result,
+          status: analysis.status ?? "saved",
+          notes: analysis.notes ?? "",
+          createdAt,
+        })
+        .returning({ id: analyses.id }),
+    );
+    return row.id;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const id = crypto.randomUUID();
+  workspace.analyses.unshift({
+    ...analysis,
+    id,
+    headline: analysis.result.headline,
+    status: analysis.status ?? "saved",
+    notes: analysis.notes ?? "",
+    appliedAt: analysis.appliedAt ?? null,
+    createdAt: createdAt.toISOString(),
+  });
+  await writeLocal(userId, workspace);
+  return id;
+}
+
+export async function updateAnalysisTracking(
+  userId: string,
+  id: string,
+  input: { status: ApplicationStatus; notes: string; appliedAt: string | null },
+) {
+  if (isDatabaseConfigured()) {
+    await withDbRetry(() =>
+      getDb()
+        .update(analyses)
+        .set({
+          status: input.status,
+          notes: input.notes,
+          appliedAt: input.appliedAt ? new Date(input.appliedAt) : null,
+        })
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
+    );
+    return;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  workspace.analyses = workspace.analyses.map((item) =>
+    item.id === id
+      ? { ...item, status: input.status, notes: input.notes, appliedAt: input.appliedAt }
+      : item,
+  );
+  await writeLocal(userId, workspace);
+}
+
+export async function deleteAnalysis(userId: string, id: string) {
+  if (isDatabaseConfigured()) {
+    await withDbRetry(() =>
+      getDb()
+        .delete(analyses)
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
+    );
+    return;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  workspace.analyses = workspace.analyses.filter((item) => item.id !== id);
+  await writeLocal(userId, workspace);
+}
+
+export async function updateDisplayName(userId: string, displayName: string) {
+  const name = displayName.trim() || "You";
+  if (isDatabaseConfigured()) {
+    await getDb()
+      .update(profiles)
+      .set({ displayName: name, updatedAt: new Date() })
+      .where(eq(profiles.id, userId));
+    return;
+  }
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace(name);
+  workspace.displayName = name;
+  await writeLocal(userId, workspace);
+}
+
+export async function deleteWorkspace(userId: string) {
+  if (isDatabaseConfigured()) {
+    await getDb().delete(profiles).where(eq(profiles.id, userId));
+    return;
+  }
+  const { unlink } = await import("node:fs/promises");
+  try {
+    await unlink(filePath(userId));
+  } catch {
+    /* already gone */
+  }
+}
+
+export async function countAnalyses(userId: string) {
+  if (isDatabaseConfigured()) {
+    const [row] = await withDbRetry(() =>
+      getDb()
+        .select({ count: sql<number>`count(*)` })
+        .from(analyses)
+        .where(eq(analyses.userId, userId)),
+    );
+    return Number(row?.count ?? 0);
+  }
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  return workspace.analyses.length;
+}

@@ -1,0 +1,119 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { actionClient } from "@/lib/safe-action";
+import { confirmationRedirectUrl, authError } from "@/lib/auth-email";
+import { postAuthPath } from "@/lib/post-auth";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { ensureProfile } from "@/lib/auth";
+
+const credentialsSchema = z.object({
+  email: z.email("Enter a valid email."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+const signUpSchema = credentialsSchema.extend({
+  displayName: z.string().trim().max(80).optional(),
+});
+
+const resendSchema = z.object({
+  email: z.email("Enter a valid email."),
+});
+
+const resetRequestSchema = z.object({
+  email: z.email("Enter a valid email."),
+});
+
+const passwordSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+export const signUpAction = actionClient
+  .inputSchema(signUpSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+
+    const displayName = parsedInput.displayName?.trim() || parsedInput.email.split("@")[0] || "You";
+    const { data, error } = await supabase.auth.signUp({
+      email: parsedInput.email,
+      password: parsedInput.password,
+      options: {
+        data: { display_name: displayName },
+        emailRedirectTo: confirmationRedirectUrl(),
+      },
+    });
+    if (error) throw new Error(authError(error.message, error.code));
+    if (data.user) await ensureProfile(data.user.id, displayName);
+    if (!data.session) {
+      return { notice: "Account created. Confirm your email, then sign in." };
+    }
+    redirect(await postAuthPath(data.user?.id ?? data.session.user.id));
+  });
+
+export const signInAction = actionClient
+  .inputSchema(credentialsSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: parsedInput.email,
+      password: parsedInput.password,
+    });
+    if (error) throw new Error(authError(error.message, error.code));
+    if (data.user) {
+      await ensureProfile(
+        data.user.id,
+        String(data.user.user_metadata?.display_name ?? parsedInput.email.split("@")[0] ?? "You"),
+      );
+    }
+    redirect(data.user ? await postAuthPath(data.user.id) : "/onboarding");
+  });
+
+export const resendConfirmationAction = actionClient
+  .inputSchema(resendSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: parsedInput.email,
+      options: { emailRedirectTo: confirmationRedirectUrl() },
+    });
+    if (error) throw new Error(authError(error.message, error.code));
+    return { notice: "Confirmation email sent. Check your inbox and spam." };
+  });
+
+export const signOutAction = actionClient.action(async () => {
+  const supabase = await createServerSupabase();
+  if (supabase) await supabase.auth.signOut();
+  redirect("/");
+});
+
+export const requestPasswordResetAction = actionClient
+  .inputSchema(resetRequestSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+    const { getSiteUrl } = await import("@/lib/site");
+    const { error } = await supabase.auth.resetPasswordForEmail(parsedInput.email, {
+      redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
+    });
+    if (error) throw new Error(authError(error.message, error.code));
+    return { notice: "If that email has an account, a reset link is on the way." };
+  });
+
+export const updatePasswordAction = actionClient
+  .inputSchema(passwordSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw new Error("Open the reset link again, then set a new password.");
+    const { error } = await supabase.auth.updateUser({ password: parsedInput.password });
+    if (error) throw new Error(authError(error.message, error.code));
+    redirect(await postAuthPath(data.user.id));
+  });

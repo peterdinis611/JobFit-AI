@@ -1,0 +1,159 @@
+export function LandingHeroVisual() {
+  return (
+    <div className="landing-hero-visual">
+      <div className="landing-hero-panel">
+        <svg
+          className="landing-robot"
+          viewBox="0 0 360 420"
+          role="img"
+          aria-label="Illustrated robot celebrating a resume match"
+        >
+          <ellipse cx="180" cy="398" rx="86" ry="12" fill="rgba(17, 25, 48, 0.12)" />
+
+          <g className="landing-robot-figure">
+            <rect
+              x="90"
+              y="126"
+              width="22"
+              height="42"
+              rx="10"
+              fill="#1f5eff"
+            />
+            <rect
+              x="248"
+              y="126"
+              width="22"
+              height="42"
+              rx="10"
+              fill="#1f5eff"
+            />
+
+            <path
+              d="M120 248c-34-28-58-22-62-62"
+              fill="none"
+              stroke="#1f5eff"
+              strokeWidth="28"
+              strokeLinecap="round"
+            />
+            <circle
+              cx="78"
+              cy="168"
+              r="22"
+              fill="#eef3ff"
+              stroke="#1f5eff"
+              strokeWidth="7"
+            />
+            <path
+              d="M78 146v-16"
+              fill="none"
+              stroke="#1f5eff"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+
+            <path
+              d="M242 258c34 14 50 44 42 80"
+              fill="none"
+              stroke="#1f5eff"
+              strokeWidth="28"
+              strokeLinecap="round"
+            />
+            <circle
+              cx="292"
+              cy="346"
+              r="22"
+              fill="#eef3ff"
+              stroke="#1f5eff"
+              strokeWidth="7"
+            />
+
+            <rect x="158" y="196" width="44" height="26" rx="10" fill="#c5d4f5" />
+
+            <rect x="110" y="214" width="140" height="172" rx="38" fill="#1f5eff" />
+            <rect x="134" y="236" width="92" height="58" rx="16" fill="#1746c7" />
+            <circle cx="180" cy="265" r="16" fill="#0f1730" />
+            <path
+              d="M172 266l6 6 12-14"
+              fill="none"
+              stroke="#7dffd4"
+              strokeWidth="3.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect x="148" y="312" width="18" height="8" rx="4" fill="#7aa4ff" />
+            <rect x="194" y="312" width="18" height="8" rx="4" fill="#7aa4ff" />
+
+            <rect
+              x="104"
+              y="76"
+              width="152"
+              height="128"
+              rx="42"
+              fill="#eef3ff"
+              stroke="#1f5eff"
+              strokeWidth="7"
+            />
+            <rect x="122" y="110" width="116" height="58" rx="22" fill="#0f1730" />
+            <ellipse
+              className="landing-robot-eye"
+              cx="156"
+              cy="139"
+              rx="11"
+              ry="13"
+              fill="#7dffd4"
+            />
+            <ellipse
+              className="landing-robot-eye landing-robot-eye-delay"
+              cx="204"
+              cy="139"
+              rx="11"
+              ry="13"
+              fill="#7dffd4"
+            />
+            <circle cx="160" cy="134" r="3.5" fill="#fff" />
+            <circle cx="208" cy="134" r="3.5" fill="#fff" />
+            <path
+              d="M158 180c12 10 32 10 44 0"
+              fill="none"
+              stroke="#1f5eff"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+
+            <path
+              d="M180 76V50"
+              fill="none"
+              stroke="#1f5eff"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+            <circle
+              className="landing-robot-signal"
+              cx="180"
+              cy="36"
+              r="13"
+              fill="#1f5eff"
+            />
+            <circle cx="180" cy="36" r="5.5" fill="#c9f3e6" />
+          </g>
+        </svg>
+      </div>
+      <div className="landing-dots" aria-hidden="true" />
+
+      <div className="landing-float landing-float-chat">
+        <p>Hi, I saved a frontend opening. Does my resume fit?</p>
+      </div>
+
+      <div className="landing-chat-icon" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+
+      <div className="landing-float landing-float-match">
+        <p className="landing-float-kicker">congrats</p>
+        <p>Your resume fits this opening.</p>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { LandingHeader } from "@/components/landing/landing-header";
+import { landingCtas } from "@/lib/post-auth";
+
+const popularRoles = ["Frontend", "Product", "Data"];
+
+export function LandingHeaderFallback() {
+  return <LandingHeader />;
+}
+
+export async function LandingSessionHeader() {
+  const ctas = await landingCtas();
+  return <LandingHeader {...ctas} />;
+}
+
+export function LandingSearchFallback() {
+  return <LandingSearch startHref="/sign-up" />;
+}
+
+export async function LandingSessionSearch() {
+  const { startHref } = await landingCtas();
+  return <LandingSearch startHref={startHref} />;
+}
+
+function LandingSearch({ startHref }: { startHref: string }) {
+  return (
+    <>
+      <div className="landing-search landing-enter landing-enter-4">
+        <Link href={startHref} className="landing-search-field">
+          <span>Resume</span>
+          <small>Upload a PDF resume</small>
+        </Link>
+        <Link href={startHref} className="landing-search-field">
+          <span>Opening</span>
+          <small>Paste the job description</small>
+        </Link>
+        <Link
+          href={startHref}
+          className="landing-search-submit"
+          aria-label="Analyze fit"
+        >
+          <Search aria-hidden="true" />
+        </Link>
+      </div>
+
+      <p className="landing-popular landing-enter landing-enter-5">
+        <strong>Popular roles:</strong>
+        {popularRoles.map((role) => (
+          <Link key={role} href={startHref}>
+            {role}
+          </Link>
+        ))}
+      </p>
+    </>
+  );
+}

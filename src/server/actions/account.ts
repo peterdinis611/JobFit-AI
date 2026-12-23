@@ -1,0 +1,56 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { authAction } from "@/lib/safe-action";
+import { authError } from "@/lib/auth-email";
+import { refreshProfileCache } from "@/lib/cache-tags";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { deleteWorkspace, updateDisplayName } from "@/lib/workspace";
+
+const accountSchema = z.object({
+  displayName: z.string().trim().min(1, "Enter a name.").max(80),
+  email: z.email("Enter a valid email."),
+});
+
+const passwordSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+export const updateAccountAction = authAction
+  .inputSchema(accountSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+    await updateDisplayName(ctx.user.id, parsedInput.displayName);
+    const { error } = await supabase.auth.updateUser({
+      email: parsedInput.email,
+      data: { display_name: parsedInput.displayName },
+    });
+    if (error) throw new Error(authError(error.message, error.code));
+    refreshProfileCache(ctx.user.id);
+    return {
+      ok: true,
+      notice:
+        parsedInput.email === ctx.user.email
+          ? "Account details saved."
+          : "Account details saved. Confirm the new email if a message arrives.",
+    };
+  });
+
+export const changePasswordAction = authAction
+  .inputSchema(passwordSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createServerSupabase();
+    if (!supabase) throw new Error("Supabase is not connected yet.");
+    const { error } = await supabase.auth.updateUser({ password: parsedInput.password });
+    if (error) throw new Error(authError(error.message, error.code));
+    return { ok: true, notice: "Password updated." };
+  });
+
+export const deleteAccountAction = authAction.action(async ({ ctx }) => {
+  await deleteWorkspace(ctx.user.id);
+  const supabase = await createServerSupabase();
+  if (supabase) await supabase.auth.signOut();
+  redirect("/");
+});
