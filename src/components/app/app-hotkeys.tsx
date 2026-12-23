@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useHotkey, useHotkeys } from "@tanstack/react-hotkeys";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
+import { Kbd } from "@/components/ui/kbd";
 import {
   Sheet,
   SheetContent,
@@ -90,7 +91,7 @@ export function AppHotkeys() {
               className="flex items-center justify-between gap-4 rounded-xl border border-border px-3 py-2 text-sm"
             >
               <span>{item.action}</span>
-              <kbd className="app-kbd">{item.keys}</kbd>
+              <Kbd>{item.keys}</Kbd>
             </li>
           ))}
         </ul>

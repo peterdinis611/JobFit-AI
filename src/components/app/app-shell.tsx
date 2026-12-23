@@ -10,6 +10,7 @@ import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -154,9 +155,11 @@ export function AppShell({
           <SidebarFooter className="gap-3">
             <Separator className="bg-sidebar-border" />
             <div className="sidebar-account">
-              <span className="sidebar-account-avatar" aria-hidden="true">
-                {initials(name)}
-              </span>
+              <Avatar>
+                <AvatarFallback className="bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
+                  {initials(name)}
+                </AvatarFallback>
+              </Avatar>
               <div className="sidebar-account-copy">
                 <p>{name}</p>
                 <small>Workspace</small>

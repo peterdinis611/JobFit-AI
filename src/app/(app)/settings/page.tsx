@@ -15,6 +15,7 @@ export default function SettingsPage() {
       <PageHeader
         title="Settings"
         description="Update the name on this workspace, the login email, or the password."
+        crumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Settings" }]}
       />
       <Suspense fallback={<SettingsFallback />}>
         <SettingsContent />

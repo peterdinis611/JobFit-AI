@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useId, useMemo } from "react";
+import { ResumeRevisionDiffButton } from "@/components/resume/resume-revision-diff";
+import { TablePager } from "@/components/table/table-pager";
 import { toast } from "sonner";
 import {
   createColumnHelper,
@@ -113,6 +115,16 @@ export function ResumeLibrary({
   const [, activate] = useActionState(activateAction, initialState);
   const [, rename] = useActionState(renameAction, initialState);
   const [, restore] = useActionState(restoreAction, initialState);
+  const previousRevision = useMemo(() => {
+    const chronological = [...revisions].sort((left, right) =>
+      left.createdAt.localeCompare(right.createdAt),
+    );
+    const map = new Map<string, ResumeRevision | null>();
+    chronological.forEach((revision, index) => {
+      map.set(revision.id, index === 0 ? null : chronological[index - 1] ?? null);
+    });
+    return map;
+  }, [revisions]);
 
   const resumeColumns = useMemo(
     () =>
@@ -192,16 +204,22 @@ export function ResumeLibrary({
           header: " ",
           enableSorting: false,
           cell: ({ row }) => (
-            <form action={restore}>
-              <input type="hidden" name="revisionId" value={row.original.id} />
-              <Button type="submit" variant="outline" className="h-10">
-                Restore
-              </Button>
-            </form>
+            <div className="flex flex-wrap gap-2">
+              <ResumeRevisionDiffButton
+                revision={row.original}
+                previous={previousRevision.get(row.original.id) ?? null}
+              />
+              <form action={restore}>
+                <input type="hidden" name="revisionId" value={row.original.id} />
+                <Button type="submit" variant="outline" className="h-10">
+                  Restore
+                </Button>
+              </form>
+            </div>
           ),
         }),
       ]),
-    [restore],
+    [previousRevision, restore],
   );
 
   const resumeTable = useTable({
@@ -344,25 +362,29 @@ export function ResumeLibrary({
               </Table>
             </div>
             {revisionTable.getPageCount() > 1 ? (
-              <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-9"
-                  disabled={!revisionTable.getCanPreviousPage()}
-                  onClick={() => revisionTable.previousPage()}
-                >
-                  Previous
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-9"
-                  disabled={!revisionTable.getCanNextPage()}
-                  onClick={() => revisionTable.nextPage()}
-                >
-                  Next
-                </Button>
+              <div className="border-t border-border px-5 py-3">
+                <TablePager
+                  from={
+                    revisions.length === 0
+                      ? 0
+                      : revisionTable.state.pagination.pageIndex *
+                          revisionTable.state.pagination.pageSize +
+                        1
+                  }
+                  to={Math.min(
+                    revisions.length,
+                    (revisionTable.state.pagination.pageIndex + 1) *
+                      revisionTable.state.pagination.pageSize,
+                  )}
+                  total={revisions.length}
+                  pageIndex={revisionTable.state.pagination.pageIndex}
+                  pageCount={revisionTable.getPageCount()}
+                  pageSize={revisionTable.state.pagination.pageSize}
+                  canPrevious={revisionTable.getCanPreviousPage()}
+                  canNext={revisionTable.getCanNextPage()}
+                  onPrevious={() => revisionTable.previousPage()}
+                  onNext={() => revisionTable.nextPage()}
+                />
               </div>
             ) : null}
           </>

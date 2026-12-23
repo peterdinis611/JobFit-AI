@@ -6,7 +6,16 @@ import { AnalysisTrackingForm } from "@/components/analysis/analysis-tracking-fo
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
 import { ScoreStamp } from "@/components/analysis/score-stamp";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { applicationStatusLabel } from "@/lib/application-status";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { AnalysisDetailFallback } from "@/components/app/page-fallback";
@@ -43,6 +52,21 @@ async function AnalysisDetailContent({
     <div className="grid gap-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
+          <Breadcrumb className="mb-3">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href="/analyses" prefetch={true}>
+                    Analyses
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{analysis.jobTitle || result.roleTitle || "Opening"}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           <p className="text-sm text-muted-foreground">
             {analysis.company || "Opening"} · {analysis.jobTitle || result.roleTitle} ·{" "}
             {applicationStatusLabel(analysis.status)}
@@ -51,6 +75,9 @@ async function AnalysisDetailContent({
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
             {result.summary}
           </p>
+          <div className="mt-4 max-w-sm">
+            <Progress value={analysis.score} aria-label={`Score ${analysis.score}`} />
+          </div>
         </div>
         <ScoreStamp score={analysis.score} verdict={analysis.verdict} />
       </div>

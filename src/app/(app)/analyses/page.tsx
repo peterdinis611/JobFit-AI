@@ -13,6 +13,7 @@ export default function AnalysesPage() {
       <PageHeader
         title="Analyses"
         description="Search, sort, and page through every saved opening. Press ? for shortcuts."
+        crumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Analyses" }]}
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" className="h-10">

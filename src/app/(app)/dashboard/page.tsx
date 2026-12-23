@@ -7,6 +7,7 @@ import { ResumeForm } from "@/components/forms/resume-form";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { getProfile, listAnalyses } from "@/server/db/queries";
 import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
@@ -19,6 +20,7 @@ export default function DashboardPage() {
       <PageHeader
         title="Check an opening"
         description="Paste a job opening and read whether this resume fits."
+        crumbs={[{ label: "Dashboard" }]}
         action={
           <Button asChild variant="outline" className="h-10">
             <Link href="/analyses" prefetch={true}>
@@ -158,7 +160,10 @@ async function DashboardContent() {
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-4">
-            <p className="num text-5xl tracking-[-0.05em] text-primary">{stats.latest.score}</p>
+            <div className="grid min-w-40 gap-2">
+              <p className="num text-5xl tracking-[-0.05em] text-primary">{stats.latest.score}</p>
+              <Progress value={stats.latest.score} aria-label={`Latest score ${stats.latest.score}`} />
+            </div>
             <div className="flex flex-wrap gap-3">
               <Button asChild className="h-10">
                 <Link href={`/analyses/${stats.latest.id}`} prefetch={true}>

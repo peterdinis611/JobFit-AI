@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { toast } from "sonner";
 import {
   changePasswordAction,
@@ -10,6 +10,7 @@ import {
 import { FormError } from "@/components/forms/form-error";
 import { PasswordField } from "@/components/auth/password-field";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
@@ -111,18 +112,27 @@ export function PasswordSettingsForm() {
 
 export function DeleteAccountForm() {
   const confirmId = useId();
+  const [confirmed, setConfirmed] = useState(false);
   const [, formAction] = useActionState(deleteFormAction, initialState);
   return (
     <form action={formAction} className="grid gap-3">
-      <label htmlFor={confirmId} className="flex items-start gap-2 text-sm">
-        <input id={confirmId} type="checkbox" required className="mt-1" />
-        I understand this removes the saved resumes and analyses from this workspace.
-      </label>
+      <div className="flex items-start gap-2 text-sm">
+        <Checkbox
+          id={confirmId}
+          checked={confirmed}
+          onCheckedChange={(value) => setConfirmed(value === true)}
+          className="mt-0.5"
+        />
+        <Label htmlFor={confirmId} className="items-start font-normal leading-relaxed">
+          I understand this removes the saved resumes and analyses from this workspace.
+        </Label>
+      </div>
       <SubmitButton
         idle="Delete workspace"
         pendingLabel="Deleting…"
         variant="destructive"
         className="h-10 w-fit"
+        disabled={!confirmed}
       />
     </form>
   );

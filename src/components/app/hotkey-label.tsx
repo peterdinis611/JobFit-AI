@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useFormatForDisplay } from "@tanstack/react-hotkeys";
+import { Kbd } from "@/components/ui/kbd";
 
 type FormatHotkey = Parameters<ReturnType<typeof useFormatForDisplay>>[0];
 
@@ -24,5 +25,5 @@ export function HotkeyLabel({ hotkey }: { hotkey: FormatHotkey }) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const label = mounted ? asLabel(formatForDisplay(hotkey), fallback) : fallback;
 
-  return <kbd className="app-kbd">{label}</kbd>;
+  return <Kbd>{label}</Kbd>;
 }

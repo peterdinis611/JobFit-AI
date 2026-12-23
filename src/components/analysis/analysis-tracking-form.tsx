@@ -4,6 +4,7 @@ import { useActionState, useId } from "react";
 import { toast } from "sonner";
 import { updateAnalysisTrackingAction } from "@/server/actions/match";
 import { FormError } from "@/components/forms/form-error";
+import { FormSelect } from "@/components/forms/form-select";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,18 +61,15 @@ export function AnalysisTrackingForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor={`${id}-status`}>Status</Label>
-          <select
+          <FormSelect
             id={`${id}-status`}
             name="status"
             defaultValue={status}
-            className="h-11 rounded-xl border border-input bg-card px-3 text-sm dark:bg-input/30"
-          >
-            {applicationStatuses.map((value) => (
-              <option key={value} value={value}>
-                {applicationStatusLabel(value)}
-              </option>
-            ))}
-          </select>
+            options={applicationStatuses.map((value) => ({
+              value,
+              label: applicationStatusLabel(value),
+            }))}
+          />
         </div>
         <div className="grid gap-2">
           <Label htmlFor={dateId}>Applied on</Label>

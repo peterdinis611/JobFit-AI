@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CopyButton } from "@/components/analysis/copy-button";
 import { PageHeader } from "@/components/app/page-header";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { StatCard } from "@/components/app/stat-card";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
-import { DownloadResumeButton } from "@/components/resume/download-resume-button";
 import { ResumeInsightPanel } from "@/components/resume/resume-insight";
+import { ResumeLatestDiff } from "@/components/resume/resume-revision-diff";
 import { ResumeLibrary } from "@/components/resume/resume-library";
+import { ResumeTextPanel } from "@/components/resume/resume-text-panel";
+import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { inspectResume } from "@/lib/resume/inspect";
 import { verdictLabel } from "@/lib/match/score";
@@ -20,19 +21,13 @@ import {
 import { ResumeFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
 
-function formatWhen(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
 export default function ResumePage() {
   return (
     <div className="grid gap-6">
       <PageHeader
         title="Resume"
         description="Upload a PDF, keep more than one version, and restore an earlier save."
+        crumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Resume" }]}
         action={
           <Button asChild variant="outline" className="h-10">
             <Link href="/dashboard" prefetch={true}>
@@ -86,41 +81,46 @@ async function ResumeContent() {
             />
           </div>
 
+          {latest ? (
+            <section className="grid gap-2 rounded-2xl border border-border bg-card p-5">
+              <div className="flex items-end justify-between gap-3">
+                <p className="text-sm text-muted-foreground">Latest fit</p>
+                <p className="num text-sm">{latest.score} / 100</p>
+              </div>
+              <Progress value={latest.score} aria-label={`Latest fit ${latest.score}`} />
+            </section>
+          ) : null}
+
           <ResumeLibrary
             resumes={profile.resumes}
             activeId={resume.id}
             revisions={revisions}
           />
 
+          <ResumeLatestDiff
+            currentLabel={resume.label}
+            currentText={resume.text}
+            previous={
+              revisions[0] && revisions[0].text === resume.text
+                ? (revisions[1] ?? null)
+                : (revisions[0] ?? null)
+            }
+          />
+
           <ResumeInsightPanel insight={insight} />
 
           <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title="Resume PDF" />
 
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 className="text-base font-semibold tracking-[-0.03em]">
-                  {resume.label} · {resume.filename}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Text read from the PDF · {insight.characters} characters · {insight.words} words
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm text-muted-foreground">Updated {formatWhen(resume.updatedAt)}</p>
-                <CopyButton text={resume.text} label="Copy text" />
-                <DownloadResumeButton filename={resume.filename} text={resume.text} />
-                {resume.hasFile ? (
-                  <Button asChild variant="outline" className="h-10">
-                    <a href={`/api/resumes/${resume.id}/original`}>Download original</a>
-                  </Button>
-                ) : null}
-              </div>
-            </header>
-            <pre className="max-h-[28rem] overflow-auto whitespace-pre-wrap px-5 py-4 text-sm leading-relaxed">
-              {resume.text}
-            </pre>
-          </article>
+          <ResumeTextPanel
+            label={resume.label}
+            filename={resume.filename}
+            text={resume.text}
+            characters={insight.characters}
+            words={insight.words}
+            updatedAt={resume.updatedAt}
+            resumeId={resume.id}
+            hasFile={resume.hasFile}
+          />
 
           {latest ? (
             <section className="overflow-hidden rounded-2xl border border-border bg-card">

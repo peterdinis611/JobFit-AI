@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useOptimistic, useRef, useState } from "react";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useHotkeys } from "@tanstack/react-hotkeys";
@@ -26,8 +27,15 @@ import {
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { SortHeader } from "@/components/table/sort-header";
+import { TablePager } from "@/components/table/table-pager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import {
   Empty,
   EmptyDescription,
@@ -113,10 +121,20 @@ function formatWhen(value: string) {
 }
 
 export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
+  const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [verdict, setVerdict] = useState<"all" | Verdict>("all");
   const [status, setStatus] = useState<"all" | ApplicationStatus>("all");
+  const [picked, setPicked] = useState<string[]>([]);
+
+  function togglePicked(id: string) {
+    setPicked((current) => {
+      if (current.includes(id)) return current.filter((item) => item !== id);
+      if (current.length < 2) return [...current, id];
+      return [current[1]!, id];
+    });
+  }
   const [debouncedQuery, searchDebouncer] = useDebouncedValue(
     query,
     { wait: 220 },
@@ -130,16 +148,40 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   const columns = useMemo(
     () =>
       helper.columns([
+        helper.display({
+          id: "compare",
+          header: "Compare",
+          enableSorting: false,
+          cell: ({ row }) => (
+            <Checkbox
+              checked={picked.includes(row.original.id)}
+              onCheckedChange={() => togglePicked(row.original.id)}
+              aria-label={`Select ${row.original.jobTitle || "opening"} for comparison`}
+            />
+          ),
+        }),
         helper.accessor("jobTitle", {
           header: "Opening",
           cell: ({ row }) => (
-            <Link
-              href={`/analyses/${row.original.id}`}
-              prefetch={true}
-              className="underline-offset-4 hover:underline"
-            >
-              {row.original.jobTitle || "Job opening"}
-            </Link>
+            <HoverCard>
+              <HoverCardTrigger asChild>
+                <Link
+                  href={`/analyses/${row.original.id}`}
+                  prefetch={true}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {row.original.jobTitle || "Job opening"}
+                </Link>
+              </HoverCardTrigger>
+              <HoverCardContent align="start" className="w-72">
+                <p className="font-medium">{row.original.jobTitle || "Job opening"}</p>
+                <p className="mt-1 text-muted-foreground">
+                  {row.original.company || "Opening"} · {row.original.score} ·{" "}
+                  {verdictLabel(row.original.verdict)}
+                </p>
+                <p className="mt-2">{row.original.headline || "No headline saved."}</p>
+              </HoverCardContent>
+            </HoverCard>
           ),
         }),
         helper.accessor("company", {
@@ -179,7 +221,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           ),
         }),
       ]),
-    [removeOptimistic],
+    [picked, removeOptimistic],
   );
 
   const table = useTable({
@@ -325,6 +367,31 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         </div>
       </div>
 
+      {picked.length > 0 ? (
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            {picked.length === 1
+              ? "Pick one more opening to compare."
+              : "Two openings selected."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="h-10" onClick={() => setPicked([])}>
+              Clear
+            </Button>
+            <Button
+              type="button"
+              className="h-10"
+              disabled={picked.length !== 2}
+              onClick={() =>
+                router.push(`/analyses/compare?left=${picked[0]}&right=${picked[1]}`)
+              }
+            >
+              Compare selected
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {rows.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
@@ -375,49 +442,20 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="num text-sm text-muted-foreground">
-          {from}–{to} of {filteredCount}
-          {filteredCount !== items.length ? ` · ${items.length} saved` : ""}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Rows
-            <select
-              className="h-9 rounded-xl border border-input bg-card px-2 text-sm dark:bg-input/30"
-              value={pageSize}
-              onChange={(event) => table.setPageSize(Number(event.target.value))}
-            >
-              {[10, 25, 50].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9"
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.previousPage()}
-          >
-            Previous
-          </Button>
-          <p className="num text-sm text-muted-foreground">
-            {table.getPageCount() === 0 ? 0 : pageIndex + 1} / {table.getPageCount()}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-9"
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.nextPage()}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      <TablePager
+        from={from}
+        to={to}
+        total={filteredCount}
+        extra={filteredCount !== items.length ? `${items.length} saved` : undefined}
+        pageIndex={pageIndex}
+        pageCount={table.getPageCount()}
+        pageSize={pageSize}
+        canPrevious={table.getCanPreviousPage()}
+        canNext={table.getCanNextPage()}
+        onPrevious={() => table.previousPage()}
+        onNext={() => table.nextPage()}
+        onPageSize={(size) => table.setPageSize(size)}
+      />
     </div>
   );
 }

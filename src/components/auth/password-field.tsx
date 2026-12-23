@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 
 const checks = [
   { id: "length", label: "8+ characters", test: (value: string) => value.length >= 8 },
@@ -115,17 +116,11 @@ export function PasswordField({
               </p>
             ) : null}
           </div>
-          <div
-            className="password-meter-track"
-            role="meter"
+          <Progress
+            value={strength.score}
             aria-label="Password strength"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={strength.score}
             aria-valuetext={meterVisible ? `${strength.label}, ${strength.score} out of 100` : "Empty"}
-          >
-            <span style={{ width: `${strength.score}%` }} />
-          </div>
+          />
           <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
             {strength.results.map((check) => (
               <li

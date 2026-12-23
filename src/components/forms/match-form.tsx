@@ -4,6 +4,7 @@ import { useActionState, useId, useState } from "react";
 import { toast } from "sonner";
 import { runMatchAction } from "@/server/actions/match";
 import { FormError } from "@/components/forms/form-error";
+import { FormSelect } from "@/components/forms/form-select";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -62,19 +63,16 @@ export function MatchForm({
       {resumes.length > 1 ? (
         <div className="grid gap-2">
           <Label htmlFor={resumeFieldId}>Resume</Label>
-          <select
+          <FormSelect
             id={resumeFieldId}
             name="resumeId"
             defaultValue={activeResumeId}
             disabled={!hasResume}
-            className="h-11 rounded-xl border border-input bg-card px-3 text-sm dark:bg-input/30"
-          >
-            {resumes.map((resume) => (
-              <option key={resume.id} value={resume.id}>
-                {resume.label}
-              </option>
-            ))}
-          </select>
+            options={resumes.map((resume) => ({
+              value: resume.id,
+              label: resume.label,
+            }))}
+          />
         </div>
       ) : activeResumeId ? (
         <input type="hidden" name="resumeId" value={activeResumeId} />
