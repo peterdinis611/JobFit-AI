@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -30,18 +31,21 @@ export function DeleteAnalysisButton({
   onDeleted?: () => void;
 }) {
   const router = useRouter();
-  const [, formAction] = useActionState(async () => {
-    onDeleted?.();
-    const result = await deleteAnalysisAction({ id });
-    const state = toFormActionState(result);
-    if (state.data?.ok) {
-      toast.success("Analysis deleted.");
-      if (redirectTo) router.push(redirectTo);
-      else router.refresh();
-    }
-    if (state.serverError) toast.error(state.serverError);
-    return state;
-  }, initialState);
+  const [, formAction] = useActionState(
+    guardFormAction(async () => {
+      onDeleted?.();
+      const result = await deleteAnalysisAction({ id });
+      const state = toFormActionState(result);
+      if (state.data?.ok) {
+        toast.success("Analysis deleted.");
+        if (redirectTo) router.push(redirectTo);
+        else router.refresh();
+      }
+      if (state.serverError) toast.error(state.serverError);
+      return state;
+    }),
+    initialState,
+  );
 
   return (
     <AlertDialog>

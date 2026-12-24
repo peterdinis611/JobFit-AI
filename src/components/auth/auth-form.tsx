@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -80,7 +81,7 @@ async function resendFormAction(
 }
 
 function ResendConfirmation({ email }: { email: string }) {
-  const [state, formAction] = useActionState(resendFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(resendFormAction), initialState);
 
   return (
     <form className="grid gap-3" action={formAction}>
@@ -104,7 +105,7 @@ function ResendConfirmation({ email }: { email: string }) {
 export function SignInForm() {
   const emailId = useId();
   const passwordId = useId();
-  const [state, formAction] = useActionState(signInFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(signInFormAction), initialState);
   const needsConfirm = Boolean(state.serverError?.toLowerCase().includes("confirm your email"));
 
   return (
@@ -138,7 +139,7 @@ export function SignUpForm() {
   const nameId = useId();
   const emailId = useId();
   const passwordId = useId();
-  const [state, formAction] = useActionState(signUpFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(signUpFormAction), initialState);
 
   return (
     <div className="grid gap-4">

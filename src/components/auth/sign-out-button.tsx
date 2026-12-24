@@ -3,14 +3,17 @@
 import { LogOut } from "lucide-react";
 import { signOutAction } from "@/server/actions/auth";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 async function signOutFormAction() {
   await signOutAction();
 }
 
+const guardedSignOut = guardFormAction(signOutFormAction);
+
 export function SignOutButton({ className }: { className?: string }) {
   return (
-    <form action={signOutFormAction}>
+    <form action={guardedSignOut}>
       <SubmitButton
         idle={
           <>

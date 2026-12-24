@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { applyResumeFixAction } from "@/server/actions/match";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 import { toast } from "sonner";
 
 const initialState: FormActionState = {};
@@ -28,7 +29,7 @@ export function ApplyFixButton({
   analysisId: string;
   fix: string;
 }) {
-  const [, formAction] = useActionState(applyAction, initialState);
+  const [, formAction] = useActionState(guardFormAction(applyAction), initialState);
   return (
     <form action={formAction}>
       <input type="hidden" name="analysisId" value={analysisId} />

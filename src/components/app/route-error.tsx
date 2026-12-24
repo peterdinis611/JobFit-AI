@@ -5,6 +5,7 @@ import Link from "next/link";
 import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { isConnectionError } from "@/lib/connection-error";
 
 function errorDigest(error: unknown) {
   if (error && typeof error === "object" && "digest" in error) {
@@ -33,6 +34,11 @@ export function RouteError({
 }) {
   const [pending, startTransition] = useTransition();
   const digest = errorDigest(error);
+  const timedOut = isConnectionError(error);
+  const resolvedTitle = timedOut ? "The connection timed out" : title;
+  const resolvedDescription = timedOut
+    ? "The request did not finish. Retry to load this view again."
+    : description;
 
   useEffect(() => {
     console.error(error);
@@ -47,7 +53,7 @@ export function RouteError({
         onClick={() => startTransition(() => retry())}
       >
         {pending ? <Spinner /> : null}
-        {pending ? "Trying again…" : "Try again"}
+        {pending ? "Retrying…" : timedOut ? "Retry request" : "Try again"}
       </Button>
       <Button asChild variant="outline" className="h-11">
         <Link href={homeHref} prefetch={true}>
@@ -60,8 +66,8 @@ export function RouteError({
   if (layout === "panel") {
     return (
       <ErrorPanel
-        title={title}
-        description={description}
+        title={resolvedTitle}
+        description={resolvedDescription}
         digest={digest}
         actions={actions}
       />
@@ -71,8 +77,8 @@ export function RouteError({
   return (
     <StatusScreen
       code="500"
-      title={title}
-      description={description}
+      title={resolvedTitle}
+      description={resolvedDescription}
       digest={digest}
       action={actions}
       showHomeLink={false}

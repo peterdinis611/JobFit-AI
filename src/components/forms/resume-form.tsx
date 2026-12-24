@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Label } from "@/components/ui/label";
 import { readFormFile, readFormString } from "@/lib/form/fields";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -71,7 +72,7 @@ export function ResumeForm({
   const labelId = useId();
   const [hasFile, setHasFile] = useState(false);
   const [state, formAction] = useActionState(
-    after === "onboarding" ? onboardingResumeFormAction : resumeFormAction,
+    guardFormAction(after === "onboarding" ? onboardingResumeFormAction : resumeFormAction),
     initialState,
   );
 

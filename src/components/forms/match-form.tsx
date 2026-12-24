@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { readFormString } from "@/lib/form/fields";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -55,7 +56,7 @@ export function MatchForm({
   const jobId = useId();
   const resumeFieldId = useId();
   const [jobText, setJobText] = useState("");
-  const [state, formAction] = useActionState(matchFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(matchFormAction), initialState);
   const chars = jobText.trim().length;
 
   return (

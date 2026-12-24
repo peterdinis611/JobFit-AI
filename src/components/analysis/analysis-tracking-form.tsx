@@ -15,6 +15,7 @@ import {
   type ApplicationStatus,
 } from "@/lib/application-status";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -47,7 +48,7 @@ export function AnalysisTrackingForm({
 }) {
   const notesId = useId();
   const dateId = useId();
-  const [state, formAction] = useActionState(trackingAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(trackingAction), initialState);
 
   return (
     <form action={formAction} className="grid gap-4 rounded-2xl border border-border bg-card p-5">

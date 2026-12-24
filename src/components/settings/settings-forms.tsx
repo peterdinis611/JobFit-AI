@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -60,7 +61,7 @@ export function AccountSettingsForm({
 }) {
   const nameId = useId();
   const emailId = useId();
-  const [state, formAction] = useActionState(accountFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(accountFormAction), initialState);
 
   return (
     <form key={state.attempt ?? 0} action={formAction} className="grid gap-4">
@@ -91,7 +92,7 @@ export function AccountSettingsForm({
 
 export function PasswordSettingsForm() {
   const passwordId = useId();
-  const [state, formAction] = useActionState(passwordFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(passwordFormAction), initialState);
   return (
     <form key={state.attempt ?? 0} action={formAction} className="grid gap-4">
       <div className="grid gap-2">
@@ -113,7 +114,7 @@ export function PasswordSettingsForm() {
 export function DeleteAccountForm() {
   const confirmId = useId();
   const [confirmed, setConfirmed] = useState(false);
-  const [, formAction] = useActionState(deleteFormAction, initialState);
+  const [, formAction] = useActionState(guardFormAction(deleteFormAction), initialState);
   return (
     <form action={formAction} className="grid gap-3">
       <div className="flex items-start gap-2 text-sm">

@@ -36,6 +36,7 @@ import {
 import { SubmitButton } from "@/components/forms/submit-button";
 import type { ResumeRevision, StoredResume } from "@/lib/workspace";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -112,9 +113,9 @@ export function ResumeLibrary({
   revisions: ResumeRevision[];
 }) {
   const labelId = useId();
-  const [, activate] = useActionState(activateAction, initialState);
-  const [, rename] = useActionState(renameAction, initialState);
-  const [, restore] = useActionState(restoreAction, initialState);
+  const [, activate] = useActionState(guardFormAction(activateAction), initialState);
+  const [, rename] = useActionState(guardFormAction(renameAction), initialState);
+  const [, restore] = useActionState(guardFormAction(restoreAction), initialState);
   const previousRevision = useMemo(() => {
     const chronological = [...revisions].sort((left, right) =>
       left.createdAt.localeCompare(right.createdAt),

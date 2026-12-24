@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
+import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
@@ -47,7 +48,7 @@ async function resetFormAction(
 
 export function ForgotPasswordForm() {
   const emailId = useId();
-  const [state, formAction] = useActionState(forgotFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(forgotFormAction), initialState);
 
   return (
     <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
@@ -76,7 +77,7 @@ export function ForgotPasswordForm() {
 
 export function ResetPasswordForm() {
   const passwordId = useId();
-  const [state, formAction] = useActionState(resetFormAction, initialState);
+  const [state, formAction] = useActionState(guardFormAction(resetFormAction), initialState);
 
   return (
     <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
