@@ -1,18 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useTransition } from "react";
 import "./globals.css";
 
 export default function GlobalError({
   error,
   retry,
 }: {
-  error: Error & { digest?: string };
+  error: unknown;
   retry: () => void;
 }) {
+  const [pending, startTransition] = useTransition();
+  const digest =
+    error && typeof error === "object" && "digest" in error
+      ? String((error as { digest?: unknown }).digest ?? "")
+      : "";
+
   useEffect(() => {
     console.error(error);
   }, [error]);
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem("theme");
+    const dark =
+      stored === "dark" ||
+      (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", dark);
+  }, []);
 
   return (
     <html lang="en">
@@ -25,12 +39,16 @@ export default function GlobalError({
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               Reload the page. If the problem continues, try again in a moment.
             </p>
+            {digest ? (
+              <p className="mt-3 text-xs text-muted-foreground">Reference {digest}</p>
+            ) : null}
             <button
               type="button"
-              onClick={() => retry()}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+              disabled={pending}
+              onClick={() => startTransition(() => retry())}
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
             >
-              Try again
+              {pending ? "Trying again…" : "Try again"}
             </button>
           </div>
         </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { io } from "next/cache";
+import { OnboardingFallback } from "@/components/onboarding/onboarding-fallback";
 import { ensureProfile, getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 
@@ -27,7 +28,7 @@ export default function OnboardingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<div className="onboarding-home" />}>
+    <Suspense fallback={<OnboardingFallback />}>
       <OnboardingGuard>{children}</OnboardingGuard>
     </Suspense>
   );

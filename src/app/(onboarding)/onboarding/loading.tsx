@@ -1,3 +1,5 @@
+import { OnboardingFallback } from "@/components/onboarding/onboarding-fallback";
+
 export default function OnboardingLoading() {
-  return <div className="onboarding-home" />;
+  return <OnboardingFallback />;
 }

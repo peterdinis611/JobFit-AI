@@ -1,8 +1,10 @@
+import { PreloadStatus } from "@/components/app/preload-status";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function PageFallback() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading this view" />
       <div className="grid gap-3">
         <Skeleton className="h-9 w-48" />
         <Skeleton className="h-4 w-80 max-w-full" />
@@ -20,7 +22,8 @@ export function PageFallback() {
 
 export function DashboardFallback() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading dashboard" />
       <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         <Skeleton className="h-20 rounded-none" />
         <Skeleton className="h-20 rounded-none" />
@@ -38,7 +41,8 @@ export function DashboardFallback() {
 
 export function ResumeFallback() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading resume" />
       <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
         <Skeleton className="h-20 rounded-none" />
         <Skeleton className="h-20 rounded-none" />
@@ -53,7 +57,8 @@ export function ResumeFallback() {
 
 export function AnalysesFallback() {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" aria-busy="true">
+      <PreloadStatus label="Loading analyses" />
       <Skeleton className="h-11 max-w-md" />
       <Skeleton className="h-72" />
     </div>
@@ -62,7 +67,8 @@ export function AnalysesFallback() {
 
 export function SettingsFallback() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading settings" />
       <Skeleton className="h-48" />
       <Skeleton className="h-40" />
       <Skeleton className="h-36" />
@@ -72,7 +78,8 @@ export function SettingsFallback() {
 
 export function AnalysisDetailFallback() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading opening" />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="grid flex-1 gap-3">
           <Skeleton className="h-4 w-56" />
@@ -83,6 +90,19 @@ export function AnalysisDetailFallback() {
       </div>
       <Skeleton className="h-32" />
       <Skeleton className="h-72" />
+    </div>
+  );
+}
+
+export function CompareFallback() {
+  return (
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading comparison" />
+      <Skeleton className="h-12" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-80" />
+        <Skeleton className="h-80" />
+      </div>
     </div>
   );
 }

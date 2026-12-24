@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PreloadScreen } from "@/components/app/preload-status";
 import { connection } from "next/server";
 import { renderEmailPreview } from "@/lib/email-preview";
 
@@ -46,7 +47,7 @@ async function EmailPreviewContent() {
 
 export default function EmailPreviewPage() {
   return (
-    <Suspense fallback={<main className="min-h-svh bg-background" />}>
+    <Suspense fallback={<PreloadScreen label="Loading email preview" />}>
       <EmailPreviewContent />
     </Suspense>
   );

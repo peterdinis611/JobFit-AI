@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
 import { FileUser, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { AppHotkeys } from "@/components/app/app-hotkeys";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { NavIntentProvider, useNavIntent } from "@/components/app/nav-intent";
@@ -115,12 +116,13 @@ function AppNav() {
 }
 
 function AppHeader() {
-  const { shownPath } = useNavIntent();
+  const { shownPath, pending } = useNavIntent();
 
   return (
     <header className="flex h-14 items-center gap-2 border-b border-border px-4 md:px-6">
       <SidebarTrigger className="md:hidden" aria-label="Open menu" />
       <p className="text-sm font-medium">{appNavTitle(shownPath)}</p>
+      {pending ? <Spinner className="text-primary" /> : null}
       <div className="ml-auto flex items-center gap-2">
         <Button
           type="button"

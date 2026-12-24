@@ -54,20 +54,34 @@ export function NavIntentProvider({ children }: { children: ReactNode }) {
   }, [activePending]);
 
   useEffect(() => {
-    function onClick(event: MouseEvent) {
-      if (event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    function hrefFromEvent(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0) return null;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
       const target = event.target;
-      if (!(target instanceof Element)) return;
+      if (!(target instanceof Element)) return null;
       const anchor = target.closest("a");
-      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return null;
       const href = anchor.getAttribute("href");
-      if (!href || href.startsWith("http") || href.startsWith("#")) return;
-      begin(href);
+      if (!href || href.startsWith("http") || href.startsWith("#")) return null;
+      return href;
     }
 
+    function onPointerDown(event: PointerEvent) {
+      const href = hrefFromEvent(event);
+      if (href) begin(href);
+    }
+
+    function onClick(event: MouseEvent) {
+      const href = hrefFromEvent(event);
+      if (href) begin(href);
+    }
+
+    document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("click", onClick, true);
+    };
   }, [begin]);
 
   const value = useMemo(

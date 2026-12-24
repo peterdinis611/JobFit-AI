@@ -6,7 +6,7 @@ import { ComparePicker } from "@/components/analysis/compare-picker";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
-import { PageFallback } from "@/components/app/page-fallback";
+import { CompareFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
 
 export default function CompareAnalysesPage({
@@ -31,7 +31,7 @@ export default function CompareAnalysesPage({
           </Button>
         }
       />
-      <Suspense fallback={<PageFallback />}>
+      <Suspense fallback={<CompareFallback />}>
         <CompareContent searchParams={searchParams} />
       </Suspense>
     </div>

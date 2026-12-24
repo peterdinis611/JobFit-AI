@@ -6,12 +6,20 @@ export function StatusScreen({
   code,
   title,
   description,
+  digest,
   action,
+  homeHref = "/",
+  homeLabel = "Back to home",
+  showHomeLink = true,
 }: {
   code: string;
   title: string;
   description: string;
+  digest?: string | null;
   action?: ReactNode;
+  homeHref?: string;
+  homeLabel?: string;
+  showHomeLink?: boolean;
 }) {
   return (
     <div className="grid min-h-svh place-items-center bg-background px-4 py-10">
@@ -20,14 +28,19 @@ export function StatusScreen({
         <p className="mt-8 text-sm text-muted-foreground">{code}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">{title}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        {digest ? (
+          <p className="mt-3 text-xs text-muted-foreground">Reference {digest}</p>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-3">
           {action}
-          <Link
-            href="/"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium"
-          >
-            Back to home
-          </Link>
+          {showHomeLink ? (
+            <Link
+              href={homeHref}
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium"
+            >
+              {homeLabel}
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>

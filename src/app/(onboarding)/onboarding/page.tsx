@@ -7,6 +7,7 @@ import { MatchForm } from "@/components/forms/match-form";
 import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { OnboardingFallback } from "@/components/onboarding/onboarding-fallback";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/server/db/queries";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<div className="onboarding-home" />}>
+    <Suspense fallback={<OnboardingFallback />}>
       <OnboardingContent />
     </Suspense>
   );

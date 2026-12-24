@@ -27,7 +27,28 @@ export default function AnalysisDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<AnalysisDetailFallback />}>
+    <Suspense
+      fallback={
+        <div className="grid gap-6">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link href="/analyses" prefetch={true}>
+                    Analyses
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Opening</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          <AnalysisDetailFallback />
+        </div>
+      }
+    >
       <AnalysisDetailContent params={params} />
     </Suspense>
   );

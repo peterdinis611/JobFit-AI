@@ -16,7 +16,13 @@ export const metadata: Metadata = {
 export default function SignUpPage() {
   return (
     <>
-      <Suspense>
+      <Suspense
+        fallback={
+          <span className="sr-only" role="status">
+            Checking session
+          </span>
+        }
+      >
         <SignedInRedirect />
       </Suspense>
       <AuthShell

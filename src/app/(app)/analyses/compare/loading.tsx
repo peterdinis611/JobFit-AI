@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/app/page-header";
-import { PageFallback } from "@/components/app/page-fallback";
+import { CompareFallback } from "@/components/app/page-fallback";
 
 export default function CompareLoading() {
   return (
@@ -12,7 +12,7 @@ export default function CompareLoading() {
           { label: "Compare" },
         ]}
       />
-      <PageFallback />
+      <CompareFallback />
     </div>
   );
 }

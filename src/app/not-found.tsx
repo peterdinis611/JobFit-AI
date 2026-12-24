@@ -17,6 +17,8 @@ export default function NotFound() {
       code="404"
       title="This page is not here"
       description="The link may be old, or the opening was removed. Go back to the dashboard or start from the home page."
+      homeHref="/"
+      homeLabel="Back to home"
       action={
         <Link
           href="/dashboard"

@@ -8,7 +8,10 @@ export const actionClient = createSafeActionClient({
     if (isDatabaseError(error)) {
       return "The workspace could not reach the database. Try again in a moment.";
     }
-    return error instanceof Error ? error.message : "Something went wrong.";
+    if (error instanceof Error && error.message && !error.message.includes("\n")) {
+      return error.message;
+    }
+    return "Something went wrong.";
   },
 });
 
