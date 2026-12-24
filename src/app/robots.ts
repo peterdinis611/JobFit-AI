@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/sign-up"],
+      allow: ["/", "/sign-up", "/llms.txt", "/llms-full.txt", "/api"],
       disallow: [
         "/dashboard",
         "/resume",
@@ -15,6 +15,13 @@ export default function robots(): MetadataRoute.Robots {
         "/onboarding",
         "/sign-in",
         "/email-preview",
+        "/admin",
+        "/401",
+        "/404",
+        "/429",
+        "/500",
+        "/502",
+        "/503",
       ],
     },
     sitemap: `${siteUrl}/sitemap.xml`,

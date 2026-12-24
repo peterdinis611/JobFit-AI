@@ -1,4 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
+import { isConnectionError } from "@/lib/connection-error";
+import { isDatabaseError } from "@/lib/db-retry";
 
 export function textResponse(
   body: string,
@@ -23,6 +25,9 @@ export async function withApiErrors(
   } catch (error) {
     unstable_rethrow(error);
     console.error(label, error);
+    if (isDatabaseError(error) || isConnectionError(error)) {
+      return textResponse("The workspace is temporarily unavailable. Try again.", 503);
+    }
     return textResponse("The file could not be prepared. Try again.", 500);
   }
 }

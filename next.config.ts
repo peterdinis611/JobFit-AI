@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   devIndicators: false,
   experimental: {
+    authInterrupts: true,
     serverActions: {
       bodySizeLimit: "5mb",
     },
