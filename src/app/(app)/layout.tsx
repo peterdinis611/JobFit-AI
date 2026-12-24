@@ -5,7 +5,7 @@ import { io } from "next/cache";
 import { AppShell } from "@/components/app/app-shell";
 import { AppShellFallback } from "@/components/app/app-shell-fallback";
 import { getProfile } from "@/server/db/queries";
-import { ensureProfile, getUser } from "@/lib/auth";
+import { getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 
 export const metadata: Metadata = {
@@ -24,7 +24,6 @@ async function AuthenticatedLayout({
   const user = await getUser();
   if (!user) redirect("/sign-in");
   await io();
-  await ensureProfile(user.id, user.email?.split("@")[0] ?? "You");
   const profile = await getProfile(user.id);
 
   return (

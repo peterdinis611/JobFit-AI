@@ -288,7 +288,7 @@ async function ensureDatabaseProfile(userId: string, displayName: string) {
   await migrateLegacyResumeOnce(userId);
 }
 
-export async function ensureProfile(userId: string, displayName: string) {
+async function ensureProfileUncached(userId: string, displayName: string) {
   if (isDatabaseConfigured()) {
     await ensureDatabaseProfile(userId, displayName);
     return;
@@ -306,6 +306,8 @@ export async function ensureProfile(userId: string, displayName: string) {
     }
   }
 }
+
+export const ensureProfile = cache(ensureProfileUncached);
 
 export async function listResumes(userId: string): Promise<StoredResume[]> {
   if (isDatabaseConfigured()) {

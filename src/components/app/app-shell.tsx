@@ -1,12 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
 import { FileUser, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
 import { AppHotkeys } from "@/components/app/app-hotkeys";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
+import { NavIntentProvider, useNavIntent } from "@/components/app/nav-intent";
+import { RouteShell } from "@/components/app/route-shell";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -30,13 +32,14 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { appNavRoutes, appNavTitle, isAppNavHref } from "@/lib/app-routes";
 
-const links = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/resume", label: "Resume", icon: FileUser },
-  { href: "/analyses", label: "Analyses", icon: ScrollText },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
+const icons = {
+  "/dashboard": LayoutDashboard,
+  "/resume": FileUser,
+  "/analyses": ScrollText,
+  "/settings": Settings,
+} as const;
 
 function NavHint() {
   const { pending } = useLinkStatus();
@@ -48,13 +51,6 @@ function NavHint() {
   );
 }
 
-function pageTitle(pathname: string) {
-  if (pathname.startsWith("/resume")) return "Resume";
-  if (pathname.startsWith("/analyses")) return "Analyses";
-  if (pathname.startsWith("/settings")) return "Settings";
-  return "Dashboard";
-}
-
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "Y";
@@ -62,33 +58,52 @@ function initials(name: string) {
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
+function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>) {
+  return (
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
 function AppNav() {
-  const pathname = usePathname();
+  const router = useRouter();
+  const { shownPath, begin } = useNavIntent();
   const { isMobile, setOpenMobile } = useSidebar();
 
   return (
     <SidebarMenu>
-      {links.map((link) => {
-        const Icon = link.icon;
-        const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+      {appNavRoutes.map((route) => {
+        const Icon = icons[route.href];
+        const active = shownPath === route.href || shownPath.startsWith(`${route.href}/`);
         return (
-          <SidebarMenuItem key={link.href}>
+          <SidebarMenuItem key={route.href}>
             <SidebarMenuButton
               asChild
               isActive={active}
-              tooltip={link.label}
+              tooltip={route.nav}
               className="h-10 rounded-xl"
             >
               <Link
-                href={link.href}
+                href={route.href}
                 prefetch={true}
                 aria-current={active ? "page" : undefined}
-                onClick={() => {
+                onPointerEnter={() => {
+                  router.prefetch(route.href, { kind: "full" });
+                }}
+                onPointerDown={(event) => {
+                  if (isPlainLeftClick(event)) begin(route.href);
+                }}
+                onClick={(event) => {
+                  if (isPlainLeftClick(event)) begin(route.href);
                   if (isMobile) setOpenMobile(false);
                 }}
+                onNavigate={() => begin(route.href)}
               >
                 <Icon />
-                <span>{link.label}</span>
+                <span>{route.nav}</span>
                 <NavHint />
               </Link>
             </SidebarMenuButton>
@@ -100,12 +115,12 @@ function AppNav() {
 }
 
 function AppHeader() {
-  const pathname = usePathname();
+  const { shownPath } = useNavIntent();
 
   return (
     <header className="flex h-14 items-center gap-2 border-b border-border px-4 md:px-6">
       <SidebarTrigger className="md:hidden" aria-label="Open menu" />
-      <p className="text-sm font-medium">{pageTitle(pathname)}</p>
+      <p className="text-sm font-medium">{appNavTitle(shownPath)}</p>
       <div className="ml-auto flex items-center gap-2">
         <Button
           type="button"
@@ -125,6 +140,19 @@ function AppHeader() {
   );
 }
 
+function AppMain({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { pending } = useNavIntent();
+  const showPending = Boolean(pending && pending !== pathname && isAppNavHref(pending));
+
+  return (
+    <div id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8" aria-busy={showPending}>
+      <div hidden={showPending}>{children}</div>
+      {showPending && pending ? <RouteShell href={pending} /> : null}
+    </div>
+  );
+}
+
 export function AppShell({
   name,
   children,
@@ -134,49 +162,49 @@ export function AppShell({
 }) {
   return (
     <TooltipProvider>
-      <SidebarProvider>
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-xl focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
-        >
-          Skip to content
-        </a>
-        <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-          <SidebarHeader className="gap-3 px-3 py-4">
-            <BrandMark href="/dashboard" className="px-1" />
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupContent>
-                <AppNav />
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </SidebarContent>
-          <SidebarFooter className="gap-3">
-            <Separator className="bg-sidebar-border" />
-            <div className="sidebar-account">
-              <Avatar>
-                <AvatarFallback className="bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
-                  {initials(name)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="sidebar-account-copy">
-                <p>{name}</p>
-                <small>Workspace</small>
+      <NavIntentProvider>
+        <SidebarProvider>
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-xl focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+          >
+            Skip to content
+          </a>
+          <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+            <SidebarHeader className="gap-3 px-3 py-4">
+              <BrandMark href="/dashboard" className="px-1" />
+            </SidebarHeader>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <AppNav />
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
+            <SidebarFooter className="gap-3">
+              <Separator className="bg-sidebar-border" />
+              <div className="sidebar-account">
+                <Avatar>
+                  <AvatarFallback className="bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
+                    {initials(name)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="sidebar-account-copy">
+                  <p>{name}</p>
+                  <small>Workspace</small>
+                </div>
               </div>
-            </div>
-            <SignOutButton />
-          </SidebarFooter>
-          <SidebarRail />
-        </Sidebar>
-        <SidebarInset className="bg-background">
-          <AppHotkeys />
-          <AppHeader />
-          <div id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
-            {children}
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+              <SignOutButton />
+            </SidebarFooter>
+            <SidebarRail />
+          </Sidebar>
+          <SidebarInset className="bg-background">
+            <AppHotkeys />
+            <AppHeader />
+            <AppMain>{children}</AppMain>
+          </SidebarInset>
+        </SidebarProvider>
+      </NavIntentProvider>
     </TooltipProvider>
   );
 }

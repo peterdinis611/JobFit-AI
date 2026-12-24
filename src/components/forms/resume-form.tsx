@@ -57,6 +57,7 @@ export function ResumeForm({
   resumeId,
   label,
   asNew = false,
+  dropLabel,
 }: {
   filename?: string;
   preview?: string;
@@ -65,6 +66,7 @@ export function ResumeForm({
   resumeId?: string;
   label?: string;
   asNew?: boolean;
+  dropLabel?: string;
 }) {
   const labelId = useId();
   const [hasFile, setHasFile] = useState(false);
@@ -90,6 +92,12 @@ export function ResumeForm({
       ) : null}
       <ResumeDropzone
         currentFilename={asNew ? undefined : filename}
+        dropLabel={
+          dropLabel ??
+          (asNew
+            ? "Drop a PDF to save another resume version"
+            : "Drop a PDF to save this resume")
+        }
         onFileChange={(file) => setHasFile(Boolean(file))}
       />
       <FormError result={state} />

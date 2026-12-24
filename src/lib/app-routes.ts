@@ -1,0 +1,56 @@
+export const appNavRoutes = [
+  {
+    href: "/dashboard",
+    nav: "Dashboard",
+    title: "Check an opening",
+    description: "Paste a job opening and read whether this resume fits.",
+    crumbs: [{ label: "Dashboard" }],
+  },
+  {
+    href: "/resume",
+    nav: "Resume",
+    title: "Resume",
+    description: "Upload a PDF, keep more than one version, and restore an earlier save.",
+    crumbs: [
+      { href: "/dashboard", label: "Dashboard" },
+      { label: "Resume" },
+    ],
+  },
+  {
+    href: "/analyses",
+    nav: "Analyses",
+    title: "Analyses",
+    description: "Search, sort, and page through every saved opening. Press ? for shortcuts.",
+    crumbs: [
+      { href: "/dashboard", label: "Dashboard" },
+      { label: "Analyses" },
+    ],
+  },
+  {
+    href: "/settings",
+    nav: "Settings",
+    title: "Settings",
+    description: "Update the name on this workspace, the login email, or the password.",
+    crumbs: [
+      { href: "/dashboard", label: "Dashboard" },
+      { label: "Settings" },
+    ],
+  },
+] as const;
+
+export type AppNavHref = (typeof appNavRoutes)[number]["href"];
+
+export function isAppNavHref(href: string): href is AppNavHref {
+  return appNavRoutes.some((route) => route.href === href);
+}
+
+export function appRouteFor(href: string) {
+  return appNavRoutes.find((route) => route.href === href) ?? null;
+}
+
+export function appNavTitle(pathname: string) {
+  if (pathname.startsWith("/resume")) return "Resume";
+  if (pathname.startsWith("/analyses")) return "Analyses";
+  if (pathname.startsWith("/settings")) return "Settings";
+  return "Dashboard";
+}

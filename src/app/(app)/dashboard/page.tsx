@@ -3,7 +3,9 @@ import Link from "next/link";
 import { RecentAnalysesTable } from "@/components/analysis/recent-analyses-table";
 import { MatchForm } from "@/components/forms/match-form";
 import { PageHeader } from "@/components/app/page-header";
+import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
+import { DashboardResumeReplace } from "@/components/resume/dashboard-resume-replace";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
@@ -13,26 +15,29 @@ import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
 import { verdictLabel } from "@/lib/match/score";
+import { appRouteFor } from "@/lib/app-routes";
 
 export default function DashboardPage() {
   return (
-    <div className="grid gap-6">
-      <PageHeader
-        title="Check an opening"
-        description="Paste a job opening and read whether this resume fits."
-        crumbs={[{ label: "Dashboard" }]}
-        action={
-          <Button asChild variant="outline" className="h-10">
-            <Link href="/analyses" prefetch={true}>
-              Analysis history
-            </Link>
-          </Button>
-        }
-      />
-      <Suspense fallback={<DashboardFallback />}>
-        <DashboardContent />
-      </Suspense>
-    </div>
+    <PdfDropScope hint="Drop a PDF to save or replace your resume">
+      <div className="grid gap-6">
+        <PageHeader
+          title={appRouteFor("/dashboard")!.title}
+          description={appRouteFor("/dashboard")!.description}
+          crumbs={[...appRouteFor("/dashboard")!.crumbs]}
+          action={
+            <Button asChild variant="outline" className="h-10">
+              <Link href="/analyses" prefetch={true}>
+                Analysis history
+              </Link>
+            </Button>
+          }
+        />
+        <Suspense fallback={<DashboardFallback />}>
+          <DashboardContent />
+        </Suspense>
+      </div>
+    </PdfDropScope>
   );
 }
 
@@ -131,6 +136,7 @@ async function DashboardContent() {
                     </Button>
                   ) : null}
                 </div>
+                <DashboardResumeReplace filename={resume.filename} resumeId={resume.id} />
               </div>
             ) : hasResume ? (
               <div className="grid gap-4">

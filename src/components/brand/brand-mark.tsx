@@ -1,4 +1,8 @@
+"use client";
+
+import type { MouseEvent } from "react";
 import Link from "next/link";
+import { useOptionalNavIntent } from "@/components/app/nav-intent";
 import { cn } from "cn";
 
 export function BrandMark({
@@ -11,11 +15,30 @@ export function BrandMark({
   tone?: "app" | "landing" | "inverse";
 }) {
   const inverse = tone === "inverse";
+  const intent = useOptionalNavIntent();
+
+  function onNavigate() {
+    intent?.begin(href);
+  }
+
+  function onClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      intent?.begin(href);
+    }
+  }
 
   return (
     <Link
       href={href}
       prefetch={true}
+      onClick={onClick}
+      onNavigate={onNavigate}
       className={cn(
         "flex items-center gap-2.5 font-semibold tracking-[-0.04em] no-underline focus-visible:ring-3 focus-visible:outline-none",
         inverse

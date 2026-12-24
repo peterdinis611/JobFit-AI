@@ -8,14 +8,15 @@ import {
 import { SettingsFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/server/db/queries";
+import { appRouteFor } from "@/lib/app-routes";
 
 export default function SettingsPage() {
   return (
     <div className="grid gap-6">
       <PageHeader
-        title="Settings"
-        description="Update the name on this workspace, the login email, or the password."
-        crumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Settings" }]}
+        title={appRouteFor("/settings")!.title}
+        description={appRouteFor("/settings")!.description}
+        crumbs={[...appRouteFor("/settings")!.crumbs]}
       />
       <Suspense fallback={<SettingsFallback />}>
         <SettingsContent />

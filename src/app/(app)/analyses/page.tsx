@@ -6,14 +6,15 @@ import { Button } from "@/components/ui/button";
 import { listAnalyses } from "@/server/db/queries";
 import { AnalysesFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
+import { appRouteFor } from "@/lib/app-routes";
 
 export default function AnalysesPage() {
   return (
     <div className="grid gap-6">
       <PageHeader
-        title="Analyses"
-        description="Search, sort, and page through every saved opening. Press ? for shortcuts."
-        crumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Analyses" }]}
+        title={appRouteFor("/analyses")!.title}
+        description={appRouteFor("/analyses")!.description}
+        crumbs={[...appRouteFor("/analyses")!.crumbs]}
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" className="h-10">

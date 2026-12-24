@@ -4,14 +4,25 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ensureProfile as ensureWorkspaceProfile } from "@/lib/workspace";
 
-async function readUser() {
+export type SessionUser = {
+  id: string;
+  email?: string;
+};
+
+async function readUser(): Promise<SessionUser | null> {
   "use cache: private";
   cacheLife("minutes");
 
   const supabase = await createServerSupabase();
   if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data.user ?? null;
+  const { data, error } = await supabase.auth.getClaims();
+  const id = data?.claims.sub;
+  if (error || !id) return null;
+  const email = data.claims.email;
+  return {
+    id,
+    email: typeof email === "string" ? email : undefined,
+  };
 }
 
 export const getUser = cache(readUser);

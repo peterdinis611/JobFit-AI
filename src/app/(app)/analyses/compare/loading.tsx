@@ -1,0 +1,18 @@
+import { PageHeader } from "@/components/app/page-header";
+import { PageFallback } from "@/components/app/page-fallback";
+
+export default function CompareLoading() {
+  return (
+    <div className="grid gap-6">
+      <PageHeader
+        title="Compare openings"
+        description="Read the score, keyword, and text differences between two saved comparisons."
+        crumbs={[
+          { href: "/analyses", label: "Analyses" },
+          { label: "Compare" },
+        ]}
+      />
+      <PageFallback />
+    </div>
+  );
+}

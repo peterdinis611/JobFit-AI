@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useHotkey, useHotkeys } from "@tanstack/react-hotkeys";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
+import { useNavIntent } from "@/components/app/nav-intent";
 import { Kbd } from "@/components/ui/kbd";
 import {
   Sheet,
@@ -12,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { appNavRoutes } from "@/lib/app-routes";
 
 const shortcuts = [
   { keys: "G then D", action: "Open dashboard" },
@@ -29,38 +31,44 @@ const shortcuts = [
 export function AppHotkeys() {
   const router = useRouter();
   const pathname = usePathname();
+  const { begin } = useNavIntent();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    for (const href of ["/dashboard", "/resume", "/analyses", "/settings"]) {
-      router.prefetch(href, { kind: "full" });
+    for (const route of appNavRoutes) {
+      router.prefetch(route.href, { kind: "full" });
     }
   }, [router]);
+
+  function go(href: string) {
+    begin(href);
+    router.push(href);
+  }
 
   useHotkeys([
     {
       hotkey: ["G", "D"],
-      callback: () => router.push("/dashboard"),
+      callback: () => go("/dashboard"),
       options: { timeout: 1200 },
     },
     {
       hotkey: ["G", "R"],
-      callback: () => router.push("/resume"),
+      callback: () => go("/resume"),
       options: { timeout: 1200 },
     },
     {
       hotkey: ["G", "A"],
-      callback: () => router.push("/analyses"),
+      callback: () => go("/analyses"),
       options: { timeout: 1200 },
     },
     {
       hotkey: ["G", "S"],
-      callback: () => router.push("/settings"),
+      callback: () => go("/settings"),
       options: { timeout: 1200 },
     },
     {
       hotkey: "Mod+K",
-      callback: () => router.push("/analyses"),
+      callback: () => go("/analyses"),
       options: { enabled: pathname !== "/analyses" },
     },
   ]);

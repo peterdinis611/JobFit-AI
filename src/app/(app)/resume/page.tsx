@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
+import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { StatCard } from "@/components/app/stat-card";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
@@ -22,26 +23,29 @@ import {
 } from "@/server/db/queries";
 import { ResumeFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
+import { appRouteFor } from "@/lib/app-routes";
 
 export default function ResumePage() {
   return (
-    <div className="grid gap-6">
-      <PageHeader
-        title="Resume"
-        description="Upload a PDF, keep more than one version, and restore an earlier save."
-        crumbs={[{ href: "/dashboard", label: "Dashboard" }, { label: "Resume" }]}
-        action={
-          <Button asChild variant="outline" className="h-10">
-            <Link href="/dashboard" prefetch={true}>
-              Check an opening
-            </Link>
-          </Button>
-        }
-      />
-      <Suspense fallback={<ResumeFallback />}>
-        <ResumeContent />
-      </Suspense>
-    </div>
+    <PdfDropScope hint="Drop a PDF onto the last resume form you used">
+      <div className="grid gap-6">
+        <PageHeader
+          title={appRouteFor("/resume")!.title}
+          description={appRouteFor("/resume")!.description}
+          crumbs={[...appRouteFor("/resume")!.crumbs]}
+          action={
+            <Button asChild variant="outline" className="h-10">
+              <Link href="/dashboard" prefetch={true}>
+                Check an opening
+              </Link>
+            </Button>
+          }
+        />
+        <Suspense fallback={<ResumeFallback />}>
+          <ResumeContent />
+        </Suspense>
+      </div>
+    </PdfDropScope>
   );
 }
 
@@ -185,11 +189,15 @@ async function ResumeContent() {
             {resume ? "Replace this resume" : "Add your resume"}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Drag a PDF onto the sheet. The original file stays available for preview and download.
+            Drag a PDF onto the sheet or anywhere on this page. The original file stays available for preview and download.
           </p>
         </header>
         <div className="p-5">
-          <ResumeForm filename={resume?.filename} resumeId={resume?.id} />
+          <ResumeForm
+            filename={resume?.filename}
+            resumeId={resume?.id}
+            dropLabel="Drop a PDF to replace the resume in use"
+          />
         </div>
       </article>
 
@@ -202,7 +210,11 @@ async function ResumeContent() {
             </p>
           </header>
           <div className="p-5">
-            <ResumeForm asNew label="Product resume" />
+            <ResumeForm
+              asNew
+              label="Product resume"
+              dropLabel="Drop a PDF to save another resume version"
+            />
           </div>
         </article>
       ) : null}
