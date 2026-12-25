@@ -34,6 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { formatWhen } from "@/lib/format-date";
 import type { ResumeRevision, StoredResume } from "@/lib/workspace";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
@@ -94,13 +95,6 @@ async function restoreAction(
   if (state.data?.ok) toast.success("Earlier resume text restored.");
   if (state.serverError) toast.error(state.serverError);
   return state;
-}
-
-function formatWhen(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }
 
 export function ResumeLibrary({

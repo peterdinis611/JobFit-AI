@@ -105,8 +105,12 @@ export function MatchForm({
       <div className="grid gap-2">
         <div className="flex items-end justify-between gap-3">
           <Label htmlFor={jobId}>Job opening</Label>
-          <p className="num text-xs text-muted-foreground">
-            {chars < 80 ? `${Math.max(0, 80 - chars)} more characters` : `${chars} characters`}
+          <p
+            className={`num text-xs font-medium ${
+              chars >= 80 ? "text-primary" : "text-muted-foreground"
+            }`}
+          >
+            {chars < 80 ? `${Math.max(0, 80 - chars)} more characters` : `${chars} characters · ready`}
           </p>
         </div>
         <Textarea

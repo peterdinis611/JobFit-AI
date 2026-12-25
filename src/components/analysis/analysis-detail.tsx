@@ -56,9 +56,15 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
             <CardDescription>Strengths against this opening.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="grid gap-2 text-sm">
+            <ul className="grid gap-2.5 text-sm leading-relaxed">
               {result.strengths.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--fit)]"
+                  />
+                  <span>{item}</span>
+                </li>
               ))}
             </ul>
           </CardContent>
@@ -72,11 +78,17 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
             {result.gaps.length === 0 ? (
               <p className="text-sm text-muted-foreground">No material gap stood out.</p>
             ) : (
-              <ul className="grid gap-3 text-sm">
+              <ul className="grid gap-3 text-sm leading-relaxed">
                 {result.gaps.map((gap) => (
-                  <li key={gap.skill}>
-                    <strong className="font-medium">{gap.skill}.</strong> {gap.why}{" "}
-                    {gap.howToClose}
+                  <li key={gap.skill} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 size-1.5 shrink-0 rounded-full bg-destructive"
+                    />
+                    <span>
+                      <strong className="font-medium">{gap.skill}.</strong> {gap.why}{" "}
+                      {gap.howToClose}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -144,7 +156,11 @@ export function AnalysisTabs({
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               {result.keywordsPresent.map((word) => (
-                <Badge key={word} variant="secondary">
+                <Badge
+                  key={word}
+                  variant="outline"
+                  className="border-[color-mix(in_srgb,var(--fit)_30%,var(--border))] bg-[color-mix(in_srgb,var(--fit)_12%,var(--card))] text-[var(--fit)]"
+                >
                   {word}
                 </Badge>
               ))}
@@ -156,7 +172,11 @@ export function AnalysisTabs({
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               {result.keywordsMissing.map((word) => (
-                <Badge key={word} variant="outline">
+                <Badge
+                  key={word}
+                  variant="outline"
+                  className="border-[color-mix(in_srgb,var(--destructive)_28%,var(--border))] bg-[color-mix(in_srgb,var(--destructive)_10%,var(--card))] text-destructive"
+                >
                   {word}
                 </Badge>
               ))}

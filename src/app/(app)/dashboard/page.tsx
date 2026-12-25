@@ -10,11 +10,11 @@ import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
+import { VerdictBadge } from "@/components/analysis/verdict-badge";
 import { getProfile, listAnalyses } from "@/server/db/queries";
 import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
-import { verdictLabel } from "@/lib/match/score";
 import { appRouteFor } from "@/lib/app-routes";
 
 export default function DashboardPage() {
@@ -56,8 +56,8 @@ async function DashboardContent() {
   return (
     <div className="grid gap-6">
       {!hasResume ? (
-        <div className="rounded-2xl border border-dashed border-border px-5 py-4">
-          <p className="font-medium">Save a resume to start</p>
+        <div className="rounded-2xl border border-dashed border-primary/35 bg-primary/[0.04] px-5 py-4">
+          <p className="font-medium text-foreground">Save a resume to start</p>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Upload a PDF resume once. Comparisons start from that file.
           </p>
@@ -155,15 +155,17 @@ async function DashboardContent() {
       {stats.latest ? (
         <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">Latest opening</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-muted-foreground">Latest opening</p>
+              <VerdictBadge verdict={stats.latest.verdict} />
+            </div>
             <h2 className="mt-2 text-2xl tracking-[-0.04em]">
               {stats.latest.jobTitle || "Latest opening"}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{stats.latest.headline}</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {verdictLabel(stats.latest.verdict)}
-              {stats.latest.company ? ` · ${stats.latest.company}` : ""}
-            </p>
+            {stats.latest.company ? (
+              <p className="mt-2 text-sm text-muted-foreground">{stats.latest.company}</p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-end gap-4">
             <div className="grid min-w-40 gap-2">

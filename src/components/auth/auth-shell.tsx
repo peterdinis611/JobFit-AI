@@ -24,7 +24,7 @@ export function AuthShell({
         <div className="absolute top-5 right-5">
           <ThemeToggle />
         </div>
-        <div className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-6 shadow-[0_18px_40px_rgba(26,24,20,0.08)]">
+        <div className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-6 shadow-[0_18px_40px_color-mix(in_srgb,var(--foreground)_8%,transparent)]">
           <div className="lg:hidden">
             <BrandMark />
           </div>

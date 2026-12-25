@@ -6,100 +6,100 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --navy: #1a1814;
+  --navy: #181612;
   --navy-2: #3d3830;
-  --pink: #0f6a4d;
-  --pink-muted: #0f6a4d;
-  --paper: #f7f3ea;
-  --paper-ink: #1a1814;
-  --paper-2: #fffdf8;
-  --rule: #ddd4c4;
+  --pink: #0e6b4e;
+  --pink-muted: #0e6b4e;
+  --paper: #f8f5ee;
+  --paper-ink: #181612;
+  --paper-2: #fcfaf5;
+  --rule: #dfd6c7;
 
-  --background: #f3eee4;
-  --foreground: #1a1814;
-  --card: #fffdf8;
-  --card-foreground: #1a1814;
-  --popover: #fffdf8;
-  --popover-foreground: #1a1814;
-  --primary: #0f6a4d;
-  --primary-deep: #0b513c;
-  --primary-foreground: #f7f3ea;
-  --secondary: #e9e1d2;
-  --secondary-foreground: #1a1814;
-  --muted: #e9e1d2;
-  --muted-foreground: #655c52;
-  --accent: #e9e1d2;
-  --accent-foreground: #1a1814;
-  --destructive: #b4332a;
-  --border: #ddd4c4;
-  --input: #ddd4c4;
-  --ring: #0f6a4d;
-  --fit: #0f6a4d;
-  --partial: #9a5410;
+  --background: #f5f1e8;
+  --foreground: #181612;
+  --card: #fcfaf5;
+  --card-foreground: #181612;
+  --popover: #fcfaf5;
+  --popover-foreground: #181612;
+  --primary: #0e6b4e;
+  --primary-deep: #094e38;
+  --primary-foreground: #f8f5ee;
+  --secondary: #ebe4d7;
+  --secondary-foreground: #181612;
+  --muted: #ebe4d7;
+  --muted-foreground: #61584e;
+  --accent: #e5dccb;
+  --accent-foreground: #181612;
+  --destructive: #b83229;
+  --border: #dfd6c7;
+  --input: #dfd6c7;
+  --ring: #0e6b4e;
+  --fit: #0e6b4e;
+  --partial: #a3570e;
   --highlight: #f0c36a;
-  --chart-1: #0f6a4d;
+  --chart-1: #0e6b4e;
   --chart-2: #c9841a;
-  --chart-3: #b4332a;
-  --chart-4: #655c52;
+  --chart-3: #b83229;
+  --chart-4: #61584e;
   --chart-5: #3d3830;
   --radius: 0.75rem;
-  --sidebar: #ebe4d6;
-  --sidebar-foreground: #1a1814;
-  --sidebar-primary: #0f6a4d;
-  --sidebar-primary-foreground: #f7f3ea;
-  --sidebar-accent: #e0d6c4;
-  --sidebar-accent-foreground: #0f6a4d;
-  --sidebar-border: #d4c9b6;
-  --sidebar-ring: #0f6a4d;
+  --sidebar: #ece5d8;
+  --sidebar-foreground: #181612;
+  --sidebar-primary: #0e6b4e;
+  --sidebar-primary-foreground: #f8f5ee;
+  --sidebar-accent: #e1d8c6;
+  --sidebar-accent-foreground: #0e6b4e;
+  --sidebar-border: #d7cdbb;
+  --sidebar-ring: #0e6b4e;
 
   --font: var(--font-hanken), "Hanken Grotesk", sans-serif;
 }
 
 .dark {
-  --navy: #f6f1e7;
+  --navy: #f4efe6;
   --navy-2: #d8cfc0;
   --pink: #4ad4a0;
   --pink-muted: #4ad4a0;
-  --paper: #221e19;
-  --paper-ink: #f6f1e7;
-  --paper-2: #2b261f;
-  --rule: #4a433a;
+  --paper: #1b1916;
+  --paper-ink: #f4efe6;
+  --paper-2: #25221d;
+  --rule: #332f29;
 
-  --background: #14110e;
-  --foreground: #f6f1e7;
-  --card: #221e19;
-  --card-foreground: #f6f1e7;
-  --popover: #221e19;
-  --popover-foreground: #f6f1e7;
-  --primary: #3dcc94;
-  --primary-deep: #2eaa7a;
-  --primary-foreground: #0d1a14;
-  --secondary: #2b261f;
-  --secondary-foreground: #f6f1e7;
-  --muted: #2b261f;
-  --muted-foreground: #c9bbaa;
-  --accent: #2b261f;
-  --accent-foreground: #f6f1e7;
-  --destructive: #f07167;
-  --border: #4a433a;
-  --input: #4a433a;
-  --ring: #3dcc94;
-  --fit: #3dcc94;
-  --partial: #e0a24a;
+  --background: #11100e;
+  --foreground: #f4efe6;
+  --card: #1b1916;
+  --card-foreground: #f4efe6;
+  --popover: #1b1916;
+  --popover-foreground: #f4efe6;
+  --primary: #34c78e;
+  --primary-deep: #259e6f;
+  --primary-foreground: #091811;
+  --secondary: #25221d;
+  --secondary-foreground: #f4efe6;
+  --muted: #25221d;
+  --muted-foreground: #b8afa2;
+  --accent: #25221d;
+  --accent-foreground: #f4efe6;
+  --destructive: #ef6b61;
+  --border: #332f29;
+  --input: #332f29;
+  --ring: #34c78e;
+  --fit: #34c78e;
+  --partial: #e3a23c;
   --highlight: #f0c36a;
-  --chart-1: #3dcc94;
-  --chart-2: #e0a24a;
-  --chart-3: #f07167;
-  --chart-4: #c9bbaa;
-  --chart-5: #4a433a;
-  --sidebar: #100e0c;
-  --sidebar-foreground: #f6f1e7;
-  --sidebar-primary: #3dcc94;
-  --sidebar-primary-foreground: #0d1a14;
-  --sidebar-accent: #2b261f;
+  --chart-1: #34c78e;
+  --chart-2: #e3a23c;
+  --chart-3: #ef6b61;
+  --chart-4: #b8afa2;
+  --chart-5: #332f29;
+  --sidebar: #0d0c0a;
+  --sidebar-foreground: #f4efe6;
+  --sidebar-primary: #34c78e;
+  --sidebar-primary-foreground: #091811;
+  --sidebar-accent: #221f1a;
   --sidebar-accent-foreground: #4ad4a0;
-  --sidebar-border: #4a433a;
-  --sidebar-ring: #3dcc94;
+  --sidebar-border: #2c2823;
+  --sidebar-ring: #34c78e;
 }
 
 html {
@@ -246,9 +246,16 @@ body {
 .landing-home {
   min-height: 100svh;
   background:
-    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--highlight) 28%, var(--paper)) 0, transparent 28%),
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--highlight) 26%, var(--paper)) 0, transparent 30%),
     linear-gradient(180deg, var(--background) 0%, var(--secondary) 100%);
   color: var(--foreground);
+}
+
+.dark .landing-home {
+  background:
+    radial-gradient(circle at 14% 10%, color-mix(in srgb, var(--primary) 16%, transparent) 0, transparent 34%),
+    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--highlight) 8%, transparent) 0, transparent 30%),
+    linear-gradient(180deg, var(--background) 0%, #171512 100%);
 }
 
 .landing-skip {
@@ -333,7 +340,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 18px 40px rgba(17, 19, 24, 0.06);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--foreground) 7%, transparent);
 }
 
 .landing-search-field {
@@ -391,19 +398,30 @@ body {
 .landing-popular {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 8px 10px;
   align-items: center;
   margin: 18px 0 0;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .landing-popular a {
-  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
 }
 
-.landing-popular a:nth-child(n + 3) {
-  color: var(--muted-foreground);
+.landing-popular a:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  color: var(--primary);
 }
 
 .landing-hero-visual {
@@ -464,7 +482,7 @@ body {
   z-index: 2;
   border-radius: 18px;
   background: var(--card);
-  box-shadow: 0 16px 36px rgba(17, 19, 24, 0.1);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
 .landing-float-chat {
@@ -848,13 +866,20 @@ body {
   z-index: 1;
   max-width: 390px;
   padding: 20px 20px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 22px;
-  background: #f7f3ea;
-  color: #1a1814;
-  box-shadow: 0 24px 50px rgba(8, 18, 48, 0.28);
+  background: #f8f5ee;
+  color: #181612;
+  box-shadow: 0 24px 50px rgba(9, 22, 16, 0.28);
   transform: rotate(-2.2deg);
   animation: auth-aside-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dark .auth-aside-card {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
 }
 
 .auth-aside-card header {
@@ -871,7 +896,12 @@ body {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #655c52;
+  color: #61584e;
+}
+
+.dark .auth-aside-card header p,
+.dark .auth-aside-card header span {
+  color: var(--muted-foreground);
 }
 
 .auth-aside-card h3 {
@@ -884,7 +914,11 @@ body {
   margin: 8px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #655c52;
+  color: #61584e;
+}
+
+.dark .auth-aside-card > p {
+  color: var(--muted-foreground);
 }
 
 .auth-aside-card ul {
@@ -911,15 +945,27 @@ body {
 }
 
 .auth-aside-card em[data-tone="overlap"] {
-  color: #0f6a4d;
+  color: #0e6b4e;
+}
+
+.dark .auth-aside-card em[data-tone="overlap"] {
+  color: var(--fit);
 }
 
 .auth-aside-card em[data-tone="missing"] {
-  color: #b4332a;
+  color: #b83229;
+}
+
+.dark .auth-aside-card em[data-tone="missing"] {
+  color: var(--destructive);
 }
 
 .auth-aside-card em[data-tone="unused"] {
-  color: #655c52;
+  color: #61584e;
+}
+
+.dark .auth-aside-card em[data-tone="unused"] {
+  color: var(--muted-foreground);
 }
 
 .auth-aside-stamp {

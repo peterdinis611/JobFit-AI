@@ -120,7 +120,7 @@ function AppHeader() {
   const { shownPath, pending } = useNavIntent();
 
   return (
-    <header className="flex h-14 items-center gap-2 border-b border-border px-4 md:px-6">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md md:px-6">
       <SidebarTrigger className="md:hidden" aria-label="Open menu" data-tour="menu" />
       <p className="text-sm font-medium">{appNavTitle(shownPath)}</p>
       {pending ? <Spinner className="text-primary" /> : null}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -59,10 +60,11 @@ export function LandingHeader({
           )}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle className="rounded-xl border border-border bg-card text-foreground" />
           <Link
             href={accountHref}
             prefetch={true}
-            className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-[15px] font-medium text-primary-foreground no-underline transition-colors hover:bg-primary/85 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
+            className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-[15px] font-medium text-primary-foreground no-underline transition-colors hover:bg-[var(--primary-deep)] focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
           >
             {accountLabel}
           </Link>

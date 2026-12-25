@@ -10,14 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { formatWhen } from "@/lib/format-date";
 import type { ResumeRevision } from "@/lib/workspace";
-
-function formatWhen(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export function ResumeRevisionDiffButton({
   revision,

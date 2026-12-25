@@ -57,6 +57,7 @@ import {
   type ApplicationStatus,
 } from "@/lib/application-status";
 import { verdictLabel, type Verdict } from "@/lib/match/score";
+import { formatWhen } from "@/lib/format-date";
 import type { AnalysisSummary } from "@/lib/workspace";
 
 const features = tableFeatures({
@@ -114,13 +115,6 @@ const analysisSearch: FilterFn<typeof features, AnalysisSummary> = (
     .toLowerCase()
     .includes(needle);
 };
-
-function formatWhen(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   const searchRef = useRef<HTMLInputElement>(null);
