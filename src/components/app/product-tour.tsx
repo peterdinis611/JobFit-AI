@@ -27,7 +27,7 @@ function prefersReducedMotion() {
 }
 
 function overlayColor() {
-  return document.documentElement.classList.contains("dark") ? "#050814" : "#111318";
+  return document.documentElement.classList.contains("dark") ? "#100e0c" : "#1a1814";
 }
 
 function toDriveSteps(steps: TourStepDef[]): DriveStep[] {

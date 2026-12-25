@@ -15,7 +15,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { ScoreMeter } from "@/components/analysis/score-meter";
 import { applicationStatusLabel } from "@/lib/application-status";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { AnalysisDetailFallback } from "@/components/app/page-fallback";
@@ -97,7 +97,11 @@ async function AnalysisDetailContent({
             {result.summary}
           </p>
           <div className="mt-4 max-w-sm">
-            <Progress value={analysis.score} aria-label={`Score ${analysis.score}`} />
+            <ScoreMeter
+              score={analysis.score}
+              showValue={false}
+              label={`Score ${analysis.score}`}
+            />
           </div>
         </div>
         <ScoreStamp score={analysis.score} verdict={analysis.verdict} />

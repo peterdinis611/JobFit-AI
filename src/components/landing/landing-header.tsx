@@ -34,7 +34,7 @@ export function LandingHeader({
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-5 py-5 md:px-8">
         <BrandMark className="shrink-0" />
         <nav
-          className="hidden items-center gap-8 text-[15px] text-[#1b2437] md:flex"
+          className="hidden items-center gap-8 text-[15px] text-foreground md:flex"
           aria-label="Primary"
         >
           {links.map((link) =>
@@ -42,7 +42,7 @@ export function LandingHeader({
               <a
                 key={link.href}
                 href={link.href}
-                className="no-underline transition-colors hover:text-[#1f5eff] focus-visible:ring-3 focus-visible:ring-[#1f5eff]/40 focus-visible:outline-none"
+                className="no-underline transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
               >
                 {link.label}
               </a>
@@ -51,7 +51,7 @@ export function LandingHeader({
                 key={link.href}
                 href={link.href}
                 prefetch={true}
-                className="no-underline transition-colors hover:text-[#1f5eff] focus-visible:ring-3 focus-visible:ring-[#1f5eff]/40 focus-visible:outline-none"
+                className="no-underline transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
               >
                 {link.label}
               </Link>
@@ -62,7 +62,7 @@ export function LandingHeader({
           <Link
             href={accountHref}
             prefetch={true}
-            className="inline-flex h-11 items-center rounded-xl bg-[#1f5eff] px-5 text-[15px] font-medium text-white no-underline transition-colors hover:bg-[#1746c7] focus-visible:ring-3 focus-visible:ring-[#1f5eff]/40 focus-visible:outline-none"
+            className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-[15px] font-medium text-primary-foreground no-underline transition-colors hover:bg-primary/85 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
           >
             {accountLabel}
           </Link>
@@ -71,13 +71,13 @@ export function LandingHeader({
               <Button
                 variant="ghost"
                 size="icon-lg"
-                className="rounded-xl border border-[#d7e0f2] bg-white text-[#1b2437] md:hidden"
+                className="rounded-xl border border-border bg-card text-foreground md:hidden"
                 aria-label="Open menu"
               >
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-[#f7f9ff] text-[#111318]">
+            <SheetContent side="right" className="bg-paper text-foreground">
               <SheetHeader>
                 <SheetTitle>Menu</SheetTitle>
               </SheetHeader>

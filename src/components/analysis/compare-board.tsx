@@ -22,7 +22,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Progress } from "@/components/ui/progress";
+import { ScoreMeter } from "@/components/analysis/score-meter";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { applicationStatusLabel } from "@/lib/application-status";
@@ -105,7 +105,11 @@ function ScoreRail({
         </div>
         <ScoreStamp score={analysis.score} verdict={analysis.verdict} />
       </div>
-      <Progress value={analysis.score} aria-label={`${side} score ${analysis.score}`} />
+      <ScoreMeter
+        score={analysis.score}
+        showValue={false}
+        label={`${side} score ${analysis.score}`}
+      />
     </div>
   );
 }

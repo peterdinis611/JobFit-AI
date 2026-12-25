@@ -9,7 +9,7 @@ import { DashboardResumeReplace } from "@/components/resume/dashboard-resume-rep
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { ScoreMeter } from "@/components/analysis/score-meter";
 import { getProfile, listAnalyses } from "@/server/db/queries";
 import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
@@ -167,8 +167,22 @@ async function DashboardContent() {
           </div>
           <div className="flex flex-wrap items-end gap-4">
             <div className="grid min-w-40 gap-2">
-              <p className="num text-5xl tracking-[-0.05em] text-primary">{stats.latest.score}</p>
-              <Progress value={stats.latest.score} aria-label={`Latest score ${stats.latest.score}`} />
+              <p
+                className={`num text-5xl tracking-[-0.05em] ${
+                  stats.latest.verdict === "fit"
+                    ? "text-[var(--fit)]"
+                    : stats.latest.verdict === "partial"
+                      ? "text-[var(--partial)]"
+                      : "text-destructive"
+                }`}
+              >
+                {stats.latest.score}
+              </p>
+              <ScoreMeter
+                score={stats.latest.score}
+                showValue={false}
+                label={`Latest score ${stats.latest.score}`}
+              />
             </div>
             <div className="flex flex-wrap gap-3">
               <Button asChild className="h-10">

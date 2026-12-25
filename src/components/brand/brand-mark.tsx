@@ -50,7 +50,7 @@ export function BrandMark({
       <span
         className={cn(
           "grid size-8 place-items-center rounded-xl text-[12px] font-semibold",
-          inverse ? "bg-white text-[#1f5eff]" : "bg-primary text-primary-foreground",
+          inverse ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
         )}
       >
         jf

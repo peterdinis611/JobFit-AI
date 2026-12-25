@@ -12,7 +12,7 @@ import { ResumeTextPanel } from "@/components/resume/resume-text-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { ScoreMeter } from "@/components/analysis/score-meter";
 import { inspectResume } from "@/lib/resume/inspect";
 import { verdictLabel } from "@/lib/match/score";
 import {
@@ -94,7 +94,11 @@ async function ResumeContent() {
                 <p className="text-sm text-muted-foreground">Latest fit</p>
                 <p className="num text-sm">{latest.score} / 100</p>
               </div>
-              <Progress value={latest.score} aria-label={`Latest fit ${latest.score}`} />
+              <ScoreMeter
+                score={latest.score}
+                showValue={false}
+                label={`Latest fit ${latest.score}`}
+              />
             </section>
           ) : null}
 

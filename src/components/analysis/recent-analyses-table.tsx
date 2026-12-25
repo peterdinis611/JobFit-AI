@@ -14,8 +14,8 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { ScoreMeter } from "@/components/analysis/score-meter";
+import { VerdictBadge } from "@/components/analysis/verdict-badge";
 import { SortHeader } from "@/components/table/sort-header";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -23,7 +23,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { verdictLabel } from "@/lib/match/score";
 import type { AnalysisSummary } from "@/lib/workspace";
 
 const features = tableFeatures({
@@ -67,7 +66,7 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("verdict", {
           header: "Verdict",
           cell: ({ getValue }) => (
-            <Badge variant="secondary">{verdictLabel(getValue())}</Badge>
+            <VerdictBadge verdict={getValue()} />
           ),
         }),
       ]),

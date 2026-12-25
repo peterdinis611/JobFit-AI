@@ -8,7 +8,7 @@ export function LandingHeroVisual() {
           role="img"
           aria-label="Illustrated robot celebrating a resume match"
         >
-          <ellipse cx="180" cy="398" rx="86" ry="12" fill="rgba(17, 25, 48, 0.12)" />
+          <ellipse cx="180" cy="398" rx="86" ry="12" fill="rgba(26, 24, 20, 0.12)" />
 
           <g className="landing-robot-figure">
             <rect
@@ -17,7 +17,7 @@ export function LandingHeroVisual() {
               width="22"
               height="42"
               rx="10"
-              fill="#1f5eff"
+              fill="#0f6a4d"
             />
             <rect
               x="248"
@@ -25,13 +25,13 @@ export function LandingHeroVisual() {
               width="22"
               height="42"
               rx="10"
-              fill="#1f5eff"
+              fill="#0f6a4d"
             />
 
             <path
               d="M120 248c-34-28-58-22-62-62"
               fill="none"
-              stroke="#1f5eff"
+              stroke="#0f6a4d"
               strokeWidth="28"
               strokeLinecap="round"
             />
@@ -39,14 +39,14 @@ export function LandingHeroVisual() {
               cx="78"
               cy="168"
               r="22"
-              fill="#eef3ff"
-              stroke="#1f5eff"
+              fill="#f3eee4"
+              stroke="#0f6a4d"
               strokeWidth="7"
             />
             <path
               d="M78 146v-16"
               fill="none"
-              stroke="#1f5eff"
+              stroke="#0f6a4d"
               strokeWidth="5"
               strokeLinecap="round"
             />
@@ -54,7 +54,7 @@ export function LandingHeroVisual() {
             <path
               d="M242 258c34 14 50 44 42 80"
               fill="none"
-              stroke="#1f5eff"
+              stroke="#0f6a4d"
               strokeWidth="28"
               strokeLinecap="round"
             />
@@ -62,26 +62,26 @@ export function LandingHeroVisual() {
               cx="292"
               cy="346"
               r="22"
-              fill="#eef3ff"
-              stroke="#1f5eff"
+              fill="#f3eee4"
+              stroke="#0f6a4d"
               strokeWidth="7"
             />
 
-            <rect x="158" y="196" width="44" height="26" rx="10" fill="#c5d4f5" />
+            <rect x="158" y="196" width="44" height="26" rx="10" fill="#d8cfc0" />
 
-            <rect x="110" y="214" width="140" height="172" rx="38" fill="#1f5eff" />
-            <rect x="134" y="236" width="92" height="58" rx="16" fill="#1746c7" />
-            <circle cx="180" cy="265" r="16" fill="#0f1730" />
+            <rect x="110" y="214" width="140" height="172" rx="38" fill="#0f6a4d" />
+            <rect x="134" y="236" width="92" height="58" rx="16" fill="#0b513c" />
+            <circle cx="180" cy="265" r="16" fill="#1a1814" />
             <path
               d="M172 266l6 6 12-14"
               fill="none"
-              stroke="#7dffd4"
+              stroke="#f0c36a"
               strokeWidth="3.6"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <rect x="148" y="312" width="18" height="8" rx="4" fill="#7aa4ff" />
-            <rect x="194" y="312" width="18" height="8" rx="4" fill="#7aa4ff" />
+            <rect x="148" y="312" width="18" height="8" rx="4" fill="#c9841a" />
+            <rect x="194" y="312" width="18" height="8" rx="4" fill="#c9841a" />
 
             <rect
               x="104"
@@ -89,18 +89,18 @@ export function LandingHeroVisual() {
               width="152"
               height="128"
               rx="42"
-              fill="#eef3ff"
-              stroke="#1f5eff"
+              fill="#f3eee4"
+              stroke="#0f6a4d"
               strokeWidth="7"
             />
-            <rect x="122" y="110" width="116" height="58" rx="22" fill="#0f1730" />
+            <rect x="122" y="110" width="116" height="58" rx="22" fill="#1a1814" />
             <ellipse
               className="landing-robot-eye"
               cx="156"
               cy="139"
               rx="11"
               ry="13"
-              fill="#7dffd4"
+              fill="#f0c36a"
             />
             <ellipse
               className="landing-robot-eye landing-robot-eye-delay"
@@ -108,14 +108,14 @@ export function LandingHeroVisual() {
               cy="139"
               rx="11"
               ry="13"
-              fill="#7dffd4"
+              fill="#f0c36a"
             />
             <circle cx="160" cy="134" r="3.5" fill="#fff" />
             <circle cx="208" cy="134" r="3.5" fill="#fff" />
             <path
               d="M158 180c12 10 32 10 44 0"
               fill="none"
-              stroke="#1f5eff"
+              stroke="#0f6a4d"
               strokeWidth="4"
               strokeLinecap="round"
             />
@@ -123,7 +123,7 @@ export function LandingHeroVisual() {
             <path
               d="M180 76V50"
               fill="none"
-              stroke="#1f5eff"
+              stroke="#0f6a4d"
               strokeWidth="7"
               strokeLinecap="round"
             />
@@ -132,9 +132,9 @@ export function LandingHeroVisual() {
               cx="180"
               cy="36"
               r="13"
-              fill="#1f5eff"
+              fill="#0f6a4d"
             />
-            <circle cx="180" cy="36" r="5.5" fill="#c9f3e6" />
+            <circle cx="180" cy="36" r="5.5" fill="#d7eadc" />
           </g>
         </svg>
       </div>

@@ -4,7 +4,6 @@ import { Activity, useState } from "react";
 import { ApplyFixButton } from "@/components/analysis/apply-fix-button";
 import { CopyButton } from "@/components/analysis/copy-button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {

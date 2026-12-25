@@ -25,10 +25,10 @@ import {
 } from "@tanstack/react-table";
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
+import { VerdictBadge } from "@/components/analysis/verdict-badge";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { SortHeader } from "@/components/table/sort-header";
 import { TablePager } from "@/components/table/table-pager";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -198,7 +198,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           header: "Verdict",
           filterFn: "equals",
           cell: ({ getValue }) => (
-            <Badge variant="secondary">{verdictLabel(getValue())}</Badge>
+            <VerdictBadge verdict={getValue()} />
           ),
         }),
         helper.accessor("status", {
