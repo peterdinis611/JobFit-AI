@@ -19,6 +19,9 @@ const CONNECTION_PATTERNS = [
   "etimedout",
   "connect_timeout",
   "connection_closed",
+  "57014",
+  "statement timeout",
+  "canceling statement due to statement timeout",
 ];
 
 function errorText(error: unknown): string {

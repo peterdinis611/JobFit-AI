@@ -1,6 +1,7 @@
 const TRANSIENT_CODES = new Set([
   "57P01",
   "53300",
+  "57014",
   "08006",
   "08001",
   "ECONNRESET",

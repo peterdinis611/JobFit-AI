@@ -1,10 +1,14 @@
 import { createSafeActionClient } from "next-safe-action";
 import { getUser } from "@/lib/auth";
 import { isDatabaseError } from "@/lib/db-retry";
+import { RateLimitError } from "@/lib/rate-limit";
 
 export const actionClient = createSafeActionClient({
   handleServerError(error) {
     console.error("Action error:", error);
+    if (error instanceof RateLimitError) {
+      return error.message;
+    }
     if (isDatabaseError(error)) {
       return "The workspace could not reach the database. Try again in a moment.";
     }

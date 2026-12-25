@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ReloadButton } from "@/components/app/reload-button";
 import { StatusScreen } from "@/components/app/status-screen";
+import { Button } from "@/components/ui/button";
+import { safeAuthNext, signInHref } from "@/lib/auth-email";
 import { statusPages, type StatusPageCode, type StatusPageCopy } from "@/lib/status-pages";
 
 export function statusMetadata(code: StatusPageCode): Metadata {
@@ -16,8 +18,16 @@ export function statusMetadata(code: StatusPageCode): Metadata {
   };
 }
 
-export function StatusPage({ code }: { code: StatusPageCode }) {
+export function StatusPage({
+  code,
+  nextPath,
+}: {
+  code: StatusPageCode;
+  nextPath?: string | null;
+}) {
   const page: StatusPageCopy = statusPages[code];
+  const primaryHref =
+    code === "401" ? signInHref(safeAuthNext(nextPath, "")) : page.primaryHref;
 
   return (
     <StatusScreen
@@ -30,12 +40,9 @@ export function StatusPage({ code }: { code: StatusPageCode }) {
       action={
         <>
           {page.retry ? <ReloadButton /> : null}
-          <Link
-            href={page.primaryHref}
-            className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-          >
-            {page.primaryLabel}
-          </Link>
+          <Button asChild variant={page.retry ? "outline" : "default"} className="h-11">
+            <Link href={primaryHref}>{page.primaryLabel}</Link>
+          </Button>
         </>
       }
     />

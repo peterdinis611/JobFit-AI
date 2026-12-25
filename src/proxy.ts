@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { statusForPath } from "@/lib/http-status";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/keys";
 
 export async function proxy(request: NextRequest) {
@@ -19,7 +20,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const response = NextResponse.next({ request });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", `${path}${request.nextUrl.search}`);
+  const status = statusForPath(path);
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+    ...(status ? { status } : {}),
+  });
+  if (status === 429) {
+    response.headers.set("Retry-After", "60");
+  }
   if (!isSupabaseConfigured()) return response;
 
   const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {

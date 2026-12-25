@@ -25,6 +25,7 @@ async function signInFormAction(
   const result = await signInAction({
     email: fields.email,
     password: readFormString(formData, "password"),
+    next: readFormString(formData, "next") || undefined,
   });
   const state = {
     ...toFormActionState(result),
@@ -102,7 +103,7 @@ function ResendConfirmation({ email }: { email: string }) {
   );
 }
 
-export function SignInForm() {
+export function SignInForm({ nextPath }: { nextPath?: string }) {
   const emailId = useId();
   const passwordId = useId();
   const [state, formAction] = useActionState(guardFormAction(signInFormAction), initialState);
@@ -111,6 +112,7 @@ export function SignInForm() {
   return (
     <div className="grid gap-4">
       <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
+        {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
         <div className="grid gap-2">
           <Label htmlFor={emailId}>Email</Label>
           <Input

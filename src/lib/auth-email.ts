@@ -4,10 +4,40 @@ export function confirmationRedirectUrl() {
   return `${getSiteUrl()}/auth/callback`;
 }
 
+const AUTH_NEXT_BLOCKLIST = new Set([
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/reset-password",
+  "/401",
+]);
+
 export function safeNextPath(value: string | null | undefined, fallback = "/dashboard") {
   if (!value) return fallback;
   if (!value.startsWith("/") || value.startsWith("//")) return fallback;
   return value;
+}
+
+export function safeAuthNext(value: string | null | undefined, fallback = "/dashboard") {
+  const path = safeNextPath(value, fallback);
+  if (!path) return fallback;
+  const pathname = path.split("?")[0] ?? path;
+  if (AUTH_NEXT_BLOCKLIST.has(pathname) || pathname.startsWith("/auth/")) {
+    return fallback;
+  }
+  return path;
+}
+
+export function signInHref(nextPath?: string | null) {
+  const next = safeAuthNext(nextPath, "");
+  if (!next) return "/sign-in";
+  return `/sign-in?next=${encodeURIComponent(next)}`;
+}
+
+export function unauthorizedHref(nextPath?: string | null) {
+  const next = safeAuthNext(nextPath, "");
+  if (!next) return "/401";
+  return `/401?next=${encodeURIComponent(next)}`;
 }
 
 export function authError(message: string, code?: string) {

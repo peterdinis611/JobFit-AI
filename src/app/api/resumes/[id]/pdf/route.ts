@@ -1,15 +1,17 @@
 import { getUser } from "@/lib/auth";
-import { textResponse, withApiErrors } from "@/lib/api-response";
+import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-response";
 import { resumePdfBytes } from "@/lib/pdf/documents";
+import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { getResumeFile, listResumeRevisions } from "@/lib/workspace";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   return withApiErrors("Resume PDF", async () => {
     const user = await getUser();
-    if (!user) return textResponse("Sign in to continue.", 401);
+    if (!user) return unauthorizedApiResponse(request);
+    assertRateLimit(`file:${user.id}`, RATE_LIMITS.file.limit, RATE_LIMITS.file.windowMs);
     const { id } = await params;
     const file = await getResumeFile(user.id, id);
     if (!file) return textResponse("Resume not found.", 404);

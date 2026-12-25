@@ -6,6 +6,8 @@ import { AppShell } from "@/components/app/app-shell";
 import { AppShellFallback } from "@/components/app/app-shell-fallback";
 import { getProfile } from "@/server/db/queries";
 import { getUser } from "@/lib/auth";
+import { signInHref } from "@/lib/auth-email";
+import { currentRequestPath } from "@/lib/request-path";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 
 export const metadata: Metadata = {
@@ -20,9 +22,9 @@ async function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!isSupabaseConfigured()) redirect("/sign-in");
+  if (!isSupabaseConfigured()) redirect(signInHref(await currentRequestPath()));
   const user = await getUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect(signInHref(await currentRequestPath()));
   await io();
   const profile = await getProfile(user.id);
 

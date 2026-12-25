@@ -1,17 +1,19 @@
 import { getUser } from "@/lib/auth";
 import { applicationStatusLabel } from "@/lib/application-status";
-import { textResponse, withApiErrors } from "@/lib/api-response";
+import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-response";
 import { analysisPdfBytes } from "@/lib/pdf/documents";
+import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { getAnalysis } from "@/lib/workspace";
 import { verdictLabel } from "@/lib/match/score";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   return withApiErrors("Analysis PDF", async () => {
     const user = await getUser();
-    if (!user) return textResponse("Sign in to continue.", 401);
+    if (!user) return unauthorizedApiResponse(request);
+    assertRateLimit(`file:${user.id}`, RATE_LIMITS.file.limit, RATE_LIMITS.file.windowMs);
     const { id } = await params;
     const analysis = await getAnalysis(user.id, id);
     if (!analysis) return textResponse("Analysis not found.", 404);

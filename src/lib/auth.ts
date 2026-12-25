@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
+import { signInHref } from "@/lib/auth-email";
+import { currentRequestPath } from "@/lib/request-path";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ensureProfile as ensureWorkspaceProfile } from "@/lib/workspace";
 
@@ -29,7 +31,7 @@ export const getUser = cache(readUser);
 
 export async function requireUser() {
   const user = await getUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect(signInHref(await currentRequestPath()));
   return user;
 }
 

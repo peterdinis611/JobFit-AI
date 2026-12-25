@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { io } from "next/cache";
-import { StatusPage } from "@/components/app/status-page";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { PreloadScreen } from "@/components/app/preload-status";
 import { Button } from "@/components/ui/button";
+import { unauthorizedHref } from "@/lib/auth-email";
 import { getUser } from "@/lib/auth";
 import { countAnalyses, getProfile } from "@/lib/workspace";
 
@@ -28,7 +30,7 @@ export default function AdminPage() {
 async function AdminContent() {
   await io();
   const user = await getUser();
-  if (!user) return <StatusPage code="401" />;
+  if (!user) redirect(unauthorizedHref("/admin"));
 
   const [profile, analysisCount] = await Promise.all([
     getProfile(user.id),
@@ -38,8 +40,9 @@ async function AdminContent() {
   return (
     <div className="grid min-h-svh place-items-center bg-background px-4 py-10">
       <div className="grid w-full max-w-2xl gap-6 rounded-2xl border border-border bg-card p-6 md:p-8">
+        <BrandMark />
         <div>
-          <p className="text-sm text-muted-foreground">Admin</p>
+          <p className="mt-8 text-sm text-muted-foreground">Admin</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">Workspace console</h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
             This console shows the signed-in workspace only. Resume files and analyses stay private to this account.

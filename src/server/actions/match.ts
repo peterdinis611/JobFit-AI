@@ -8,6 +8,7 @@ import { extractResume } from "@/lib/match/extract-resume";
 import { applicationStatuses } from "@/lib/application-status";
 import { getAnalysis, getProfile, getResume } from "@/lib/workspace";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
+import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import {
   deleteAnalysis,
   renameResume,
@@ -51,6 +52,7 @@ const deleteSchema = z.object({
 export const saveResumeAction = authAction
   .inputSchema(resumeSchema)
   .action(async ({ parsedInput, ctx }) => {
+    assertRateLimit(`resume:${ctx.user.id}`, RATE_LIMITS.resume.limit, RATE_LIMITS.resume.windowMs);
     const file = parsedInput.resume;
     if (!file || file.size === 0) {
       throw new Error("Upload a PDF resume.");
@@ -80,6 +82,7 @@ export const saveResumeAction = authAction
 export const runMatchAction = authAction
   .inputSchema(matchSchema)
   .action(async ({ parsedInput, ctx }) => {
+    assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
     const profile = await getProfile(ctx.user.id);
     const resume = parsedInput.resumeId
       ? await getResume(ctx.user.id, parsedInput.resumeId)
@@ -149,6 +152,7 @@ export const restoreResumeRevisionAction = authAction
 export const applyResumeFixAction = authAction
   .inputSchema(z.object({ analysisId: z.uuid(), fix: z.string().trim().min(8).max(500) }))
   .action(async ({ parsedInput, ctx }) => {
+    assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
     const analysis = await getAnalysis(ctx.user.id, parsedInput.analysisId);
     if (!analysis) throw new Error("That analysis is no longer available.");
     const profile = await getProfile(ctx.user.id);

@@ -14,18 +14,31 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SignInPage() {
+export default function SignInPage({
+  searchParams,
+}: PageProps<"/sign-in">) {
+  return (
+    <Suspense
+      fallback={
+        <span className="sr-only" role="status">
+          Checking session
+        </span>
+      }
+    >
+      <SignInContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SignInContent({
+  searchParams,
+}: Pick<PageProps<"/sign-in">, "searchParams">) {
+  const params = await searchParams;
+  const nextPath = typeof params.next === "string" ? params.next : undefined;
+
   return (
     <>
-      <Suspense
-        fallback={
-          <span className="sr-only" role="status">
-            Checking session
-          </span>
-        }
-      >
-        <SignedInRedirect />
-      </Suspense>
+      <SignedInRedirect nextPath={nextPath} />
       <AuthShell
         title="Sign in"
         description="Return to your resume and the next job opening."
@@ -38,7 +51,7 @@ export default function SignInPage() {
           </>
         }
       >
-        <SignInForm />
+        <SignInForm nextPath={nextPath} />
         <p className="text-sm text-muted-foreground">
           <Link href="/forgot-password" className="underline underline-offset-4">
             Forgot password
