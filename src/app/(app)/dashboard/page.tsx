@@ -11,7 +11,7 @@ import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
 import { VerdictBadge } from "@/components/analysis/verdict-badge";
-import { getProfile, listAnalyses } from "@/server/db/queries";
+import { getDashboardProfile, listAnalyses } from "@/server/db/queries";
 import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
@@ -44,12 +44,12 @@ export default function DashboardPage() {
 async function DashboardContent() {
   const user = await requireUser();
   const [profile, analyses] = await Promise.all([
-    getProfile(user.id),
+    getDashboardProfile(user.id),
     listAnalyses(user.id),
   ]);
   const stats = dashboardStatsFrom(profile, analyses);
   const resume = profile.resume;
-  const hasResume = Boolean(resume?.text);
+  const hasResume = Boolean(resume?.hasText);
   const recent = analyses.slice(0, 6);
   const fitCount = analyses.filter((item) => item.verdict === "fit").length;
 
@@ -99,7 +99,7 @@ async function DashboardContent() {
           <div className="p-5">
             <MatchForm
               hasResume={hasResume}
-              resumes={profile.resumes.map((item) => ({ id: item.id, label: item.label }))}
+              resumes={profile.resumes}
               activeResumeId={resume?.id}
             />
           </div>

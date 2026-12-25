@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { io } from "next/cache";
 import { AppShell } from "@/components/app/app-shell";
 import { AppShellFallback } from "@/components/app/app-shell-fallback";
-import { getProfile } from "@/server/db/queries";
+import { getDisplayName } from "@/server/db/queries";
 import { getUser } from "@/lib/auth";
 import { signInHref } from "@/lib/auth-email";
 import { currentRequestPath } from "@/lib/request-path";
@@ -26,10 +26,10 @@ async function AuthenticatedLayout({
   const user = await getUser();
   if (!user) redirect(signInHref(await currentRequestPath()));
   await io();
-  const profile = await getProfile(user.id);
+  const displayName = await getDisplayName(user.id);
 
   return (
-    <AppShell name={profile.displayName || user.email || "You"}>{children}</AppShell>
+    <AppShell name={displayName || user.email || "You"}>{children}</AppShell>
   );
 }
 

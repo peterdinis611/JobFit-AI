@@ -8,7 +8,9 @@ import {
 } from "@/lib/cache-tags";
 import {
   getAnalysis as readAnalysis,
+  getDashboardProfile as readDashboardProfile,
   getDashboardStats as readDashboardStats,
+  getDisplayName as readDisplayName,
   getProfile as readProfile,
   getResumeFile as readResumeFile,
   listAnalyses as readAnalyses,
@@ -58,6 +60,22 @@ async function cachedResumeRevisions(userId: string, resumeId: string) {
   return readResumeRevisions(userId, resumeId);
 }
 
+async function cachedDisplayName(userId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(profileTag(userId));
+  return readDisplayName(userId);
+}
+
+async function cachedDashboardProfile(userId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(profileTag(userId), dashboardTag(userId));
+  return readDashboardProfile(userId);
+}
+
+export const getDisplayName = cache(cachedDisplayName);
+export const getDashboardProfile = cache(cachedDashboardProfile);
 export const getProfile = cache(cachedProfile);
 export const getDashboardStats = cache(cachedDashboardStats);
 export const listAnalyses = cache(cachedAnalyses);
