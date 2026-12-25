@@ -48,11 +48,32 @@ export function isTransientDbError(error: unknown) {
   return TRANSIENT_CODES.has(errorCode(error));
 }
 
-export async function withDbRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+function withTimeout<T>(fn: () => Promise<T>, timeoutMs: number): Promise<T> {
+  if (timeoutMs <= 0) return fn();
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(
+        Object.assign(new Error("canceling statement due to statement timeout"), {
+          code: "57014",
+        }),
+      );
+    }, timeoutMs);
+
+    fn()
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer));
+  });
+}
+
+export async function withDbRetry<T>(
+  fn: () => Promise<T>,
+  attempts = 2,
+  timeoutMs = 10_000,
+): Promise<T> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      return await fn();
+      return await withTimeout(fn, timeoutMs);
     } catch (error) {
       lastError = error;
       if (!isTransientDbError(error) || attempt === attempts) throw error;

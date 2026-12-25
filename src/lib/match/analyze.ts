@@ -13,6 +13,7 @@ export async function analyzeMatch(input: {
   try {
     const { output } = await generateText({
       model: MODEL,
+      abortSignal: AbortSignal.timeout(25_000),
       output: Output.object({
         name: "ResumeJobMatch",
         description: "Comparison of a resume against a job opening",

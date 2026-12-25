@@ -6,7 +6,8 @@ import {
   updateRequestRetry,
 } from "@/lib/request-retry-store";
 
-const STALL_MS = 12_000;
+const STALL_MS = 10_000;
+const ACTION_STALL_MS = 18_000;
 const WATCH_FLAG = "__jobfitRequestWatch";
 
 type WatchedFetch = typeof fetch & { [WATCH_FLAG]?: boolean };
@@ -169,7 +170,8 @@ export function installRequestWatch() {
     if (!kind) return originalFetch(input, init);
 
     const url = requestUrl(input);
-    const stallable = kind === "navigation" || kind === "api";
+    const stallable = kind === "navigation" || kind === "api" || kind === "action";
+    const stallMs = kind === "action" ? ACTION_STALL_MS : STALL_MS;
     let stallTimer = 0;
     let showedStall = false;
     if (stallable) {
@@ -189,7 +191,7 @@ export function installRequestWatch() {
           },
           dismiss: () => hideRequestRetry(),
         });
-      }, STALL_MS);
+      }, stallMs);
     }
 
     try {

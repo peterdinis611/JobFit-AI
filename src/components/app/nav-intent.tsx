@@ -49,7 +49,7 @@ export function NavIntentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!activePending) return;
-    const timer = window.setTimeout(() => setPending(null), 20000);
+    const timer = window.setTimeout(() => setPending(null), 10_000);
     return () => window.clearTimeout(timer);
   }, [activePending]);
 

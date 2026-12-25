@@ -26,7 +26,7 @@ function createDb() {
       max: 5,
       idle_timeout: 20,
       max_lifetime: 60 * 10,
-      connect_timeout: 10,
+      connect_timeout: 5,
     }),
     { schema },
   );
