@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
 import { FileUser, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
+import { TourButton, WorkspaceTour } from "@/components/app/product-tour";
 import { Spinner } from "@/components/ui/spinner";
 import { AppHotkeys } from "@/components/app/app-hotkeys";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
@@ -120,14 +121,16 @@ function AppHeader() {
 
   return (
     <header className="flex h-14 items-center gap-2 border-b border-border px-4 md:px-6">
-      <SidebarTrigger className="md:hidden" aria-label="Open menu" />
+      <SidebarTrigger className="md:hidden" aria-label="Open menu" data-tour="menu" />
       <p className="text-sm font-medium">{appNavTitle(shownPath)}</p>
       {pending ? <Spinner className="text-primary" /> : null}
       <div className="ml-auto flex items-center gap-2">
+        <TourButton />
         <Button
           type="button"
           variant="ghost"
           className="hidden h-9 gap-2 px-2 text-muted-foreground sm:inline-flex"
+          data-tour="shortcuts"
           onClick={() => {
             window.dispatchEvent(new Event("jobfit:shortcuts"));
           }}
@@ -172,7 +175,7 @@ export function AppShell({
           >
             Skip to content
           </a>
-          <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+          <Sidebar collapsible="icon" className="border-r border-sidebar-border" data-tour="nav">
             <SidebarHeader className="gap-3 px-3 py-4">
               <BrandMark href="/dashboard" className="px-1" />
             </SidebarHeader>
@@ -202,6 +205,7 @@ export function AppShell({
           </Sidebar>
           <SidebarInset className="bg-background">
             <AppHotkeys />
+            <WorkspaceTour />
             <AppHeader />
             <AppMain>{children}</AppMain>
           </SidebarInset>

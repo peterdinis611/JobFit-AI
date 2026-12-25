@@ -12,6 +12,7 @@ export default function AuthNotFound() {
       action={
         <Link
           href="/sign-in"
+          prefetch={true}
           className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
         >
           Open sign in

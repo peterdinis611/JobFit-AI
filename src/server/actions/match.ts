@@ -41,7 +41,11 @@ const resumeSchema = z.object({
 const matchSchema = z.object({
   jobTitle: z.string().trim().max(120).optional(),
   company: z.string().trim().max(120).optional(),
-  jobText: z.string().trim().min(80, "Paste the job opening, at least a few paragraphs."),
+  jobText: z
+    .string()
+    .trim()
+    .min(80, "Paste the job opening, at least a few paragraphs.")
+    .max(20000, "That job opening is too long."),
   resumeId: z.uuid().optional(),
 });
 

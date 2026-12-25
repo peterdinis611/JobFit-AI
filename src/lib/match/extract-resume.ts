@@ -1,4 +1,6 @@
 import { extractText } from "unpdf";
+import { safeFilename } from "@/lib/http-filename";
+import { looksLikePdf } from "@/lib/pdf-file";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -20,13 +22,16 @@ export async function extractResume(file: File): Promise<ExtractedResume> {
   if (file.size === 0) throw new Error("The file is empty.");
   if (file.size > MAX_BYTES) throw new Error("Resume files can be at most 4 MB.");
 
-  const filename = file.name || "resume.pdf";
+  const filename = safeFilename(file.name || "resume.pdf", "resume.pdf");
   const ext = extension(filename);
   if (ext !== "pdf" && file.type !== "application/pdf") {
     throw new Error("Upload a PDF resume.");
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!looksLikePdf(bytes)) {
+    throw new Error("Upload a PDF resume.");
+  }
   const extracted = await extractText(bytes, { mergePages: true });
   const cleaned = clean(extracted.text);
   if (cleaned.length < 80) {

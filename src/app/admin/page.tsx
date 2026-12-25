@@ -68,10 +68,10 @@ async function AdminContent() {
         </dl>
         <div className="flex flex-wrap gap-3">
           <Button asChild className="h-11">
-            <Link href="/settings">Open settings</Link>
+            <Link href="/settings" prefetch={true}>Open settings</Link>
           </Button>
           <Button asChild variant="outline" className="h-11">
-            <Link href="/dashboard">Open dashboard</Link>
+            <Link href="/dashboard" prefetch={true}>Open dashboard</Link>
           </Button>
         </div>
       </div>

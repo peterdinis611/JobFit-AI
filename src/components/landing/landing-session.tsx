@@ -27,16 +27,17 @@ function LandingSearch({ startHref }: { startHref: string }) {
   return (
     <>
       <div className="landing-search landing-enter landing-enter-4">
-        <Link href={startHref} className="landing-search-field">
+        <Link href={startHref} prefetch={true} className="landing-search-field">
           <span>Resume</span>
           <small>Upload a PDF resume</small>
         </Link>
-        <Link href={startHref} className="landing-search-field">
+        <Link href={startHref} prefetch={true} className="landing-search-field">
           <span>Opening</span>
           <small>Paste the job description</small>
         </Link>
         <Link
           href={startHref}
+          prefetch={true}
           className="landing-search-submit"
           aria-label="Analyze fit"
         >
@@ -47,7 +48,7 @@ function LandingSearch({ startHref }: { startHref: string }) {
       <p className="landing-popular landing-enter landing-enter-5">
         <strong>Popular roles:</strong>
         {popularRoles.map((role) => (
-          <Link key={role} href={startHref}>
+          <Link key={role} href={startHref} prefetch={true}>
             {role}
           </Link>
         ))}

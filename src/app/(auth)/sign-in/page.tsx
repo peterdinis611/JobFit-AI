@@ -45,7 +45,7 @@ async function SignInContent({
         footer={
           <>
             No account yet?{" "}
-            <Link href="/sign-up" className="underline underline-offset-4">
+            <Link href="/sign-up" prefetch={true} className="underline underline-offset-4">
               Create one
             </Link>
           </>
@@ -53,7 +53,7 @@ async function SignInContent({
       >
         <SignInForm nextPath={nextPath} />
         <p className="text-sm text-muted-foreground">
-          <Link href="/forgot-password" className="underline underline-offset-4">
+          <Link href="/forgot-password" prefetch={true} className="underline underline-offset-4">
             Forgot password
           </Link>
         </p>

@@ -50,6 +50,7 @@ export function LandingHeader({
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={true}
                 className="no-underline transition-colors hover:text-[#1f5eff] focus-visible:ring-3 focus-visible:ring-[#1f5eff]/40 focus-visible:outline-none"
               >
                 {link.label}
@@ -60,6 +61,7 @@ export function LandingHeader({
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href={accountHref}
+            prefetch={true}
             className="inline-flex h-11 items-center rounded-xl bg-[#1f5eff] px-5 text-[15px] font-medium text-white no-underline transition-colors hover:bg-[#1746c7] focus-visible:ring-3 focus-visible:ring-[#1f5eff]/40 focus-visible:outline-none"
           >
             {accountLabel}
@@ -94,6 +96,7 @@ export function LandingHeader({
                     <Link
                       key={link.href}
                       href={link.href}
+                      prefetch={true}
                       className="flex min-h-11 items-center text-lg no-underline"
                       onClick={() => setOpen(false)}
                     >
@@ -103,6 +106,7 @@ export function LandingHeader({
                 )}
                 <Link
                   href={accountHref}
+                  prefetch={true}
                   className="flex min-h-11 items-center text-lg no-underline"
                   onClick={() => setOpen(false)}
                 >

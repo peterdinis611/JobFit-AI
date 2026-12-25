@@ -36,6 +36,7 @@ export function StatusScreen({
           {showHomeLink ? (
             <Link
               href={homeHref}
+              prefetch={true}
               className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium"
             >
               {homeLabel}

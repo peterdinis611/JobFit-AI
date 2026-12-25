@@ -20,7 +20,7 @@ export default function AuthErrorPage() {
       footer={
         <>
           Need a new account?{" "}
-          <Link href="/sign-up" className="underline underline-offset-4">
+          <Link href="/sign-up" prefetch={true} className="underline underline-offset-4">
             Create one
           </Link>
         </>
@@ -33,6 +33,7 @@ export default function AuthErrorPage() {
       </Alert>
       <Link
         href="/sign-in"
+        prefetch={true}
         className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
       >
         Back to sign in

@@ -31,7 +31,7 @@ export default function SignUpPage() {
         footer={
           <>
             Already have an account?{" "}
-            <Link href="/sign-in" className="underline underline-offset-4">
+            <Link href="/sign-in" prefetch={true} className="underline underline-offset-4">
               Sign in
             </Link>
           </>

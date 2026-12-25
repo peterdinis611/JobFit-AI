@@ -1,8 +1,10 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { ensureProfile } from "@/lib/auth";
-import { safeNextPath } from "@/lib/auth-email";
+import { safeAuthNext } from "@/lib/auth-email";
 import { postAuthPath } from "@/lib/post-auth";
+import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request-ip";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
@@ -11,6 +13,16 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type") as EmailOtpType | null;
   const requestedNext = url.searchParams.get("next");
   const fail = new URL("/auth/error", url.origin);
+
+  try {
+    assertRateLimit(
+      `auth:callback:${clientIp(request.headers)}`,
+      RATE_LIMITS.callback.limit,
+      RATE_LIMITS.callback.windowMs,
+    );
+  } catch {
+    return NextResponse.redirect(new URL("/429", url.origin));
+  }
 
   if (!tokenHash || !type) {
     return NextResponse.redirect(fail);
@@ -35,7 +47,7 @@ export async function GET(request: Request) {
   );
 
   const next = requestedNext
-    ? safeNextPath(requestedNext)
+    ? safeAuthNext(requestedNext)
     : type === "recovery"
       ? "/reset-password"
       : await postAuthPath(data.user.id);

@@ -2,7 +2,8 @@ import { getUser } from "@/lib/auth";
 import { applicationStatusLabel } from "@/lib/application-status";
 import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-response";
 import { analysisPdfBytes } from "@/lib/pdf/documents";
-import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { apiRateLimitChecks, assertRateLimits } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request-ip";
 import { getAnalysis } from "@/lib/workspace";
 import { verdictLabel } from "@/lib/match/score";
 
@@ -11,9 +12,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   return withApiErrors("Analysis PDF", async () => {
+    const ip = clientIp(request.headers);
     const user = await getUser();
-    if (!user) return unauthorizedApiResponse(request);
-    assertRateLimit(`file:${user.id}`, RATE_LIMITS.file.limit, RATE_LIMITS.file.windowMs);
+    if (!user) {
+      assertRateLimits(apiRateLimitChecks(ip));
+      return unauthorizedApiResponse(request);
+    }
+    assertRateLimits(apiRateLimitChecks(ip, user.id));
     const { id } = await params;
     const analysis = await getAnalysis(user.id, id);
     if (!analysis) return textResponse("Analysis not found.", 404);
@@ -35,5 +40,5 @@ export async function GET(
         "Cache-Control": "private, no-store",
       },
     });
-  });
+  }, request);
 }

@@ -116,6 +116,7 @@ export function MatchForm({
           onChange={(event) => setJobText(event.target.value)}
           required
           minLength={80}
+          maxLength={20000}
           rows={10}
           disabled={!hasResume}
           placeholder="Paste the full opening: requirements, responsibilities, tools."

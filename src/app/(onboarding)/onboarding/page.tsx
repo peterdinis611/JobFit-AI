@@ -7,6 +7,7 @@ import { MatchForm } from "@/components/forms/match-form";
 import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { OnboardingTour, OnboardingTourButton } from "@/components/app/product-tour";
 import { OnboardingFallback } from "@/components/onboarding/onboarding-fallback";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/server/db/queries";
@@ -36,6 +37,7 @@ async function OnboardingContent() {
           <header className="onboarding-top landing-enter">
             <BrandMark />
             <div className="onboarding-top-actions">
+              <OnboardingTourButton />
               <ThemeToggle />
               <SignOutButton className="h-10 px-3" />
             </div>
@@ -67,7 +69,7 @@ async function OnboardingContent() {
                   : "Drop a PDF onto the sheet or anywhere on this page. The next comparison starts from this resume."}
               </p>
 
-              <ol className="onboarding-steps landing-enter landing-enter-4">
+              <ol className="onboarding-steps landing-enter landing-enter-4" data-tour="onboarding-steps">
                 <li className={hasResume ? "is-done" : "is-current"}>
                   <span>1</span>
                   <div>
@@ -85,7 +87,7 @@ async function OnboardingContent() {
               </ol>
             </section>
 
-            <section className="onboarding-panel landing-enter landing-enter-3">
+            <section className="onboarding-panel landing-enter landing-enter-3" data-tour="onboarding-panel">
               {hasResume ? (
                 <>
                   <header>
@@ -116,6 +118,7 @@ async function OnboardingContent() {
           </div>
         </div>
       </div>
+      <OnboardingTour />
     </PdfDropScope>
   );
 }

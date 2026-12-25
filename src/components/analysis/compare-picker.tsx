@@ -30,7 +30,9 @@ export function ComparePicker({
 
   function go(nextLeft: string, nextRight: string) {
     const params = new URLSearchParams({ left: nextLeft, right: nextRight });
-    router.push(`/analyses/compare?${params.toString()}`);
+    const href = `/analyses/compare?${params.toString()}`;
+    router.prefetch(href, { kind: "full" });
+    router.push(href);
   }
 
   function swap() {

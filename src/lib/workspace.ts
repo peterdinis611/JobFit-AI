@@ -14,6 +14,7 @@ import {
   type ApplicationStatus,
 } from "@/lib/application-status";
 import { withDbRetry } from "@/lib/db-retry";
+import { assertSafeUserId } from "@/lib/pdf-file";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
 import { z } from "zod";
 
@@ -93,6 +94,7 @@ type ResumeWrite = {
 const dataDir = path.join(process.cwd(), ".data", "fits");
 
 function filePath(userId: string) {
+  assertSafeUserId(userId);
   return path.join(dataDir, `${userId}.json`);
 }
 

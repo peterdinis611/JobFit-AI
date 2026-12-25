@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { unauthorizedApiResponse, wantsHtml, withApiErrors } from "./api-response";
+import { RateLimitError } from "./rate-limit";
+import {
+  rateLimitedApiResponse,
+  unauthorizedApiResponse,
+  wantsHtml,
+  withApiErrors,
+} from "./api-response";
 
 describe("api responses", () => {
   it("treats browser visits as HTML", () => {
@@ -40,5 +46,14 @@ describe("api responses", () => {
       });
     });
     assert.equal(response.status, 503);
+  });
+
+  it("sends browser 429 visits to the 429 page", () => {
+    const request = new Request("http://localhost:3000/api/resumes/1/pdf", {
+      headers: { accept: "text/html" },
+    });
+    const response = rateLimitedApiResponse(new RateLimitError(12), request);
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), "http://localhost:3000/429");
   });
 });

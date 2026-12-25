@@ -17,7 +17,7 @@ export default function ResetPasswordPage() {
       footer={
         <>
           Need a new link?{" "}
-          <Link href="/forgot-password" className="underline underline-offset-4">
+          <Link href="/forgot-password" prefetch={true} className="underline underline-offset-4">
             Request another
           </Link>
         </>

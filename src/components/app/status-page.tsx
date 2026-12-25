@@ -41,7 +41,7 @@ export function StatusPage({
         <>
           {page.retry ? <ReloadButton /> : null}
           <Button asChild variant={page.retry ? "outline" : "default"} className="h-11">
-            <Link href={primaryHref}>{page.primaryLabel}</Link>
+            <Link href={primaryHref} prefetch={true}>{page.primaryLabel}</Link>
           </Button>
         </>
       }

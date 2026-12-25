@@ -12,9 +12,29 @@ const AUTH_NEXT_BLOCKLIST = new Set([
   "/401",
 ]);
 
+function isSafeInternalPath(value: string) {
+  if (!value.startsWith("/") || value.startsWith("//")) return false;
+  if (value.includes("\\") || value.includes("://") || value.includes("@")) return false;
+  if (/[\u0000-\u001F\u007F]/.test(value)) return false;
+  try {
+    const decoded = decodeURIComponent(value);
+    if (
+      decoded.startsWith("//") ||
+      decoded.includes("\\") ||
+      decoded.includes("://") ||
+      decoded.includes("@")
+    ) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 export function safeNextPath(value: string | null | undefined, fallback = "/dashboard") {
   if (!value) return fallback;
-  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  if (!isSafeInternalPath(value)) return fallback;
   return value;
 }
 

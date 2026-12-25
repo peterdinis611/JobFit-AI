@@ -1,7 +1,9 @@
 import { getUser } from "@/lib/auth";
 import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-response";
+import { contentDisposition, safeFilename } from "@/lib/http-filename";
 import { resumePdfBytes } from "@/lib/pdf/documents";
-import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { apiRateLimitChecks, assertRateLimits } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request-ip";
 import { getResumeFile, listResumeRevisions } from "@/lib/workspace";
 
 export async function GET(
@@ -9,9 +11,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   return withApiErrors("Resume PDF", async () => {
+    const ip = clientIp(request.headers);
     const user = await getUser();
-    if (!user) return unauthorizedApiResponse(request);
-    assertRateLimit(`file:${user.id}`, RATE_LIMITS.file.limit, RATE_LIMITS.file.windowMs);
+    if (!user) {
+      assertRateLimits(apiRateLimitChecks(ip));
+      return unauthorizedApiResponse(request);
+    }
+    assertRateLimits(apiRateLimitChecks(ip, user.id));
     const { id } = await params;
     const file = await getResumeFile(user.id, id);
     if (!file) return textResponse("Resume not found.", 404);
@@ -28,9 +34,12 @@ export async function GET(
     return new Response(Buffer.from(bytes), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${file.filename.replace(/\.[^.]+$/, "") || "resume"}.pdf"`,
+        "Content-Disposition": contentDisposition(
+          `${safeFilename(file.filename.replace(/\.[^.]+$/, ""), "resume")}.pdf`,
+          "inline",
+        ),
         "Cache-Control": "private, no-store",
       },
     });
-  });
+  }, request);
 }

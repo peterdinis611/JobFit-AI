@@ -22,4 +22,4 @@ Variables live in `.env.example`. Secrets belong only in `.env.local`.
 
 ## Accounts
 
-Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Returning accounts with a saved resume go to the dashboard. Each person sees only their own resume and analyses.
+Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Returning accounts with a saved resume go to the dashboard. Each person sees only their own resume and analyses. The first dashboard visit starts a short workspace tour; Tour in the header plays it again.

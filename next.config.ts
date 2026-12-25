@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 import { withEve } from "eve/next";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  poweredByHeader: false,
   experimental: {
     authInterrupts: true,
     serverActions: {
@@ -19,6 +21,14 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: securityHeaders(),
+      },
+    ];
   },
 };
 

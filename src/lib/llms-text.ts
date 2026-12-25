@@ -36,6 +36,7 @@ export function llmsFullTxt() {
 2. Paste a job opening on the dashboard.
 3. Read the fit score, verdict, gaps, resume edits, and cover letter.
 4. Keep more than one resume version, restore an earlier save, and track each opening.
+5. The workspace tour can be replayed from Tour in the header.
 
 Signed-in routes such as \`/dashboard\`, \`/resume\`, \`/analyses\`, and \`/settings\` stay private. \`/admin\` shows the signed-in workspace console.
 
@@ -48,7 +49,7 @@ All file endpoints require a session cookie.
 - \`GET ${siteUrl}/api/analyses/[id]/pdf\` — analysis PDF
 - \`GET ${siteUrl}/api/analyses/[id]/export\` — analysis text export
 
-Unauthenticated requests return 401. Missing files return 404. Temporary database or connection failures return 503.
+Unauthenticated requests return 401. Missing files return 404. Rate-limited requests return 429. Temporary database or connection failures return 503.
 
 ## Notes for agents
 

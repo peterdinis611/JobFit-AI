@@ -57,14 +57,15 @@ export default function ApiIndexPage() {
           ))}
         </ul>
         <div className="flex flex-wrap gap-3">
-          <Link
+          <a
             href="/llms.txt"
             className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
           >
             Open llms.txt
-          </Link>
+          </a>
           <Link
             href="/"
+            prefetch={true}
             className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium"
           >
             Back to home

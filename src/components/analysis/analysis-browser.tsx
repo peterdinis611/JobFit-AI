@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useOptimistic, useRef, useState } from "react";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useHotkeys } from "@tanstack/react-hotkeys";
@@ -124,7 +123,6 @@ function formatWhen(value: string) {
 }
 
 export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
-  const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [verdict, setVerdict] = useState<"all" | Verdict>("all");
@@ -388,16 +386,20 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
             <Button type="button" variant="outline" className="h-10" onClick={() => setPicked([])}>
               Clear
             </Button>
-            <Button
-              type="button"
-              className="h-10"
-              disabled={picked.length !== 2}
-              onClick={() =>
-                router.push(`/analyses/compare?left=${picked[0]}&right=${picked[1]}`)
-              }
-            >
-              Compare selected
-            </Button>
+            {picked.length === 2 ? (
+              <Button asChild className="h-10">
+                <Link
+                  href={`/analyses/compare?left=${picked[0]}&right=${picked[1]}`}
+                  prefetch={true}
+                >
+                  Compare selected
+                </Link>
+              </Button>
+            ) : (
+              <Button type="button" className="h-10" disabled>
+                Compare selected
+              </Button>
+            )}
           </div>
         </div>
       ) : null}

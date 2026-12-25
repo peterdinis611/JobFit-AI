@@ -26,7 +26,7 @@ export default function DashboardPage() {
           description={appRouteFor("/dashboard")!.description}
           crumbs={[...appRouteFor("/dashboard")!.crumbs]}
           action={
-            <Button asChild variant="outline" className="h-10">
+            <Button asChild variant="outline" className="h-10" data-tour="history">
               <Link href="/analyses" prefetch={true}>
                 Analysis history
               </Link>
@@ -64,7 +64,7 @@ async function DashboardContent() {
         </div>
       ) : null}
 
-      <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4" data-tour="stats">
         <StatCard
           label="Resume"
           value={stats.resumeName ?? "Not saved yet"}
@@ -87,7 +87,7 @@ async function DashboardContent() {
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)]">
-        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card" data-tour="job">
           <header className="border-b border-border px-5 py-4">
             <h2 className="text-base font-semibold tracking-[-0.03em]">Job opening</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -105,7 +105,7 @@ async function DashboardContent() {
           </div>
         </article>
 
-        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card" data-tour="resume">
           <header className="border-b border-border px-5 py-4">
             <h2 className="text-base font-semibold tracking-[-0.03em]">Your resume</h2>
             <p className="mt-1 text-sm text-muted-foreground">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { consumeRateLimit, resetRateLimitStore } from "./rate-limit";
+import { consumeRateLimit, limitIncomingRequest, resetRateLimitStore } from "./rate-limit";
 
 describe("consumeRateLimit", () => {
   it("allows requests until the limit, then returns retryAfter", () => {
@@ -10,5 +10,23 @@ describe("consumeRateLimit", () => {
     const blocked = consumeRateLimit("user-1", 2, 60_000, 1_200);
     assert.equal(blocked.ok, false);
     assert.equal(blocked.retryAfter > 0, true);
+  });
+
+  it("limits auth pages by IP and leaves the 429 page open", () => {
+    resetRateLimitStore();
+    for (let index = 0; index < 60; index += 1) {
+      assert.equal(
+        limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" }).ok,
+        true,
+      );
+    }
+    assert.equal(
+      limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" }).ok,
+      false,
+    );
+    assert.equal(
+      limitIncomingRequest({ ip: "203.0.113.8", path: "/429", method: "GET" }).ok,
+      true,
+    );
   });
 });

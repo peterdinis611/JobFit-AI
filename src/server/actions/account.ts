@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authAction } from "@/lib/safe-action";
 import { authError } from "@/lib/auth-email";
 import { refreshProfileCache } from "@/lib/cache-tags";
+import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { deleteWorkspace, updateDisplayName } from "@/lib/workspace";
 
@@ -14,12 +15,16 @@ const accountSchema = z.object({
 });
 
 const passwordSchema = z.object({
-  password: z.string().min(8, "Password must be at least 8 characters."),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(128, "Password is too long."),
 });
 
 export const updateAccountAction = authAction
   .inputSchema(accountSchema)
   .action(async ({ parsedInput, ctx }) => {
+    assertRateLimit(`account:update:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     await updateDisplayName(ctx.user.id, parsedInput.displayName);
@@ -40,7 +45,8 @@ export const updateAccountAction = authAction
 
 export const changePasswordAction = authAction
   .inputSchema(passwordSchema)
-  .action(async ({ parsedInput }) => {
+  .action(async ({ parsedInput, ctx }) => {
+    assertRateLimit(`account:password:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const { error } = await supabase.auth.updateUser({ password: parsedInput.password });
@@ -49,6 +55,7 @@ export const changePasswordAction = authAction
   });
 
 export const deleteAccountAction = authAction.action(async ({ ctx }) => {
+  assertRateLimit(`account:delete:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
   await deleteWorkspace(ctx.user.id);
   const supabase = await createServerSupabase();
   if (supabase) await supabase.auth.signOut();

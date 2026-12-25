@@ -43,5 +43,11 @@ describe("live status codes", () => {
     });
     assert.equal(browserApi.status, 307);
     assert.match(browserApi.headers.get("location") ?? "", /\/401\?next=/);
+
+    const home = await statusOf("/");
+    assert.equal(home.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(home.headers.get("x-frame-options"), "DENY");
+    assert.match(home.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+    assert.equal(home.headers.get("x-powered-by"), null);
   });
 });

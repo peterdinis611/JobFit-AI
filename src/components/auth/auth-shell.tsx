@@ -45,7 +45,7 @@ export function AuthShell({
           </div>
         </div>
       </section>
-      <Link href="/" className="sr-only">
+      <Link href="/" prefetch={true} className="sr-only">
         Back home
       </Link>
     </main>

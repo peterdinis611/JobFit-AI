@@ -32,7 +32,13 @@ export function unauthorizedApiResponse(request: Request) {
   return textResponse("Sign in to continue.", 401);
 }
 
-export function rateLimitedApiResponse(error: RateLimitError) {
+export function rateLimitedApiResponse(error: RateLimitError, request?: Request) {
+  if (request && wantsHtml(request)) {
+    const url = new URL(request.url);
+    return NextResponse.redirect(new URL("/429", url.origin), {
+      headers: { "Retry-After": String(error.retryAfter) },
+    });
+  }
   return textResponse("Too many requests. Wait a moment, then retry.", 429, {
     "Retry-After": String(error.retryAfter),
   });
@@ -41,6 +47,7 @@ export function rateLimitedApiResponse(error: RateLimitError) {
 export async function withApiErrors(
   label: string,
   handler: () => Promise<Response>,
+  request?: Request,
 ) {
   try {
     return await handler();
@@ -48,7 +55,7 @@ export async function withApiErrors(
     unstable_rethrow(error);
     console.error(label, error);
     if (error instanceof RateLimitError) {
-      return rateLimitedApiResponse(error);
+      return rateLimitedApiResponse(error, request);
     }
     if (isDatabaseError(error) || isConnectionError(error)) {
       return textResponse("The workspace is temporarily unavailable. Try again.", 503);

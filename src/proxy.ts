@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { statusForPath } from "@/lib/http-status";
+import { limitIncomingRequest } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request-ip";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/keys";
 
 export async function proxy(request: NextRequest) {
@@ -20,7 +22,17 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  const limited = limitIncomingRequest({
+    ip: clientIp(request.headers),
+    path,
+    method: request.method,
+  });
+  if (!limited.ok) {
+    return rateLimitedResponse(request, limited.retryAfter);
+  }
+
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("x-pathname");
   requestHeaders.set("x-pathname", `${path}${request.nextUrl.search}`);
   const status = statusForPath(path);
   const response = NextResponse.next({
@@ -48,6 +60,25 @@ export async function proxy(request: NextRequest) {
     clearSettledPkceCookies(request, response);
   }
   return response;
+}
+
+function rateLimitedResponse(request: NextRequest, retryAfter: number) {
+  const headers = {
+    "Retry-After": String(retryAfter),
+    "Cache-Control": "private, no-store",
+  };
+  const accept = request.headers.get("accept") ?? "";
+  if (accept.includes("text/html") && !request.nextUrl.pathname.startsWith("/api/")) {
+    const response = NextResponse.redirect(new URL("/429", request.url));
+    response.headers.set("Retry-After", String(retryAfter));
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+
+  return new NextResponse("Too many requests. Wait a moment, then retry.", {
+    status: 429,
+    headers,
+  });
 }
 
 function clearSettledPkceCookies(
