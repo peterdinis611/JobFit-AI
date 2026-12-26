@@ -5,7 +5,9 @@ import { securityHeaders } from "./src/lib/security-headers";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  devIndicators: false,
+  devIndicators: {
+    position: "bottom-right"
+  },
   poweredByHeader: false,
   experimental: {
     authInterrupts: true,
