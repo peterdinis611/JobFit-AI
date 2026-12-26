@@ -6,7 +6,7 @@ export function llmsTxt() {
 
 > ${siteDescription}
 
-jobfitAI lets a person upload a resume, paste a job opening, and read whether the resume fits before applying.
+jobfitAI lets a person upload a resume, import or paste a job opening, and read the fit score, gaps, and edits before applying.
 
 ## Pages
 
@@ -33,7 +33,7 @@ export function llmsFullTxt() {
 ## How the workspace works
 
 1. Create an account and save a resume as PDF or text.
-2. Paste a job opening on the dashboard.
+2. Import a LinkedIn job link or paste a job opening on the dashboard.
 3. Read the fit score, verdict, gaps, resume edits, and cover letter.
 4. Keep more than one resume version, restore an earlier save, and track each opening.
 5. The workspace tour can be replayed from Tour in the header.

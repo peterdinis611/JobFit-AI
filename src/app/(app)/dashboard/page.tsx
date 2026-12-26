@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo";
 import { RecentAnalysesTable } from "@/components/analysis/recent-analyses-table";
 import { MatchForm } from "@/components/forms/match-form";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,6 +18,11 @@ import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
 import { appRouteFor } from "@/lib/app-routes";
+
+export const metadata: Metadata = privatePageMetadata({
+  title: "Dashboard",
+  description: "Import a LinkedIn opening or paste the job text, then read whether this resume fits.",
+});
 
 export default function DashboardPage() {
   return (
@@ -92,7 +99,7 @@ async function DashboardContent() {
             <h2 className="text-base font-semibold tracking-[-0.03em]">Job opening</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {hasResume
-                ? "Paste the requirements and the work. The result says whether the resume fits."
+                ? "Import a LinkedIn link or paste the requirements. The result says whether the resume fits."
                 : "This stays locked until a resume is saved."}
             </p>
           </header>

@@ -1,7 +1,24 @@
 export const siteName = "jobfitAI";
 
+export const siteTitle = "jobfitAI — check if your resume fits the job";
+
 export const siteDescription =
-  "Upload a resume, paste a job opening, and see whether they fit before you apply.";
+  "Upload a resume, paste a job opening, and see the fit score, gaps, and edits before you apply.";
+
+export const siteKeywords = [
+  "jobfitAI",
+  "resume match",
+  "resume fit",
+  "job opening",
+  "CV fit",
+  "resume analysis",
+  "job fit score",
+  "resume gaps",
+  "cover letter",
+  "job application",
+];
+
+export const siteUpdated = "2026-12-26";
 
 export function getSiteUrl() {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -14,4 +31,10 @@ export function getSiteUrl() {
   if (preview) return `https://${preview.replace(/\/$/, "")}`;
 
   return "http://localhost:3000";
+}
+
+export function absoluteUrl(path = "/") {
+  const siteUrl = getSiteUrl();
+  if (!path || path === "/") return siteUrl;
+  return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }

@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { CompareBoard } from "@/components/analysis/compare-board";
 import { ComparePicker } from "@/components/analysis/compare-picker";
@@ -8,6 +10,11 @@ import { Button } from "@/components/ui/button";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { CompareFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
+
+export const metadata: Metadata = privatePageMetadata({
+  title: "Compare openings",
+  description: "Compare two saved openings side by side.",
+});
 
 export default function CompareAnalysesPage({
   searchParams,

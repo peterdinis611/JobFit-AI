@@ -4,18 +4,21 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignUpForm } from "@/components/auth/auth-form";
 import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
+import { publicPageMetadata, serializeJsonLd, signUpJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Create account",
   description: "Create a jobfitAI account, save your resume, and check the next job opening.",
-  alternates: {
-    canonical: "/sign-up",
-  },
-};
+  path: "/sign-up",
+});
 
 export default function SignUpPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(signUpJsonLd()) }}
+      />
       <Suspense
         fallback={
           <span className="sr-only" role="status">

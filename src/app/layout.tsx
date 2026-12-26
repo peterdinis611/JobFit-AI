@@ -1,9 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import { ScrollToTop } from "@/components/app/scroll-to-top";
 import { AppProviders } from "@/components/providers/app-providers";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeSonner } from "@/components/theme/theme-sonner";
-import { getSiteUrl, siteDescription, siteName } from "@/lib/site";
+import { siteVerification } from "@/lib/seo";
+import {
+  getSiteUrl,
+  siteDescription,
+  siteKeywords,
+  siteName,
+  siteTitle,
+} from "@/lib/site";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -13,42 +21,67 @@ const hanken = Hanken_Grotesk({
 });
 
 const siteUrl = getSiteUrl();
+const verification = siteVerification();
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3eee4" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110e" },
+  ],
+  colorScheme: "light dark",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "jobfitAI — check if your resume fits the job",
+    default: siteTitle,
     template: "%s · jobfitAI",
   },
   description: siteDescription,
   applicationName: siteName,
-  keywords: [
-    "jobfitAI",
-    "resume match",
-    "job opening",
-    "CV fit",
-    "resume analysis",
-  ],
-  authors: [{ name: siteName }],
+  keywords: siteKeywords,
+  authors: [{ name: siteName, url: siteUrl }],
   creator: siteName,
   publisher: siteName,
+  category: "business",
+  referrer: "strict-origin-when-cross-origin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  appleWebApp: {
+    capable: true,
+    title: siteName,
+    statusBarStyle: "default",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "/",
     siteName,
-    title: "jobfitAI — check if your resume fits the job",
+    title: siteTitle,
     description: siteDescription,
   },
   twitter: {
     card: "summary_large_image",
-    title: "jobfitAI — check if your resume fits the job",
+    title: siteTitle,
     description: siteDescription,
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  ...(verification ? { verification } : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -59,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppProviders>
             <div className="studio-grain" aria-hidden />
             {children}
+            <ScrollToTop />
             <ThemeSonner />
           </AppProviders>
         </ThemeProvider>

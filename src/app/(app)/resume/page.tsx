@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { privatePageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/app/page-header";
 import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
@@ -24,6 +26,11 @@ import {
 import { ResumeFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
 import { appRouteFor } from "@/lib/app-routes";
+
+export const metadata: Metadata = privatePageMetadata({
+  title: "Resume",
+  description: "Upload a PDF, keep more than one version, and restore an earlier save.",
+});
 
 export default function ResumePage() {
   return (

@@ -22,7 +22,7 @@ export const dashboardTourSteps: TourStepDef[] = [
   {
     id: "welcome",
     title: "This is the workspace",
-    description: "Save a resume, paste a job opening, and read whether the resume fits before you apply.",
+    description: "Save a resume, import or paste a job opening, and read whether the resume fits before you apply.",
   },
   {
     id: "nav",
@@ -48,8 +48,8 @@ export const dashboardTourSteps: TourStepDef[] = [
   {
     id: "job",
     element: "[data-tour='job']",
-    title: "Paste the opening here",
-    description: "Title, company, and the job text. The comparison starts from the saved resume.",
+    title: "Bring the opening here",
+    description: "Import a LinkedIn job link, or paste the title, company, and job text. The comparison starts from the saved resume.",
     side: "right",
   },
   {
@@ -79,7 +79,7 @@ export const onboardingTourSteps: TourStepDef[] = [
   {
     id: "onboarding-welcome",
     title: "Two steps, then the dashboard",
-    description: "Save the resume first. Then paste the first opening and read the fit.",
+    description: "Save the resume first. Then import or paste the first opening and read the fit.",
   },
   {
     id: "onboarding-steps",

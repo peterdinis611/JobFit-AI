@@ -1,22 +1,21 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site";
+import { absoluteUrl, siteUpdated } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = getSiteUrl();
-  const lastModified = new Date();
+  const lastModified = new Date(`${siteUpdated}T00:00:00.000Z`);
 
   return [
     {
-      url: siteUrl,
+      url: absoluteUrl("/"),
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${siteUrl}/sign-up`,
+      url: absoluteUrl("/sign-up"),
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.8,
     },
   ];
 }

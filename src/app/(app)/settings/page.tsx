@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/app/page-header";
+import { privatePageMetadata } from "@/lib/seo";
 import {
   AccountSettingsForm,
   DeleteAccountForm,
@@ -9,6 +11,11 @@ import { SettingsFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/server/db/queries";
 import { appRouteFor } from "@/lib/app-routes";
+
+export const metadata: Metadata = privatePageMetadata({
+  title: "Settings",
+  description: "Update the name on this workspace, the login email, or the password.",
+});
 
 export default function SettingsPage() {
   return (

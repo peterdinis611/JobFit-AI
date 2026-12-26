@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { privatePageMetadata } from "@/lib/seo";
 import { AnalysisOverview, AnalysisTabs } from "@/components/analysis/analysis-detail";
 import { AnalysisTrackingForm } from "@/components/analysis/analysis-tracking-form";
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
@@ -20,6 +22,11 @@ import { applicationStatusLabel } from "@/lib/application-status";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { AnalysisDetailFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
+
+export const metadata: Metadata = privatePageMetadata({
+  title: "Analysis",
+  description: "Read the fit score, gaps, resume edits, and cover letter for this opening.",
+});
 
 export default function AnalysisDetailPage({
   params,

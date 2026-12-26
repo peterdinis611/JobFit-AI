@@ -7,31 +7,24 @@ import {
   LandingSessionHeader,
   LandingSessionSearch,
 } from "@/components/landing/landing-session";
-import { getSiteUrl, siteDescription, siteName } from "@/lib/site";
+import { homeJsonLd, publicPageMetadata, serializeJsonLd } from "@/lib/seo";
+import { siteDescription, siteTitle } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
+  title: siteTitle,
   description: siteDescription,
-  alternates: {
-    canonical: "/",
-  },
-};
+  path: "/",
+  absoluteTitle: true,
+});
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: siteName,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  url: getSiteUrl(),
-  description: siteDescription,
-};
+const jsonLd = homeJsonLd();
 
 export default function HomePage() {
   return (
     <div className="landing-home">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <a href="#content" className="landing-skip">
         Skip to content
@@ -41,7 +34,7 @@ export default function HomePage() {
           <LandingSessionHeader />
         </Suspense>
 
-        <main id="content">
+        <main id="content" tabIndex={-1} className="outline-none">
           <section className="landing-hero">
             <div className="landing-hero-copy">
               <h1 className="landing-enter">

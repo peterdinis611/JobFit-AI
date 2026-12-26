@@ -151,7 +151,12 @@ function AppMain({ children }: { children: ReactNode }) {
   const showPending = Boolean(pending && pending !== pathname && isAppNavHref(pending));
 
   return (
-    <div id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8" aria-busy={showPending}>
+    <div
+      id="content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8 md:py-8"
+      aria-busy={showPending}
+    >
       <div hidden={showPending}>{children}</div>
       {showPending && pending ? <RouteShell href={pending} /> : null}
     </div>

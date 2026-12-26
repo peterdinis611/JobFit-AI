@@ -8,6 +8,9 @@ import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 export const metadata: Metadata = {
   title: "Sign in",
   description: "Sign in to jobfitAI and compare your saved resume with a job opening.",
+  alternates: {
+    canonical: "/sign-in",
+  },
   robots: {
     index: false,
     follow: true,
