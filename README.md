@@ -1,4 +1,4 @@
-# Fits
+# JobFit-AI
 
 Dashboard for comparing a resume with a job opening. Next.js, Supabase, and AI.
 
