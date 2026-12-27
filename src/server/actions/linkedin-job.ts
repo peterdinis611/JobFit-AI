@@ -12,7 +12,7 @@ const importSchema = z.object({
 export const importLinkedInJobAction = authAction
   .inputSchema(importSchema)
   .action(async ({ parsedInput, ctx }) => {
-    assertRateLimit(
+    await assertRateLimit(
       `linkedin-import:${ctx.user.id}`,
       RATE_LIMITS.linkedinImport.limit,
       RATE_LIMITS.linkedinImport.windowMs,

@@ -142,7 +142,7 @@ export function homeJsonLd() {
         image: absoluteUrl("/opengraph-image"),
         featureList: [
           "Save a resume",
-          "Paste a job opening",
+          "Import or paste a job opening",
           "Read a fit score and verdict",
           "See gaps, resume edits, and a cover letter",
         ],
@@ -163,8 +163,8 @@ export function homeJsonLd() {
           {
             "@type": "HowToStep",
             position: 2,
-            name: "Paste the opening",
-            text: "Drop in the job text and run the comparison.",
+            name: "Import or paste the opening",
+            text: "Drop in a LinkedIn link or the job text and run the comparison.",
           },
           {
             "@type": "HowToStep",

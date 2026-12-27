@@ -105,6 +105,7 @@ export async function resumePdfBytes(input: {
 export async function analysisPdfBytes(input: {
   jobTitle: string;
   company: string;
+  jobUrl?: string;
   score: number;
   verdict: string;
   status: string;
@@ -114,6 +115,7 @@ export async function analysisPdfBytes(input: {
   const blocks = [
     `${input.company || "Opening"} · ${input.jobTitle || input.result.roleTitle}`,
     `Score ${input.score} · ${input.verdict} · ${input.status}`,
+    input.jobUrl ? `Original posting: ${input.jobUrl}` : "",
     "",
     "# Summary",
     input.result.headline,
@@ -148,6 +150,7 @@ export async function analysisPdfBytes(input: {
 export function analysisTextExport(input: {
   jobTitle: string;
   company: string;
+  jobUrl?: string;
   score: number;
   verdict: string;
   status: string;
@@ -158,6 +161,7 @@ export function analysisTextExport(input: {
     `jobfitAI analysis`,
     `${input.company || "Opening"} · ${input.jobTitle || input.result.roleTitle}`,
     `Score ${input.score} · ${input.verdict} · ${input.status}`,
+    input.jobUrl ? `Original posting: ${input.jobUrl}` : "",
     "",
     input.result.headline,
     input.result.summary,

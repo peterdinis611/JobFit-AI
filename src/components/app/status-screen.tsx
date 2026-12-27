@@ -22,16 +22,24 @@ export function StatusScreen({
   showHomeLink?: boolean;
 }) {
   return (
-    <div className="grid min-h-svh place-items-center bg-background px-4 py-10">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 md:p-8">
-        <BrandMark />
-        <p className="mt-8 text-sm text-muted-foreground">{code}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">{title}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
+    <div className="miss-screen grid min-h-svh place-items-center px-4 py-10">
+      <div className="miss-panel miss-card w-full max-w-lg p-6 md:p-8">
+        <span className="miss-scan" aria-hidden />
+        <div className="miss-rise">
+          <BrandMark />
+        </div>
+        <p className="miss-code miss-stamp mt-8">{code}</p>
+        <div className="miss-mark miss-rise miss-rise-2" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </div>
+        <h1 className="miss-rise miss-rise-3 mt-2 text-3xl font-semibold tracking-[-0.04em]">{title}</h1>
+        <p className="miss-rise miss-rise-4 mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
         {digest ? (
-          <p className="mt-3 text-xs text-muted-foreground">Reference {digest}</p>
+          <p className="miss-rise miss-rise-4 mt-3 text-xs text-muted-foreground">Reference {digest}</p>
         ) : null}
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="miss-rise miss-rise-5 mt-6 flex flex-wrap gap-3">
           {action}
           {showHomeLink ? (
             <Link

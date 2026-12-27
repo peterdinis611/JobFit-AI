@@ -42,6 +42,7 @@ export type AnalysisSummary = {
   id: string;
   jobTitle: string;
   company: string;
+  jobUrl: string;
   score: number;
   verdict: Verdict;
   headline: string;
@@ -149,6 +150,7 @@ async function readLocal(userId: string): Promise<LocalWorkspace | null> {
       revisions: parsed.revisions ?? [],
       analyses: parsed.analyses.map((item) => ({
         ...item,
+        jobUrl: item.jobUrl ?? "",
         verdict: normalizeVerdict(item.verdict),
         status: normalizeApplicationStatus(item.status),
         notes: item.notes ?? "",
@@ -202,6 +204,7 @@ function toSummary(row: {
   id: string;
   jobTitle: string;
   company: string;
+  jobUrl?: string | null;
   score: number;
   verdict: string;
   headline?: string | null;
@@ -213,6 +216,7 @@ function toSummary(row: {
     id: row.id,
     jobTitle: row.jobTitle,
     company: row.company,
+    jobUrl: row.jobUrl ?? "",
     score: row.score,
     verdict: normalizeVerdict(row.verdict),
     headline: row.headline || row.result?.headline || "",
@@ -619,6 +623,7 @@ export async function listAnalyses(userId: string): Promise<AnalysisSummary[]> {
           id: analyses.id,
           jobTitle: analyses.jobTitle,
           company: analyses.company,
+          jobUrl: analyses.jobUrl,
           score: analyses.score,
           verdict: analyses.verdict,
           headline: sql<string>`coalesce(${analyses.result}->>'headline', '')`,
@@ -832,7 +837,11 @@ export async function restoreResumeRevision(userId: string, revisionId: string) 
 
 export async function saveAnalysis(
   userId: string,
-  analysis: Omit<StoredAnalysis, "id" | "createdAt" | "headline" | "status" | "notes" | "appliedAt"> & {
+  analysis: Omit<
+    StoredAnalysis,
+    "id" | "createdAt" | "headline" | "status" | "notes" | "appliedAt" | "jobUrl"
+  > & {
+    jobUrl?: string;
     status?: ApplicationStatus;
     notes?: string;
     appliedAt?: string | null;
@@ -849,6 +858,7 @@ export async function saveAnalysis(
           resumeId: analysis.resumeId,
           jobTitle: analysis.jobTitle,
           company: analysis.company,
+          jobUrl: analysis.jobUrl ?? "",
           jobText: analysis.jobText,
           cvText: analysis.cvText,
           score: analysis.score,
@@ -868,6 +878,7 @@ export async function saveAnalysis(
   workspace.analyses.unshift({
     ...analysis,
     id,
+    jobUrl: analysis.jobUrl ?? "",
     headline: analysis.result.headline,
     status: analysis.status ?? "saved",
     notes: analysis.notes ?? "",

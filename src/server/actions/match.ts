@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authAction } from "@/lib/safe-action";
 import { analyzeMatch } from "@/lib/match/analyze";
+import { executeMatch } from "@/lib/match/run";
 import { extractResume } from "@/lib/match/extract-resume";
 import { applicationStatuses } from "@/lib/application-status";
 import { getAnalysis, getProfile, getResume } from "@/lib/workspace";
@@ -46,6 +47,7 @@ const matchSchema = z.object({
     .trim()
     .min(80, "Paste the job opening, at least a few paragraphs.")
     .max(20000, "That job opening is too long."),
+  jobUrl: z.string().trim().max(500).optional(),
   resumeId: z.uuid().optional(),
 });
 
@@ -56,7 +58,7 @@ const deleteSchema = z.object({
 export const saveResumeAction = authAction
   .inputSchema(resumeSchema)
   .action(async ({ parsedInput, ctx }) => {
-    assertRateLimit(`resume:${ctx.user.id}`, RATE_LIMITS.resume.limit, RATE_LIMITS.resume.windowMs);
+    await assertRateLimit(`resume:${ctx.user.id}`, RATE_LIMITS.resume.limit, RATE_LIMITS.resume.windowMs);
     const file = parsedInput.resume;
     if (!file || file.size === 0) {
       throw new Error("Upload a PDF resume.");
@@ -86,38 +88,8 @@ export const saveResumeAction = authAction
 export const runMatchAction = authAction
   .inputSchema(matchSchema)
   .action(async ({ parsedInput, ctx }) => {
-    assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
-    const profile = await getProfile(ctx.user.id);
-    const resume = parsedInput.resumeId
-      ? await getResume(ctx.user.id, parsedInput.resumeId)
-      : profile.resume;
-    if (!resume?.text) {
-      throw new Error("Save a resume first.");
-    }
-    if (parsedInput.resumeId) {
-      await setActiveResume(ctx.user.id, resume.id);
-    }
-
-    const result = await analyzeMatch({
-      cvText: resume.text,
-      jobText: parsedInput.jobText,
-      jobTitle: parsedInput.jobTitle,
-      company: parsedInput.company,
-    });
-
-    const id = await saveAnalysis(ctx.user.id, {
-      resumeId: resume.id,
-      jobTitle: parsedInput.jobTitle || result.roleTitle,
-      company: parsedInput.company || result.company,
-      jobText: parsedInput.jobText,
-      cvText: resume.text,
-      score: result.score,
-      verdict: result.verdict,
-      result,
-    });
-
-    refreshProfileCache(ctx.user.id);
-    refreshAnalysesCache(ctx.user.id, id);
+    await assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
+    const id = await executeMatch(ctx.user.id, parsedInput);
     redirect(`/analyses/${id}`);
   });
 
@@ -153,22 +125,41 @@ export const restoreResumeRevisionAction = authAction
     return { ok: true };
   });
 
+async function resumeForAnalysis(userId: string, analysisId: string) {
+  const analysis = await getAnalysis(userId, analysisId);
+  if (!analysis) throw new Error("That analysis is no longer available.");
+  const profile = await getProfile(userId);
+  const resume =
+    (analysis.resumeId ? await getResume(userId, analysis.resumeId) : null) ??
+    profile.resume;
+  if (!resume?.text) throw new Error("Save a resume first.");
+  return { analysis, resume };
+}
+
+function proposedResumeText(current: string, fix: string) {
+  return current.includes(fix) ? current : `${current.trim()}\n\n${fix}`.slice(0, 40000);
+}
+
+export const previewResumeFixAction = authAction
+  .inputSchema(z.object({ analysisId: z.uuid(), fix: z.string().trim().min(8).max(500) }))
+  .action(async ({ parsedInput, ctx }) => {
+    const { resume } = await resumeForAnalysis(ctx.user.id, parsedInput.analysisId);
+    const fix = parsedInput.fix.trim();
+    return {
+      currentText: resume.text,
+      nextText: proposedResumeText(resume.text, fix),
+      alreadyApplied: resume.text.includes(fix),
+    };
+  });
+
 export const applyResumeFixAction = authAction
   .inputSchema(z.object({ analysisId: z.uuid(), fix: z.string().trim().min(8).max(500) }))
   .action(async ({ parsedInput, ctx }) => {
-    assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
-    const analysis = await getAnalysis(ctx.user.id, parsedInput.analysisId);
-    if (!analysis) throw new Error("That analysis is no longer available.");
-    const profile = await getProfile(ctx.user.id);
-    const resume =
-      (analysis.resumeId ? await getResume(ctx.user.id, analysis.resumeId) : null) ??
-      profile.resume;
-    if (!resume?.text) throw new Error("Save a resume first.");
+    await assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
+    const { analysis, resume } = await resumeForAnalysis(ctx.user.id, parsedInput.analysisId);
 
     const fix = parsedInput.fix.trim();
-    const nextText = resume.text.includes(fix)
-      ? resume.text
-      : `${resume.text.trim()}\n\n${fix}`.slice(0, 40000);
+    const nextText = proposedResumeText(resume.text, fix);
 
     await saveResume(ctx.user.id, {
       resumeId: resume.id,
@@ -188,6 +179,7 @@ export const applyResumeFixAction = authAction
       resumeId: resume.id,
       jobTitle: analysis.jobTitle,
       company: analysis.company,
+      jobUrl: analysis.jobUrl,
       jobText: analysis.jobText,
       cvText: nextText,
       score: result.score,

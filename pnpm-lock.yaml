@@ -34,7 +34,7 @@ importers:
         version: 9.3.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vercel/connect':
         specifier: 2.9.2
-        version: 2.9.2(ai@7.1.17(zod@4.6.7))(eve@1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))
+        version: 2.9.2(ai@7.1.17(zod@4.6.7))(eve@1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))
       ai:
         specifier: ^7.1.4
         version: 7.1.17(zod@4.6.7)
@@ -55,7 +55,7 @@ importers:
         version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@4.3.0)
       eve:
         specifier: ^1.25.0
-        version: 1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+        version: 1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
       lucide-react:
         specifier: ^1.95.0
         version: 1.95.0(@types/react@19.3.4)(react@19.3.1)
@@ -67,10 +67,10 @@ importers:
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-safe-action:
         specifier: ^8.7.4
-        version: 8.7.4(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 8.7.4(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -111,6 +111,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -1422,6 +1425,11 @@ packages:
   '@peculiar/utils@4.1.2':
     resolution: {integrity: sha512-NODTr44vBjY3t2IUwmILdZMLSnR7xpHvtNz9gJahBNithhL0zfc8XVdoKVx5aAlbxy7REdwy4/of7IxXeVCCKg==}
     engines: {node: ^20.19.0 || >=22.12.0}
+
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@radix-ui/react-accessible-icon@1.2.5':
     resolution: {integrity: sha512-nonjeuvOCXAQ/exO4DX9T+Hm5m/vyfREkJgqe9d0f/LvsLWFYniMecJT41SnstkEgKwAgrmJoucyBtM+8RIZKg==}
@@ -4849,6 +4857,16 @@ packages:
     peerDependencies:
       asn1js: ^4.0.0
 
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
@@ -6819,6 +6837,10 @@ snapshots:
 
   '@peculiar/utils@4.1.2': {}
 
+  '@playwright/test@1.66.1':
+    dependencies:
+      playwright: 1.66.1
+
   '@radix-ui/react-accessible-icon@1.2.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-visually-hidden': 1.2.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8202,12 +8224,12 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/connect@2.9.2(ai@7.1.17(zod@4.6.7))(eve@1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))':
+  '@vercel/connect@2.9.2(ai@7.1.17(zod@4.6.7))(eve@1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)))':
     dependencies:
       '@vercel/oidc': 4.0.9
     optionalDependencies:
       ai: 7.1.17(zod@4.6.7)
-      eve: 1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      eve: 1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
   '@vercel/oidc@4.0.9':
     dependencies:
@@ -9163,7 +9185,7 @@ snapshots:
 
   esutils@2.0.3: {}
 
-  eve@1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)):
+  eve@1.25.0(ai@7.1.17(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)):
     dependencies:
       '@opentelemetry/api': 1.10.0
       ai: 7.1.17(zod@4.6.7)
@@ -9171,7 +9193,7 @@ snapshots:
       rolldown: 1.5.1
       zod: 4.6.7
     optionalDependencies:
-      next: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       vite: 8.4.6(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)
 
@@ -9887,9 +9909,9 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next-safe-action@8.7.4(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next-safe-action@8.7.4(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      next: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -9898,7 +9920,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
@@ -9919,6 +9941,7 @@ snapshots:
       '@next/swc-win32-arm64-msvc': 16.5.3
       '@next/swc-win32-x64-msvc': 16.5.3
       '@opentelemetry/api': 1.10.0
+      '@playwright/test': 1.66.1
       sharp: 0.35.6(@types/node@20.19.43)
     transitivePeerDependencies:
       - '@babel/core'
@@ -10113,6 +10136,12 @@ snapshots:
       '@peculiar/utils': 4.1.2
       asn1js: 4.1.0
       bytestreamjs: 3.0.0
+
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
 
   possible-typed-array-names@1.1.0: {}
 

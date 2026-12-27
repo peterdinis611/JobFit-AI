@@ -20,10 +20,42 @@ type RateLimitCheck = {
 };
 
 const MAX_BUCKETS = 10_000;
+const SHARED_STORE_TIMEOUT_MS = 1_000;
+const SHARED_STORE_COOLDOWN_MS = 15_000;
 
 const globalForRateLimit = globalThis as typeof globalThis & {
   jobfitRateLimit?: Map<string, Bucket>;
+  jobfitRateLimitUnavailableUntil?: number;
 };
+
+function sharedStoreUnavailable() {
+  return Date.now() < (globalForRateLimit.jobfitRateLimitUnavailableUntil ?? 0);
+}
+
+function markSharedStoreUnavailable() {
+  globalForRateLimit.jobfitRateLimitUnavailableUntil = Date.now() + SHARED_STORE_COOLDOWN_MS;
+}
+
+function sharedStoreEnabled() {
+  if (process.env.RATE_LIMIT_STORE === "memory") return false;
+  if (process.env.VITEST || process.env.NODE_TEST_CONTEXT) return false;
+  if (sharedStoreUnavailable()) return false;
+  return true;
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Shared rate limit timed out")), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 function buckets() {
   if (!globalForRateLimit.jobfitRateLimit) {
@@ -87,20 +119,86 @@ export function consumeRateLimits(checks: RateLimitCheck[], now = Date.now()) {
   return { ok: true as const, remaining: 0, retryAfter: 0 };
 }
 
-export function assertRateLimit(key: string, limit: number, windowMs: number) {
-  const result = consumeRateLimit(key, limit, windowMs);
+async function consumeSharedRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+  now = Date.now(),
+) {
+  const { isDatabaseConfigured } = await import("@/server/db");
+  if (!sharedStoreEnabled() || !isDatabaseConfigured()) {
+    return consumeRateLimit(key, limit, windowMs, now);
+  }
+
+  try {
+    const { sql } = await import("drizzle-orm");
+    const { getDb } = await import("@/server/db");
+    const resetAt = new Date(now + windowMs).toISOString();
+    const nowAt = new Date(now).toISOString();
+    const rows = await withTimeout(
+      getDb().execute(sql`
+      insert into rate_limits (key, count, reset_at)
+      values (${key}, 1, ${resetAt})
+      on conflict (key) do update set
+        count = case
+          when rate_limits.reset_at <= ${nowAt} then 1
+          else rate_limits.count + 1
+        end,
+        reset_at = case
+          when rate_limits.reset_at <= ${nowAt} then ${resetAt}
+          else rate_limits.reset_at
+        end
+      returning count, reset_at
+    `),
+      SHARED_STORE_TIMEOUT_MS,
+    );
+    const row = (Array.isArray(rows) ? rows[0] : (rows as { rows?: Array<{ count: number; reset_at: Date | string }> }).rows?.[0]) as
+      | { count: number; reset_at: Date | string }
+      | undefined;
+    if (!row) return consumeRateLimit(key, limit, windowMs, now);
+    const resetMs = new Date(row.reset_at).getTime();
+    if (row.count > limit) {
+      return {
+        ok: false as const,
+        remaining: 0,
+        retryAfter: Math.max(1, Math.ceil((resetMs - now) / 1000)),
+      };
+    }
+    return { ok: true as const, remaining: Math.max(0, limit - row.count), retryAfter: 0 };
+  } catch (error) {
+    markSharedStoreUnavailable();
+    console.error("Shared rate limit fell back to process memory", error);
+    return consumeRateLimit(key, limit, windowMs, now);
+  }
+}
+
+async function consumeSharedRateLimits(checks: RateLimitCheck[], now = Date.now()) {
+  let retryAfter = 0;
+  for (const check of checks) {
+    const result = await consumeSharedRateLimit(check.key, check.limit, check.windowMs, now);
+    if (!result.ok) retryAfter = Math.max(retryAfter, result.retryAfter);
+  }
+  if (retryAfter > 0) {
+    return { ok: false as const, remaining: 0, retryAfter };
+  }
+  return { ok: true as const, remaining: 0, retryAfter: 0 };
+}
+
+export async function assertRateLimit(key: string, limit: number, windowMs: number) {
+  const result = await consumeSharedRateLimit(key, limit, windowMs);
   if (!result.ok) throw new RateLimitError(result.retryAfter);
   return result;
 }
 
-export function assertRateLimits(checks: RateLimitCheck[]) {
-  const result = consumeRateLimits(checks);
+export async function assertRateLimits(checks: RateLimitCheck[]) {
+  const result = await consumeSharedRateLimits(checks);
   if (!result.ok) throw new RateLimitError(result.retryAfter);
   return result;
 }
 
 export function resetRateLimitStore() {
   buckets().clear();
+  globalForRateLimit.jobfitRateLimitUnavailableUntil = 0;
 }
 
 export const RATE_LIMITS = {
@@ -145,7 +243,7 @@ export function apiRateLimitChecks(ip: string, userId?: string): RateLimitCheck[
   return checks;
 }
 
-export function limitIncomingRequest(input: {
+export async function limitIncomingRequest(input: {
   ip: string;
   path: string;
   method: string;
@@ -182,5 +280,5 @@ export function limitIncomingRequest(input: {
     });
   }
 
-  return consumeRateLimits(checks);
+  return consumeSharedRateLimits(checks);
 }

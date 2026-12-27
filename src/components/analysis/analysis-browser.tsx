@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/hover-card";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -160,13 +161,25 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           cell: ({ row }) => (
             <HoverCard>
               <HoverCardTrigger asChild>
-                <Link
-                  href={`/analyses/${row.original.id}`}
-                  prefetch={true}
-                  className="underline-offset-4 hover:underline"
-                >
-                  {row.original.jobTitle || "Job opening"}
-                </Link>
+                <div>
+                  <Link
+                    href={`/analyses/${row.original.id}`}
+                    prefetch={true}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {row.original.jobTitle || "Job opening"}
+                  </Link>
+                  {row.original.jobUrl ? (
+                    <a
+                      href={row.original.jobUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 block text-xs text-muted-foreground underline-offset-4 hover:underline"
+                    >
+                      Original posting
+                    </a>
+                  ) : null}
+                </div>
               </HoverCardTrigger>
               <HoverCardContent align="start" className="w-72">
                 <p className="font-medium">{row.original.jobTitle || "Job opening"}</p>
@@ -175,6 +188,16 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                   {verdictLabel(row.original.verdict)}
                 </p>
                 <p className="mt-2">{row.original.headline || "No headline saved."}</p>
+                {row.original.jobUrl ? (
+                  <a
+                    href={row.original.jobUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-sm underline underline-offset-4"
+                  >
+                    Open original posting
+                  </a>
+                ) : null}
               </HoverCardContent>
             </HoverCard>
           ),
@@ -299,6 +322,17 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   const from = filteredCount === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(filteredCount, (pageIndex + 1) * pageSize);
   const searching = searchDebouncer.state.isPending || query !== debouncedQuery;
+  const activeFilters = [
+    query.trim() ? `search “${query.trim()}”` : "",
+    verdict !== "all" ? verdictFilters.find((filter) => filter.id === verdict)?.label ?? verdict : "",
+    status !== "all" ? statusFilters.find((filter) => filter.id === status)?.label ?? status : "",
+  ].filter(Boolean);
+
+  function clearFilters() {
+    setQuery("");
+    setVerdict("all");
+    setStatus("all");
+  }
 
   if (items.length === 0) {
     return (
@@ -399,11 +433,26 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
       ) : null}
 
       {rows.length === 0 ? (
-        <Empty className="border border-dashed">
+        <Empty className="miss-empty miss-card border border-dashed">
+          <span className="miss-scan" aria-hidden />
+          <div className="miss-mark miss-rise" aria-hidden>
+            <span />
+            <span />
+            <span />
+          </div>
           <EmptyHeader>
-            <EmptyTitle>Nothing matches</EmptyTitle>
-            <EmptyDescription>Try another search, verdict, or status.</EmptyDescription>
+            <EmptyTitle className="miss-rise miss-rise-2">Nothing matches</EmptyTitle>
+            <EmptyDescription className="miss-rise miss-rise-3">
+              {activeFilters.length
+                ? `Active filters: ${activeFilters.join(" · ")}.`
+                : "Try another search, verdict, or status."}
+            </EmptyDescription>
           </EmptyHeader>
+          <EmptyContent className="miss-rise miss-rise-4">
+            <Button type="button" variant="outline" className="h-10" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <div className={searching ? "opacity-70" : undefined}>

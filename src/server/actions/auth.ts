@@ -49,7 +49,7 @@ export const signUpAction = actionClient
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
     const email = parsedInput.email.toLowerCase();
-    assertRateLimits([
+    await assertRateLimits([
       { key: `auth:sign-up:ip:${ip}`, limit: RATE_LIMITS.emailIp.limit, windowMs: RATE_LIMITS.emailIp.windowMs },
       { key: `auth:sign-up:${email}`, limit: RATE_LIMITS.email.limit, windowMs: RATE_LIMITS.email.windowMs },
     ]);
@@ -78,7 +78,7 @@ export const signInAction = actionClient
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
     const email = parsedInput.email.toLowerCase();
-    assertRateLimits([
+    await assertRateLimits([
       { key: `auth:sign-in:ip:${ip}`, limit: RATE_LIMITS.authIp.limit, windowMs: RATE_LIMITS.authIp.windowMs },
       { key: `auth:sign-in:${email}`, limit: RATE_LIMITS.auth.limit, windowMs: RATE_LIMITS.auth.windowMs },
     ]);
@@ -105,7 +105,7 @@ export const resendConfirmationAction = actionClient
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
     const email = parsedInput.email.toLowerCase();
-    assertRateLimits([
+    await assertRateLimits([
       { key: `auth:resend:ip:${ip}`, limit: RATE_LIMITS.emailIp.limit, windowMs: RATE_LIMITS.emailIp.windowMs },
       { key: `auth:resend:${email}`, limit: RATE_LIMITS.email.limit, windowMs: RATE_LIMITS.email.windowMs },
     ]);
@@ -132,7 +132,7 @@ export const requestPasswordResetAction = actionClient
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
     const email = parsedInput.email.toLowerCase();
-    assertRateLimits([
+    await assertRateLimits([
       { key: `auth:reset:ip:${ip}`, limit: RATE_LIMITS.emailIp.limit, windowMs: RATE_LIMITS.emailIp.windowMs },
       { key: `auth:reset:${email}`, limit: RATE_LIMITS.email.limit, windowMs: RATE_LIMITS.email.windowMs },
     ]);
@@ -150,7 +150,7 @@ export const updatePasswordAction = actionClient
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
-    assertRateLimits([
+    await assertRateLimits([
       { key: `auth:password:ip:${ip}`, limit: RATE_LIMITS.account.limit, windowMs: RATE_LIMITS.account.windowMs },
     ]);
     const { data } = await supabase.auth.getUser();

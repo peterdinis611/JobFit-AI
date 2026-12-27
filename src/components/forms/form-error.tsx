@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CONNECTION_TIMEOUT_MESSAGE } from "@/lib/connection-error";
 import { actionMessage } from "@/lib/form/action-message";
+import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 
 export function FormError({
   result,
@@ -14,7 +15,8 @@ export function FormError({
 }) {
   const message = actionMessage(result) ?? fallback;
   if (!message) return null;
-  const retryable = message === CONNECTION_TIMEOUT_MESSAGE;
+  const retryable =
+    message === CONNECTION_TIMEOUT_MESSAGE || message === MATCH_TIMEOUT_MESSAGE;
   return (
     <Alert variant="destructive">
       <AlertDescription className="grid gap-3">

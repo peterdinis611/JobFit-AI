@@ -24,7 +24,7 @@ const passwordSchema = z.object({
 export const updateAccountAction = authAction
   .inputSchema(accountSchema)
   .action(async ({ parsedInput, ctx }) => {
-    assertRateLimit(`account:update:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
+    await assertRateLimit(`account:update:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     await updateDisplayName(ctx.user.id, parsedInput.displayName);
@@ -46,7 +46,7 @@ export const updateAccountAction = authAction
 export const changePasswordAction = authAction
   .inputSchema(passwordSchema)
   .action(async ({ parsedInput, ctx }) => {
-    assertRateLimit(`account:password:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
+    await assertRateLimit(`account:password:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const { error } = await supabase.auth.updateUser({ password: parsedInput.password });
@@ -55,7 +55,7 @@ export const changePasswordAction = authAction
   });
 
 export const deleteAccountAction = authAction.action(async ({ ctx }) => {
-  assertRateLimit(`account:delete:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
+  await assertRateLimit(`account:delete:${ctx.user.id}`, RATE_LIMITS.account.limit, RATE_LIMITS.account.windowMs);
   await deleteWorkspace(ctx.user.id);
   const supabase = await createServerSupabase();
   if (supabase) await supabase.auth.signOut();

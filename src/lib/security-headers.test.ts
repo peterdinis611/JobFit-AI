@@ -3,12 +3,19 @@ import { describe, it } from "node:test";
 import { contentSecurityPolicy, securityHeaders } from "./security-headers";
 
 describe("security headers", () => {
-  it("sets a same-origin CSP without framing", () => {
+  it("sets a same-origin CSP without framing or unsafe-inline", () => {
     const csp = contentSecurityPolicy();
     assert.match(csp, /default-src 'self'/);
     assert.match(csp, /frame-ancestors 'none'/);
     assert.match(csp, /object-src 'none'/);
     assert.match(csp, /form-action 'self'/);
+    assert.equal(csp.includes("'unsafe-inline'"), false);
+  });
+
+  it("uses a nonce for scripts when one is provided", () => {
+    const csp = contentSecurityPolicy("abc123");
+    assert.match(csp, /script-src 'self' 'nonce-abc123' 'strict-dynamic'/);
+    assert.equal(csp.includes("'unsafe-inline'"), false);
   });
 
   it("includes the browser hardening headers", () => {

@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { statusForPath } from "@/lib/http-status";
 import { limitIncomingRequest } from "@/lib/rate-limit";
+import { contentSecurityPolicy } from "@/lib/security-headers";
 import { clientIp } from "@/lib/request-ip";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/keys";
 
@@ -22,7 +23,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const limited = limitIncomingRequest({
+  const limited = await limitIncomingRequest({
     ip: clientIp(request.headers),
     path,
     method: request.method,
@@ -31,14 +32,19 @@ export async function proxy(request: NextRequest) {
     return rateLimitedResponse(request, limited.retryAfter);
   }
 
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = contentSecurityPolicy(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("x-pathname");
   requestHeaders.set("x-pathname", `${path}${request.nextUrl.search}`);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
   const status = statusForPath(path);
   const response = NextResponse.next({
     request: { headers: requestHeaders },
     ...(status ? { status } : {}),
   });
+  response.headers.set("Content-Security-Policy", csp);
   if (status === 429) {
     response.headers.set("Retry-After", "60");
   }

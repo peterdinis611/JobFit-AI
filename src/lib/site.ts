@@ -3,7 +3,7 @@ export const siteName = "jobfitAI";
 export const siteTitle = "jobfitAI — check if your resume fits the job";
 
 export const siteDescription =
-  "Upload a resume, paste a job opening, and see the fit score, gaps, and edits before you apply.";
+  "Upload a resume, import a LinkedIn opening or paste the job text, and see the fit score, gaps, and edits before you apply.";
 
 export const siteKeywords = [
   "jobfitAI",

@@ -90,6 +90,21 @@ describe("analyzeMatch (Eve / AI generation from PDF CV + job offer)", () => {
     expect(result.keywordsMissing).toContain("Kubernetes");
   });
 
+  it("asks the user to retry when the model times out", async () => {
+    const timeout = new Error("The operation was aborted due to timeout");
+    timeout.name = "TimeoutError";
+    generateTextMock.mockRejectedValue(timeout);
+
+    await expect(
+      analyzeMatch({
+        cvText: CV_FROM_PDF,
+        jobText: PASTED_JOB_OFFER,
+        jobTitle: "Senior Full-Stack Engineer",
+        company: "NordicTech",
+      }),
+    ).rejects.toThrow("The comparison timed out. Retry when you are ready.");
+  });
+
   it("falls back to localMatch when AI generation fails", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     generateTextMock.mockRejectedValue(new Error("AI provider unavailable"));

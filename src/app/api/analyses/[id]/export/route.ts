@@ -15,10 +15,10 @@ export async function GET(
     const ip = clientIp(request.headers);
     const user = await getUser();
     if (!user) {
-      assertRateLimits(apiRateLimitChecks(ip));
+      await assertRateLimits(apiRateLimitChecks(ip));
       return unauthorizedApiResponse(request);
     }
-    assertRateLimits(apiRateLimitChecks(ip, user.id));
+    await assertRateLimits(apiRateLimitChecks(ip, user.id));
     const { id } = await params;
     const analysis = await getAnalysis(user.id, id);
     if (!analysis) return textResponse("Analysis not found.", 404);
@@ -26,6 +26,7 @@ export async function GET(
     const text = analysisTextExport({
       jobTitle: analysis.jobTitle,
       company: analysis.company,
+      jobUrl: analysis.jobUrl,
       score: analysis.score,
       verdict: verdictLabel(analysis.verdict),
       status: applicationStatusLabel(analysis.status),

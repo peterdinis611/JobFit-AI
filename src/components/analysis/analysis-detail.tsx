@@ -119,8 +119,12 @@ export function AnalysisTabs({
       <Activity mode={tab === "fixes" ? "visible" : "hidden"} name="fixes">
         <div className="pt-4">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex-row items-center justify-between gap-3">
               <CardTitle>How to move the resume closer</CardTitle>
+              <CopyButton
+                text={result.cvFixes.map((item, index) => `${index + 1}. ${item}`).join("\n")}
+                label="Copy fixes"
+              />
             </CardHeader>
             <CardContent>
               <ol className="grid list-decimal gap-3 pl-5 text-sm">

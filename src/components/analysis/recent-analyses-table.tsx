@@ -45,13 +45,25 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("jobTitle", {
           header: "Opening",
           cell: ({ row }) => (
-            <Link
-              href={`/analyses/${row.original.id}`}
-              prefetch={true}
-              className="underline-offset-4 hover:underline"
-            >
-              {row.original.jobTitle || "Job opening"}
-            </Link>
+            <div className="grid gap-1">
+              <Link
+                href={`/analyses/${row.original.id}`}
+                prefetch={true}
+                className="underline-offset-4 hover:underline"
+              >
+                {row.original.jobTitle || "Job opening"}
+              </Link>
+              {row.original.jobUrl ? (
+                <a
+                  href={row.original.jobUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  Original posting
+                </a>
+              ) : null}
+            </div>
           ),
         }),
         helper.accessor("company", {

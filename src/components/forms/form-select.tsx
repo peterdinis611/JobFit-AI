@@ -18,6 +18,7 @@ export function FormSelect({
   disabled,
   className,
   placeholder,
+  onValueChange,
 }: {
   id?: string;
   name: string;
@@ -26,13 +27,21 @@ export function FormSelect({
   disabled?: boolean;
   className?: string;
   placeholder?: string;
+  onValueChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(defaultValue ?? options[0]?.value ?? "");
 
   return (
     <>
       <input type="hidden" name={name} value={value} />
-      <Select value={value} onValueChange={setValue} disabled={disabled}>
+      <Select
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange?.(next);
+        }}
+        disabled={disabled}
+      >
         <SelectTrigger
           id={id}
           className={cn("h-11 w-full rounded-xl bg-card dark:bg-input/30", className)}

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   extractLinkedInJob,
   parseLinkedInJobInput,
+  storedLinkedInJobUrl,
 } from "./linkedin-job";
 import { fetchLinkedInJob, isPublicAddress } from "./linkedin-job-fetch";
 
@@ -62,6 +63,17 @@ describe("parseLinkedInJobInput", () => {
     assert.throws(() => parseLinkedInJobInput("http://www.linkedin.com/jobs/view/4443043184"));
     assert.throws(() => parseLinkedInJobInput("https://www.linkedin.com/jobs/search/"));
     assert.throws(() => parseLinkedInJobInput("https://127.0.0.1/jobs/view/4443043184"));
+  });
+
+  it("keeps a canonical LinkedIn posting URL and drops unrelated links", () => {
+    assert.equal(
+      storedLinkedInJobUrl(
+        "https://www.linkedin.com/jobs/view/software-development-engineer-2026-us-at-amazon-4443043184?trk=public",
+      ),
+      "https://www.linkedin.com/jobs/view/4443043184",
+    );
+    assert.equal(storedLinkedInJobUrl("https://example.com/jobs/1"), "");
+    assert.equal(storedLinkedInJobUrl(""), "");
   });
 });
 

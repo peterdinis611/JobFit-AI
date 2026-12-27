@@ -12,20 +12,20 @@ describe("consumeRateLimit", () => {
     assert.equal(blocked.retryAfter > 0, true);
   });
 
-  it("limits auth pages by IP and leaves the 429 page open", () => {
+  it("limits auth pages by IP and leaves the 429 page open", async () => {
     resetRateLimitStore();
     for (let index = 0; index < 60; index += 1) {
       assert.equal(
-        limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" }).ok,
+        (await limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" })).ok,
         true,
       );
     }
     assert.equal(
-      limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" }).ok,
+      (await limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" })).ok,
       false,
     );
     assert.equal(
-      limitIncomingRequest({ ip: "203.0.113.8", path: "/429", method: "GET" }).ok,
+      (await limitIncomingRequest({ ip: "203.0.113.8", path: "/429", method: "GET" })).ok,
       true,
     );
   });

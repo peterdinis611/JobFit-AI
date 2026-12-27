@@ -48,6 +48,7 @@ All file endpoints require a session cookie.
 - \`GET ${siteUrl}/api/resumes/[id]/original\` — original uploaded resume
 - \`GET ${siteUrl}/api/analyses/[id]/pdf\` — analysis PDF
 - \`GET ${siteUrl}/api/analyses/[id]/export\` — analysis text export
+- \`POST ${siteUrl}/api/match\` — streamed resume and opening comparison
 
 Unauthenticated requests return 401. Missing files return 404. Rate-limited requests return 429. Temporary database or connection failures return 503.
 

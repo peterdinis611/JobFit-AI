@@ -166,6 +166,7 @@ describe("match server actions (PDF CV + pasted job offer flow)", () => {
         company: "Stopa Studio",
         cvText: PDF_CV_TEXT,
         jobText: JOB_OFFER_TEXT,
+        jobUrl: "",
         score: 88,
         verdict: "fit",
         result: MOCK_GENERATED_RESULT,

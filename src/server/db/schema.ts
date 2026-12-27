@@ -76,6 +76,7 @@ export const analyses = pgTable(
     resumeId: uuid("resume_id").references(() => resumes.id, { onDelete: "set null" }),
     jobTitle: text("job_title").notNull().default(""),
     company: text("company").notNull().default(""),
+    jobUrl: text("job_url").notNull().default(""),
     jobText: text("job_text").notNull(),
     cvText: text("cv_text").notNull(),
     score: integer("score").notNull(),
@@ -88,3 +89,9 @@ export const analyses = pgTable(
   },
   (table) => [index("analyses_user_created_idx").on(table.userId, table.createdAt.desc())],
 );
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+});

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Hanken_Grotesk } from "next/font/google";
 import { ScrollToTop } from "@/components/app/scroll-to-top";
 import { AppProviders } from "@/components/providers/app-providers";
@@ -84,11 +85,12 @@ export const metadata: Metadata = {
   ...(verification ? { verification } : {}),
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" className={`${hanken.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full font-sans antialiased">
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <AppProviders>
             <div className="studio-grain" aria-hidden />
             {children}

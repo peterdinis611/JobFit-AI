@@ -7,7 +7,8 @@ import {
   LandingSessionHeader,
   LandingSessionSearch,
 } from "@/components/landing/landing-session";
-import { homeJsonLd, publicPageMetadata, serializeJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { homeJsonLd, publicPageMetadata } from "@/lib/seo";
 import { siteDescription, siteTitle } from "@/lib/site";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -22,10 +23,7 @@ const jsonLd = homeJsonLd();
 export default function HomePage() {
   return (
     <div className="landing-home">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <a href="#content" className="landing-skip">
         Skip to content
       </a>
@@ -46,7 +44,7 @@ export default function HomePage() {
                 Upload your resume – it only takes a few seconds
               </p>
               <p className="landing-lead landing-enter landing-enter-3">
-                Paste a job opening – see the score before you apply
+                Import a LinkedIn link or paste a job opening – see the score before you apply
               </p>
 
               <Suspense fallback={<LandingSearchFallback />}>
@@ -67,8 +65,8 @@ export default function HomePage() {
             </article>
             <article className="landing-enter landing-enter-5">
               <p>02</p>
-              <h2>Paste the opening</h2>
-              <span>Drop in the job text and run the comparison.</span>
+              <h2>Import or paste the opening</h2>
+              <span>Drop in a LinkedIn link or the job text and run the comparison.</span>
             </article>
             <article className="landing-enter landing-enter-6">
               <p>03</p>

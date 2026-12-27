@@ -1891,3 +1891,153 @@ body {
   border-bottom-color: var(--card);
 }
 
+.miss-screen {
+  background:
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--highlight) 18%, transparent), transparent 32%),
+    radial-gradient(circle at 88% 84%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 28%),
+    var(--background);
+}
+
+.miss-panel,
+.miss-empty {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.miss-panel {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  padding: 1.5rem;
+}
+
+.miss-empty {
+  min-height: 14rem;
+}
+
+.miss-card {
+  animation: miss-card-in 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.miss-code {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.miss-stamp {
+  animation: miss-stamp 0.78s 60ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.miss-rise {
+  animation: miss-rise 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.miss-rise-2 { animation-delay: 90ms; }
+.miss-rise-3 { animation-delay: 160ms; }
+.miss-rise-4 { animation-delay: 230ms; }
+.miss-rise-5 { animation-delay: 300ms; }
+
+.miss-mark {
+  position: relative;
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--foreground) 22%, var(--border));
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+  animation: miss-mark 2.4s 0.4s ease-in-out infinite;
+}
+
+.miss-mark span {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+.miss-mark span:nth-child(1) { top: 1.05rem; width: 62%; }
+.miss-mark span:nth-child(2) { top: 1.55rem; }
+.miss-mark span:nth-child(3) {
+  top: 2.05rem;
+  width: 44%;
+  background: color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+.miss-scan {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto 0 -30%;
+  z-index: 1;
+  width: 28%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--primary) 16%, transparent),
+    transparent
+  );
+  animation: miss-scan 1.35s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes miss-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes miss-stamp {
+  from {
+    opacity: 0;
+    letter-spacing: 0.42em;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.18em;
+    transform: none;
+  }
+}
+
+@keyframes miss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes miss-scan {
+  from { transform: translateX(0); }
+  to { transform: translateX(460%); }
+}
+
+@keyframes miss-mark {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miss-card,
+  .miss-stamp,
+  .miss-rise,
+  .miss-scan,
+  .miss-mark {
+    animation: none;
+  }
+}
+

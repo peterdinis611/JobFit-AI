@@ -7,7 +7,8 @@ import { AnalysisOverview, AnalysisTabs } from "@/components/analysis/analysis-d
 import { AnalysisTrackingForm } from "@/components/analysis/analysis-tracking-form";
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
 import { ScoreStamp } from "@/components/analysis/score-stamp";
-import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
+import { CopyButton } from "@/components/analysis/copy-button";
+import { DeferredPdf } from "@/components/pdf/deferred-pdf";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -99,6 +100,18 @@ async function AnalysisDetailContent({
             {analysis.company || "Opening"} · {analysis.jobTitle || result.roleTitle} ·{" "}
             {applicationStatusLabel(analysis.status)}
           </p>
+          {analysis.jobUrl ? (
+            <p className="mt-2 text-sm">
+              <a
+                href={analysis.jobUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-4"
+              >
+                Open original posting
+              </a>
+            </p>
+          ) : null}
           <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em]">{result.headline}</h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
             {result.summary}
@@ -125,9 +138,25 @@ async function AnalysisDetailContent({
 
       <AnalysisTabs result={result} analysisId={analysis.id} />
 
-      <EmbeddedPdf src={`/api/analyses/${analysis.id}/pdf`} title="Analysis PDF" />
+      <DeferredPdf
+        src={`/api/analyses/${analysis.id}/pdf`}
+        title="Analysis PDF"
+        openLabel="Show analysis PDF"
+      />
 
       <div className="flex flex-wrap gap-3">
+        <CopyButton text={result.coverLetter} label="Copy cover letter" />
+        <CopyButton
+          text={result.cvFixes.map((item, index) => `${index + 1}. ${item}`).join("\n")}
+          label="Copy fixes"
+        />
+        {analysis.jobUrl ? (
+          <Button asChild variant="outline" className="h-10">
+            <a href={analysis.jobUrl} target="_blank" rel="noreferrer">
+              Open original posting
+            </a>
+          </Button>
+        ) : null}
         <Button asChild variant="outline" className="h-10 w-fit">
           <Link href="/dashboard" prefetch={true}>
             Compare another opening

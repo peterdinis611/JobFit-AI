@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-const baseUrl = process.env.TEST_BASE_URL ?? "http://localhost:3001";
+const baseUrl = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 
 async function statusOf(path: string, headers?: HeadersInit) {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -47,7 +47,35 @@ describe("live status codes", () => {
     const home = await statusOf("/");
     assert.equal(home.headers.get("x-content-type-options"), "nosniff");
     assert.equal(home.headers.get("x-frame-options"), "DENY");
-    assert.match(home.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+    const csp = home.headers.get("content-security-policy") ?? "";
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.match(csp, /nonce-/);
+    assert.equal(csp.includes("unsafe-inline"), false);
     assert.equal(home.headers.get("x-powered-by"), null);
+
+    const landing = await fetch(`${baseUrl}/`);
+    const html = await landing.text();
+    assert.match(html, /Import a LinkedIn link or paste a job opening/);
+
+    const signIn = await fetch(`${baseUrl}/sign-in`);
+    assert.equal(signIn.status, 200);
+    assert.match(await signIn.text(), /Return to your resume and the next job opening/);
+
+    const dashboard = await statusOf("/dashboard");
+    if (dashboard.status === 307 || dashboard.status === 303 || dashboard.status === 302) {
+      assert.match(dashboard.headers.get("location") ?? "", /\/sign-in/);
+    } else {
+      assert.equal(dashboard.status, 200);
+    }
+
+    const match = await fetch(`${baseUrl}/api/match`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jobText:
+          "Senior Frontend Engineer. Build React products with TypeScript, Next.js, and a shared design system for a remote team.",
+      }),
+    });
+    assert.equal(match.status, 401);
   });
 });

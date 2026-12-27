@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { withEve } from "eve/next";
-import { securityHeaders } from "./src/lib/security-headers";
+import { staticSecurityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders(),
+        headers: staticSecurityHeaders(),
       },
     ];
   },

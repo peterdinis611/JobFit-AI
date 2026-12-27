@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { DashboardResumeReplace } from "@/components/resume/dashboard-resume-replace";
-import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
+import { DeferredPdf } from "@/components/pdf/deferred-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
@@ -66,7 +66,7 @@ async function DashboardContent() {
         <div className="rounded-2xl border border-dashed border-primary/35 bg-primary/[0.04] px-5 py-4">
           <p className="font-medium text-foreground">Save a resume to start</p>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Upload a PDF resume once. Comparisons start from that file.
+            Upload a PDF on the right and paste the opening on the left. Both can happen on this page.
           </p>
         </div>
       ) : null}
@@ -100,7 +100,7 @@ async function DashboardContent() {
             <p className="mt-1 text-sm text-muted-foreground">
               {hasResume
                 ? "Import a LinkedIn link or paste the requirements. The result says whether the resume fits."
-                : "This stays locked until a resume is saved."}
+                : "Paste or import the opening now. Upload a PDF beside this form, then check the fit."}
             </p>
           </header>
           <div className="p-5">
@@ -124,10 +124,11 @@ async function DashboardContent() {
           <div className="p-5">
             {hasResume && resume?.hasFile ? (
               <div className="grid gap-4">
-                <EmbeddedPdf
+                <DeferredPdf
                   src={`/api/resumes/${resume.id}/pdf`}
                   title="Resume PDF"
                   height={420}
+                  openLabel="Show resume PDF"
                 />
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline" className="h-10 w-fit">

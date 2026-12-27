@@ -14,10 +14,10 @@ export async function GET(
     const ip = clientIp(request.headers);
     const user = await getUser();
     if (!user) {
-      assertRateLimits(apiRateLimitChecks(ip));
+      await assertRateLimits(apiRateLimitChecks(ip));
       return unauthorizedApiResponse(request);
     }
-    assertRateLimits(apiRateLimitChecks(ip, user.id));
+    await assertRateLimits(apiRateLimitChecks(ip, user.id));
     const { id } = await params;
     const file = await getResumeFile(user.id, id);
     if (!file) return textResponse("Resume not found.", 404);

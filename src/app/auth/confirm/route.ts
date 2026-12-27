@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const fail = new URL("/auth/error", url.origin);
 
   try {
-    assertRateLimit(
+    await assertRateLimit(
       `auth:callback:${clientIp(request.headers)}`,
       RATE_LIMITS.callback.limit,
       RATE_LIMITS.callback.windowMs,

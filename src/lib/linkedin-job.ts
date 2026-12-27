@@ -25,6 +25,16 @@ export function canonicalLinkedInJobUrl(jobId: string) {
   return `https://www.linkedin.com/jobs/view/${jobId}`;
 }
 
+export function storedLinkedInJobUrl(raw: string | null | undefined) {
+  const value = raw?.trim() ?? "";
+  if (!value) return "";
+  try {
+    return parseLinkedInJobInput(value).sourceUrl;
+  } catch {
+    return "";
+  }
+}
+
 export function linkedInGuestJobUrl(jobId: string) {
   return `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${jobId}`;
 }

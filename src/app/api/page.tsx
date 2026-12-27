@@ -32,6 +32,11 @@ const endpoints = [
     path: "/api/analyses/[id]/export",
     detail: "Plain-text export of a saved analysis.",
   },
+  {
+    method: "POST",
+    path: "/api/match",
+    detail: "Compare a saved resume with an opening and stream the progress.",
+  },
 ] as const;
 
 export default function ApiIndexPage() {

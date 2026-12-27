@@ -1,6 +1,11 @@
 import { generateText, NoObjectGeneratedError, NoOutputGeneratedError, Output } from "ai";
 import { localMatch } from "@/lib/match/local";
 import { matchSchema, scoreVerdict, type MatchResult } from "@/lib/match/score";
+import {
+  isMatchTimeoutError,
+  MATCH_TIMEOUT_MESSAGE,
+  MATCH_TIMEOUT_MS,
+} from "@/lib/match/timeout";
 
 const MODEL = "google/gemini-3.8-flash";
 
@@ -13,7 +18,7 @@ export async function analyzeMatch(input: {
   try {
     const { output } = await generateText({
       model: MODEL,
-      abortSignal: AbortSignal.timeout(25_000),
+      abortSignal: AbortSignal.timeout(MATCH_TIMEOUT_MS),
       output: Output.object({
         name: "ResumeJobMatch",
         description: "Comparison of a resume against a job opening",
@@ -49,6 +54,9 @@ export async function analyzeMatch(input: {
       company: parsed.company || input.company || "",
     };
   } catch (error) {
+    if (isMatchTimeoutError(error)) {
+      throw new Error(MATCH_TIMEOUT_MESSAGE);
+    }
     if (NoObjectGeneratedError.isInstance(error) || NoOutputGeneratedError.isInstance(error)) {
       return localMatch(input);
     }

@@ -12,20 +12,21 @@ function supabaseConnectSrc() {
   }
 }
 
-export function contentSecurityPolicy() {
+export function contentSecurityPolicy(nonce?: string) {
   const scriptSrc = [
     "'self'",
-    "'unsafe-inline'",
+    nonce ? `'nonce-${nonce}'` : "",
+    nonce ? "'strict-dynamic'" : "",
     "'wasm-unsafe-eval'",
     isDev ? "'unsafe-eval'" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ];
+
+  const styleSrc = nonce ? ["'self'", `'nonce-${nonce}'`] : ["'self'"];
 
   return [
     "default-src 'self'",
-    `script-src ${scriptSrc}`,
-    "style-src 'self' 'unsafe-inline'",
+    `script-src ${scriptSrc.filter(Boolean).join(" ")}`,
+    `style-src ${styleSrc.filter(Boolean).join(" ")}`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
     "worker-src 'self' blob:",
@@ -42,9 +43,9 @@ export function contentSecurityPolicy() {
     .join("; ");
 }
 
-export function securityHeaders() {
+export function securityHeaders(nonce?: string) {
   const headers = [
-    { key: "Content-Security-Policy", value: contentSecurityPolicy() },
+    { key: "Content-Security-Policy", value: contentSecurityPolicy(nonce) },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -61,4 +62,8 @@ export function securityHeaders() {
   }
 
   return headers;
+}
+
+export function staticSecurityHeaders() {
+  return securityHeaders().filter((header) => header.key !== "Content-Security-Policy");
 }

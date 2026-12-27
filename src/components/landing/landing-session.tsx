@@ -33,7 +33,7 @@ function LandingSearch({ startHref }: { startHref: string }) {
         </Link>
         <Link href={startHref} prefetch={true} className="landing-search-field">
           <span>Opening</span>
-          <small>Paste the job description</small>
+          <small>Import a LinkedIn link or paste the text</small>
         </Link>
         <Link
           href={startHref}

@@ -1,8 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
-import { applyResumeFixAction } from "@/server/actions/match";
+import { useActionState, useState, useTransition } from "react";
+import { applyResumeFixAction, previewResumeFixAction } from "@/server/actions/match";
+import { TextDiffView } from "@/components/diff/text-diff-view";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
 import { toast } from "sonner";
@@ -30,16 +40,62 @@ export function ApplyFixButton({
   fix: string;
 }) {
   const [, formAction] = useActionState(guardFormAction(applyAction), initialState);
+  const [open, setOpen] = useState(false);
+  const [preview, setPreview] = useState<{ currentText: string; nextText: string } | null>(null);
+  const [loading, startPreview] = useTransition();
+
+  function openPreview() {
+    startPreview(async () => {
+      const result = await previewResumeFixAction({ analysisId, fix });
+      if (result?.serverError || !result?.data) {
+        toast.error(result?.serverError ?? "The resume preview could not be prepared.");
+        return;
+      }
+      setPreview({
+        currentText: result.data.currentText,
+        nextText: result.data.nextText,
+      });
+      setOpen(true);
+    });
+  }
+
   return (
-    <form action={formAction}>
-      <input type="hidden" name="analysisId" value={analysisId} />
-      <input type="hidden" name="fix" value={fix} />
-      <SubmitButton
-        idle="Apply this fix"
-        pendingLabel="Applying and comparing…"
-        variant="outline"
-        className="h-9"
-      />
-    </form>
+    <>
+      <Button type="button" variant="outline" className="h-9" disabled={loading} onClick={openPreview}>
+        {loading ? "Preparing preview…" : "Preview this fix"}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-5xl">
+          <DialogHeader>
+            <DialogTitle>Preview resume change</DialogTitle>
+            <DialogDescription>
+              Review the diff before this sentence is saved onto the resume.
+            </DialogDescription>
+          </DialogHeader>
+          {preview ? (
+            <TextDiffView
+              leftLabel="Current resume"
+              rightLabel="After this fix"
+              leftText={preview.currentText}
+              rightText={preview.nextText}
+            />
+          ) : null}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <form action={formAction}>
+              <input type="hidden" name="analysisId" value={analysisId} />
+              <input type="hidden" name="fix" value={fix} />
+              <SubmitButton
+                idle="Apply this fix"
+                pendingLabel="Applying and comparing…"
+                className="h-10"
+              />
+            </form>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
