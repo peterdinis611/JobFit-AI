@@ -1,6 +1,6 @@
 import { SKILLS } from "@/lib/match/local";
 
-const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const EMAIL = /[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,24}/i;
 const PHONE = /(?:\+?\d[\d\s().-]{7,}\d)/;
 const EXPERIENCE =
   /\b(experience|worked|engineer|developer|intern|led|built|shipped|managed|mentor(?:ed)?)\b/i;
