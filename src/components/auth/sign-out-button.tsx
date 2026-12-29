@@ -3,10 +3,23 @@
 import { LogOut } from "lucide-react";
 import { signOutAction } from "@/server/actions/auth";
 import { SubmitButton } from "@/components/forms/submit-button";
+import {
+  CONNECTION_TIMEOUT_MESSAGE,
+  isConnectionError,
+  isNextControlFlowError,
+} from "@/lib/connection-error";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { clearQueuedToast, queueToast, toast } from "@/lib/toast";
 
 async function signOutFormAction() {
-  await signOutAction();
+  queueToast("success", "Signed out.");
+  try {
+    await signOutAction();
+  } catch (error) {
+    if (isNextControlFlowError(error)) throw error;
+    clearQueuedToast();
+    toast.error(isConnectionError(error) ? CONNECTION_TIMEOUT_MESSAGE : "Sign out failed. Try again.");
+  }
 }
 
 const guardedSignOut = guardFormAction(signOutFormAction);

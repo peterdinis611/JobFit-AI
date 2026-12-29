@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "driver.js/dist/driver.css";
+@import "sileo/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -53,6 +54,12 @@
   --sidebar-ring: #0e6b4e;
 
   --font: var(--font-hanken), "Hanken Grotesk", sans-serif;
+
+  --sileo-state-success: #0e6b4e;
+  --sileo-state-error: #b83229;
+  --sileo-state-warning: #a3570e;
+  --sileo-state-info: #0e6b4e;
+  --sileo-width: min(350px, calc(100vw - 2rem));
 }
 
 .dark {
@@ -100,6 +107,11 @@
   --sidebar-accent-foreground: #4ad4a0;
   --sidebar-border: #2c2823;
   --sidebar-ring: #34c78e;
+
+  --sileo-state-success: #0e6b4e;
+  --sileo-state-error: #b83229;
+  --sileo-state-warning: #a3570e;
+  --sileo-state-info: #0e6b4e;
 }
 
 html {
@@ -2109,5 +2121,27 @@ html.theme-shift *::after {
   .miss-mark {
     animation: none;
   }
+}
+
+[data-sileo-viewport] {
+  z-index: 80;
+}
+
+[data-sileo-svg] {
+  filter: drop-shadow(0 10px 22px rgb(24 22 18 / 0.18));
+}
+
+.dark [data-sileo-svg] {
+  filter: drop-shadow(0 12px 26px rgb(0 0 0 / 0.5));
+}
+
+[data-sileo-title] {
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+[data-sileo-viewport] [data-sileo-description],
+[data-sileo-viewport][data-theme] [data-sileo-description] {
+  color: var(--muted-foreground);
 }
 

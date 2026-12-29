@@ -3,7 +3,7 @@
 import { useActionState, useId, useMemo } from "react";
 import { ResumeRevisionDiffButton } from "@/components/resume/resume-revision-diff";
 import { TablePager } from "@/components/table/table-pager";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   createColumnHelper,
   createPaginatedRowModel,

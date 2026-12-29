@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { updateAnalysisTrackingAction } from "@/server/actions/match";
 import { FormError } from "@/components/forms/form-error";
 import { FormSelect } from "@/components/forms/form-select";

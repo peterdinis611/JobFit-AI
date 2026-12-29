@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 const initialState: FormActionState = {};
 

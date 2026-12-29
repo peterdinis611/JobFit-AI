@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { importLinkedInJobAction } from "@/server/actions/linkedin-job";
 import { FormError } from "@/components/forms/form-error";
 import { FormSelect } from "@/components/forms/form-select";

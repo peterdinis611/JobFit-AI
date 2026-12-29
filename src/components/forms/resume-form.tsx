@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { saveResumeAction } from "@/server/actions/match";
 import { FormError } from "@/components/forms/form-error";
 import { ResumeDropzone } from "@/components/forms/resume-dropzone";

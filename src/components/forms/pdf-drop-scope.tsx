@@ -14,7 +14,7 @@ import {
 import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
 import { FileText } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   firstNativeFile,
   inspectNativePdfDrop,

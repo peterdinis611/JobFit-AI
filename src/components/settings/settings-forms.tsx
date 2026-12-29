@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { toast } from "sonner";
+import { clearQueuedToast, queueToast, toast } from "@/lib/toast";
 import {
   changePasswordAction,
   deleteAccountAction,
@@ -13,6 +13,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isNextControlFlowError } from "@/lib/connection-error";
 import { readFormString } from "@/lib/form/fields";
 import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
@@ -49,8 +50,16 @@ async function passwordFormAction(
 }
 
 async function deleteFormAction(): Promise<FormActionState> {
-  const result = await deleteAccountAction();
-  return toFormActionState(result);
+  queueToast("success", "Workspace deleted.");
+  try {
+    const result = await deleteAccountAction();
+    clearQueuedToast();
+    return toFormActionState(result);
+  } catch (error) {
+    if (isNextControlFlowError(error)) throw error;
+    clearQueuedToast();
+    throw error;
+  }
 }
 
 export function AccountSettingsForm({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { resendConfirmationAction, signInAction, signUpAction } from "@/server/actions/auth";
 import { FormError } from "@/components/forms/form-error";
 import { PasswordField } from "@/components/auth/password-field";

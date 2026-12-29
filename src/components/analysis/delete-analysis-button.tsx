@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { deleteAnalysisAction } from "@/server/actions/match";
 import { SubmitButton } from "@/components/forms/submit-button";
 import {
