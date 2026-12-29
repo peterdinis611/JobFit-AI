@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contentSecurityPolicy, securityHeaders } from "./security-headers";
+import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
 
 describe("security headers", () => {
   it("sets a same-origin CSP without framing or unsafe-inline", () => {

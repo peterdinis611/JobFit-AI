@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { inspectResume } from "./resume/inspect";
+import { inspectResume } from "@/lib/resume/inspect";
 
 describe("inspectResume", () => {
   it("still finds a normal email address", () => {
@@ -14,5 +14,10 @@ describe("inspectResume", () => {
     const started = performance.now();
     inspectResume("A".repeat(40000));
     assert.equal(performance.now() - started < 100, true);
+  });
+
+  it("still finds a normal phone number", () => {
+    const insight = inspectResume("Call +421 905 123 456. University degree.");
+    assert.equal(insight.checks.find((check) => check.id === "contact")?.ok, true);
   });
 });

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { RateLimitError } from "./rate-limit";
+import { RateLimitError } from "@/lib/rate-limit";
 import {
   rateLimitedApiResponse,
   unauthorizedApiResponse,
   wantsHtml,
   withApiErrors,
-} from "./api-response";
+} from "@/lib/api-response";
 
 describe("api responses", () => {
   it("treats browser visits as HTML", () => {

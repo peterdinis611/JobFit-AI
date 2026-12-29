@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { assertSafeUserId, looksLikePdf } from "./pdf-file";
+import { assertSafeUserId, looksLikePdf } from "@/lib/pdf-file";
 
 describe("pdf file checks", () => {
   it("accepts a PDF header", () => {

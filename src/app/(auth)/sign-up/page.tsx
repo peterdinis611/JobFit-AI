@@ -16,7 +16,9 @@ export const metadata: Metadata = publicPageMetadata({
 export default function SignUpPage() {
   return (
     <>
-      <JsonLd data={signUpJsonLd()} />
+      <Suspense fallback={null}>
+        <JsonLd data={signUpJsonLd()} />
+      </Suspense>
       <Suspense
         fallback={
           <span className="sr-only" role="status">

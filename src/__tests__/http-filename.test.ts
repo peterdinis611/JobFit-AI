@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contentDisposition, safeFilename } from "./http-filename";
+import { contentDisposition, safeFilename } from "@/lib/http-filename";
 
 describe("safeFilename", () => {
   it("strips paths and header injection characters", () => {

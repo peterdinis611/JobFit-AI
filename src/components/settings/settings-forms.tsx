@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
+import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
 
@@ -25,7 +26,7 @@ async function accountFormAction(
 ): Promise<FormActionState> {
   const fields = {
     displayName: readFormString(formData, "displayName"),
-    email: readFormString(formData, "email"),
+    email: foldEmail(readFormString(formData, "email")),
   };
   const result = await updateAccountAction(fields);
   const state = { ...toFormActionState(result), fields, attempt: (_prev.attempt ?? 0) + 1 };
@@ -82,6 +83,10 @@ export function AccountSettingsForm({
           type="email"
           defaultValue={state.fields?.email ?? email}
           className="h-11 bg-card dark:bg-input/30"
+          onInput={(event) => {
+            const next = foldEmail(event.currentTarget.value);
+            if (event.currentTarget.value !== next) event.currentTarget.value = next;
+          }}
         />
       </div>
       <FormError result={state} />

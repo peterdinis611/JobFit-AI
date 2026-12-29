@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
+import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
 
@@ -22,7 +23,7 @@ async function forgotFormAction(
   _prev: FormActionState,
   formData: FormData,
 ): Promise<FormActionState> {
-  const fields = { email: readFormString(formData, "email") };
+  const fields = { email: foldEmail(readFormString(formData, "email")) };
   const result = await requestPasswordResetAction({ email: fields.email });
   const state = { ...toFormActionState(result), fields, attempt: (_prev.attempt ?? 0) + 1 };
   if (state.data?.notice) toast.success(state.data.notice);
@@ -62,6 +63,10 @@ export function ForgotPasswordForm() {
           autoComplete="email"
           defaultValue={state.fields?.email}
           className="h-11 bg-background"
+          onInput={(event) => {
+            const next = foldEmail(event.currentTarget.value);
+            if (event.currentTarget.value !== next) event.currentTarget.value = next;
+          }}
         />
       </div>
       {state.data?.notice ? (

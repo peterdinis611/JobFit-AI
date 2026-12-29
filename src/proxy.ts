@@ -4,12 +4,20 @@ import { statusForPath } from "@/lib/http-status";
 import { limitIncomingRequest } from "@/lib/rate-limit";
 import { contentSecurityPolicy } from "@/lib/security-headers";
 import { clientIp } from "@/lib/request-ip";
+import { hasAmbiguousRequestFraming } from "@/lib/http-guard";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/keys";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const code = request.nextUrl.searchParams.get("code");
   const tokenHash = request.nextUrl.searchParams.get("token_hash");
+
+  if (hasAmbiguousRequestFraming(request.headers)) {
+    return new NextResponse("Bad request.", {
+      status: 400,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
 
   if (code && path !== "/auth/callback") {
     const url = request.nextUrl.clone();

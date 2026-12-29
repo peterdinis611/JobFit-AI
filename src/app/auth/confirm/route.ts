@@ -1,7 +1,8 @@
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { ensureProfile } from "@/lib/auth";
 import { safeAuthNext } from "@/lib/auth-email";
+import { normalizeDisplayName } from "@/lib/normalize";
+import { parseEmailOtpType } from "@/lib/otp";
 import { postAuthPath } from "@/lib/post-auth";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
@@ -10,7 +11,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const tokenHash = url.searchParams.get("token_hash");
-  const type = url.searchParams.get("type") as EmailOtpType | null;
+  const type = parseEmailOtpType(url.searchParams.get("type"));
   const requestedNext = url.searchParams.get("next");
   const fail = new URL("/auth/error", url.origin);
 
@@ -43,7 +44,9 @@ export async function GET(request: Request) {
 
   await ensureProfile(
     data.user.id,
-    String(data.user.user_metadata?.display_name ?? data.user.email?.split("@")[0] ?? "You"),
+    normalizeDisplayName(
+      String(data.user.user_metadata?.display_name ?? data.user.email?.split("@")[0] ?? "You"),
+    ) || "You",
   );
 
   const next = requestedNext

@@ -7,11 +7,15 @@ import { authError } from "@/lib/auth-email";
 import { refreshProfileCache } from "@/lib/cache-tags";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { normalizeDisplayName, normalizeEmail } from "@/lib/normalize";
 import { deleteWorkspace, updateDisplayName } from "@/lib/workspace";
 
 const accountSchema = z.object({
-  displayName: z.string().trim().min(1, "Enter a name.").max(80),
-  email: z.email("Enter a valid email."),
+  displayName: z
+    .string()
+    .transform(normalizeDisplayName)
+    .pipe(z.string().min(1, "Enter a name.").max(80)),
+  email: z.string().transform(normalizeEmail).pipe(z.email("Enter a valid email.")),
 });
 
 const passwordSchema = z.object({

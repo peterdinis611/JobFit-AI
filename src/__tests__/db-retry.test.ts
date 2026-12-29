@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isDatabaseError, isTransientDbError, withDbRetry } from "./db-retry";
+import { isDatabaseError, isTransientDbError, withDbRetry } from "@/lib/db-retry";
 
 describe("db retry", () => {
   it("treats statement timeout 57014 as a transient database error", async () => {

@@ -1,7 +1,10 @@
-const JOB_ID = /(\d{6,})/;
+import { parseJsonSafe } from "@/lib/safe-json";
+
+const JOB_ID = /(\d{6,20})/;
 const MIN_JOB_TEXT = 80;
 const MAX_JOB_TEXT = 20000;
 const MAX_TITLE = 120;
+const MAX_HTML = 1_500_000;
 
 export type LinkedInJob = {
   jobId: string;
@@ -65,7 +68,7 @@ export function parseLinkedInJobInput(raw: string): LinkedInJobRef {
   if (url.port && url.port !== "443") throw new Error(INVALID_LINK);
 
   if (isLinkedInShortHost(url.hostname)) {
-    if (!/^\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) throw new Error(INVALID_LINK);
+    if (!/^\/[A-Za-z0-9_-]{1,64}\/?$/.test(url.pathname)) throw new Error(INVALID_LINK);
     return {
       jobId: "",
       sourceUrl: url.toString(),
@@ -93,21 +96,22 @@ export function jobIdFromLinkedInUrl(url: URL) {
     return current;
   }
 
-  const view = url.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d{6,})\/?$/i);
+  const view = url.pathname.match(/\/jobs\/view\/(?:[^/]{0,200}-)?(\d{6,20})\/?$/i);
   if (view?.[1]) return view[1];
 
-  const guest = url.pathname.match(/\/jobs-guest\/jobs\/api\/jobPosting\/(\d{6,})\/?$/i);
+  const guest = url.pathname.match(/\/jobs-guest\/jobs\/api\/jobPosting\/(\d{6,20})\/?$/i);
   if (guest?.[1]) return guest[1];
 
   return null;
 }
 
 export function extractLinkedInJob(html: string, jobId: string): LinkedInJob | null {
-  if (!html.trim() || looksLikeLinkedInWall(html)) return null;
+  const page = html.length > MAX_HTML ? html.slice(0, MAX_HTML) : html;
+  if (!page.trim() || looksLikeLinkedInWall(page)) return null;
 
-  const fromJson = extractFromJsonLd(html);
-  const fromMarkup = extractFromMarkup(html);
-  const fromMeta = extractFromMeta(html);
+  const fromJson = extractFromJsonLd(page);
+  const fromMarkup = extractFromMarkup(page);
+  const fromMeta = extractFromMeta(page);
 
   const jobTitle = clip(fromJson.jobTitle || fromMarkup.jobTitle || fromMeta.jobTitle, MAX_TITLE);
   const company = clip(fromJson.company || fromMarkup.company || fromMeta.company, MAX_TITLE);
@@ -143,7 +147,7 @@ export function looksLikeLinkedInWall(html: string) {
 function extractFromJsonLd(html: string) {
   const empty = { jobTitle: "", company: "", jobText: "" };
   const scripts = html.matchAll(
-    /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+    /<script[^>]{0,300}type=["']application\/ld\+json["'][^>]{0,300}>([\s\S]{0,200000}?)<\/script>/gi,
   );
 
   for (const match of scripts) {
@@ -165,12 +169,12 @@ function extractFromJsonLd(html: string) {
 function extractFromMarkup(html: string) {
   return {
     jobTitle: htmlToText(
-      firstMatch(html, /class=["'][^"']*top-card-layout__title[^"']*["'][^>]*>([\s\S]*?)<\/(?:h1|h2|h3)>/i) ||
-        firstMatch(html, /class=["'][^"']*job-details-jobs-unified-top-card__job-title[^"']*["'][^>]*>([\s\S]*?)<\/(?:h1|h2)>/i),
+      firstMatch(html, /class=["'][^"']{0,200}top-card-layout__title[^"']{0,200}["'][^>]{0,200}>([\s\S]{0,400}?)<\/(?:h1|h2|h3)>/i) ||
+        firstMatch(html, /class=["'][^"']{0,200}job-details-jobs-unified-top-card__job-title[^"']{0,200}["'][^>]{0,200}>([\s\S]{0,400}?)<\/(?:h1|h2)>/i),
     ),
     company: htmlToText(
-      firstMatch(html, /class=["'][^"']*topcard__org-name-link[^"']*["'][^>]*>([\s\S]*?)<\/a>/i) ||
-        firstMatch(html, /class=["'][^"']*topcard__flavor[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|span)>/i),
+      firstMatch(html, /class=["'][^"']{0,200}topcard__org-name-link[^"']{0,200}["'][^>]{0,200}>([\s\S]{0,400}?)<\/a>/i) ||
+        firstMatch(html, /class=["'][^"']{0,200}topcard__flavor[^"']{0,200}["'][^>]{0,200}>([\s\S]{0,400}?)<\/(?:a|span)>/i),
     ),
     jobText: htmlToText(
       innerHtmlByClass(html, "show-more-less-html__markup") ||
@@ -180,9 +184,9 @@ function extractFromMarkup(html: string) {
 }
 
 function extractFromMeta(html: string) {
-  const title = metaContent(html, "og:title") || tagText(html, "title");
+  const title = clip(metaContent(html, "og:title") || tagText(html, "title"), 300);
   const description = htmlToText(metaContent(html, "og:description") || metaContent(html, "description"));
-  const hiring = title.match(/^(.+?)\s+hiring\s+(.+?)(?:\s+in\s+.+)?\s+\|\s+LinkedIn$/i);
+  const hiring = title.match(/^(.{1,120}?)\s+hiring\s+(.{1,120}?)(?:\s+in\s+.{1,80})?\s+\|\s+LinkedIn$/i);
 
   return {
     jobTitle: hiring?.[2]?.trim() || title.replace(/\s+\|\s+LinkedIn$/i, "").trim(),
@@ -235,7 +239,7 @@ function stringField(value: unknown) {
 
 function safeJson(raw: string) {
   try {
-    return JSON.parse(raw.trim());
+    return parseJsonSafe(raw.trim());
   } catch {
     return null;
   }
@@ -244,14 +248,14 @@ function safeJson(raw: string) {
 function metaContent(html: string, key: string) {
   const property = html.match(
     new RegExp(
-      `<meta[^>]+(?:property|name)=["']${escapeRegExp(key)}["'][^>]+content=["']([^"']*)["'][^>]*>`,
+      `<meta[^>]{1,400}(?:property|name)=["']${escapeRegExp(key)}["'][^>]{0,400}content=["']([^"']{0,2000})["'][^>]{0,400}>`,
       "i",
     ),
   );
   if (property?.[1]) return decodeEntities(property[1]);
   const reversed = html.match(
     new RegExp(
-      `<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${escapeRegExp(key)}["'][^>]*>`,
+      `<meta[^>]{1,400}content=["']([^"']{0,2000})["'][^>]{0,400}(?:property|name)=["']${escapeRegExp(key)}["'][^>]{0,400}>`,
       "i",
     ),
   );
@@ -259,7 +263,7 @@ function metaContent(html: string, key: string) {
 }
 
 function tagText(html: string, tag: string) {
-  return htmlToText(firstMatch(html, new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i")));
+  return htmlToText(firstMatch(html, new RegExp(`<${tag}[^>]{0,200}>([\\s\\S]{0,2000}?)</${tag}>`, "i")));
 }
 
 function firstMatch(html: string, pattern: RegExp) {
@@ -268,13 +272,13 @@ function firstMatch(html: string, pattern: RegExp) {
 
 function innerHtmlByClass(html: string, className: string) {
   const open = html.match(
-    new RegExp(`<([a-z0-9]+)([^>]*class=["'][^"']*${escapeRegExp(className)}[^"']*["'][^>]*)>`, "i"),
+    new RegExp(`<([a-z0-9]{1,20})([^>]{0,400}class=["'][^"']{0,200}${escapeRegExp(className)}[^"']{0,200}["'][^>]{0,400})>`, "i"),
   );
   if (!open || open.index === undefined) return "";
 
   const tag = open[1].toLowerCase();
   const start = open.index + open[0].length;
-  const token = new RegExp(`</?${tag}\\b[^>]*>`, "gi");
+  const token = new RegExp(`</?${tag}\\b[^>]{0,400}>`, "gi");
   token.lastIndex = start;
   let depth = 1;
   let match: RegExpExecArray | null;
@@ -289,10 +293,10 @@ function innerHtmlByClass(html: string, className: string) {
 export function htmlToText(value: string) {
   return decodeEntities(
     value
-      .replace(/<\s*br\s*\/?>/gi, "\n")
-      .replace(/<\/\s*(p|div|li|h[1-6]|tr|section)\s*>/gi, "\n")
-      .replace(/<\s*li[^>]*>/gi, "• ")
-      .replace(/<[^>]+>/g, " "),
+      .replace(/<\s{0,20}br\s{0,20}\/?>/gi, "\n")
+      .replace(/<\/\s{0,20}(p|div|li|h[1-6]|tr|section)\s{0,20}>/gi, "\n")
+      .replace(/<\s{0,20}li[^>]{0,200}>/gi, "• ")
+      .replace(/<[^>]{1,200}>/g, " "),
   )
     .replace(/\u00a0/g, " ")
     .replace(/[ \t]+\n/g, "\n")
@@ -304,8 +308,8 @@ export function htmlToText(value: string) {
 
 export function decodeEntities(value: string) {
   return value
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => safeCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, code: string) => safeCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, hex: string) => safeCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d{1,7});/g, (_, code: string) => safeCodePoint(Number(code)))
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")

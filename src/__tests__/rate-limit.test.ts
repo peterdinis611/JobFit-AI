@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { consumeRateLimit, limitIncomingRequest, resetRateLimitStore } from "./rate-limit";
+import { consumeRateLimit, limitIncomingRequest, resetRateLimitStore } from "@/lib/rate-limit";
 
 describe("consumeRateLimit", () => {
   it("allows requests until the limit, then returns retryAfter", () => {
@@ -12,9 +12,9 @@ describe("consumeRateLimit", () => {
     assert.equal(blocked.retryAfter > 0, true);
   });
 
-  it("limits auth pages by IP and leaves the 429 page open", async () => {
+  it("limits bursts of requests and leaves the 429 page open", async () => {
     resetRateLimitStore();
-    for (let index = 0; index < 60; index += 1) {
+    for (let index = 0; index < 40; index += 1) {
       assert.equal(
         (await limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" })).ok,
         true,

@@ -3,6 +3,7 @@ import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { executeMatch, type MatchStage } from "@/lib/match/run";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { parseJsonSafe } from "@/lib/safe-json";
 import { z } from "zod";
 
 const matchSchema = z.object({
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
 
     let body: unknown;
     try {
-      body = await request.json();
+      body = parseJsonSafe(await request.text());
     } catch {
       return textResponse("Paste the job opening, at least a few paragraphs.", 400);
     }

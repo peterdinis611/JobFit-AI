@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatWhen } from "./format-date";
+import { formatWhen } from "@/lib/format-date";
 
 describe("formatWhen", () => {
   it("formats ISO timestamps deterministically in UTC", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { safeAuthNext, signInHref, unauthorizedHref } from "./auth-email";
+import { safeAuthNext, signInHref, unauthorizedHref } from "@/lib/auth-email";
 
 describe("auth next path", () => {
   it("keeps an internal return path", () => {

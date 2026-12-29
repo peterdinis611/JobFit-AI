@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { homeJsonLd, publicPageMetadata, serializeJsonLd, signUpJsonLd } from "./seo";
-import { absoluteUrl, siteTitle } from "./site";
+import { homeJsonLd, publicPageMetadata, serializeJsonLd, signUpJsonLd } from "@/lib/seo";
+import { absoluteUrl, siteTitle } from "@/lib/site";
 
 describe("seo helpers", () => {
   it("builds absolute URLs from the site origin", () => {

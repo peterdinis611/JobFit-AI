@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { actionClient } from "@/lib/safe-action";
 import { confirmationRedirectUrl, authError, safeAuthNext } from "@/lib/auth-email";
+import { normalizeDisplayName, normalizeEmail } from "@/lib/normalize";
 import { postAuthPath } from "@/lib/post-auth";
 import { assertRateLimits, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
@@ -16,8 +17,10 @@ const passwordField = z
   .min(8, "Password must be at least 8 characters.")
   .max(128, "Password is too long.");
 
+const emailField = z.string().transform(normalizeEmail).pipe(z.email("Enter a valid email."));
+
 const credentialsSchema = z.object({
-  email: z.email("Enter a valid email."),
+  email: emailField,
   password: passwordField,
   next: z.string().optional(),
 });
@@ -27,15 +30,17 @@ async function requestIp() {
 }
 
 const signUpSchema = credentialsSchema.extend({
-  displayName: z.string().trim().max(80).optional(),
+  displayName: z.string().trim().max(80).optional().transform((value) =>
+    value ? normalizeDisplayName(value) : value,
+  ),
 });
 
 const resendSchema = z.object({
-  email: z.email("Enter a valid email."),
+  email: emailField,
 });
 
 const resetRequestSchema = z.object({
-  email: z.email("Enter a valid email."),
+  email: emailField,
 });
 
 const passwordSchema = z.object({
@@ -48,13 +53,14 @@ export const signUpAction = actionClient
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
-    const email = parsedInput.email.toLowerCase();
+    const email = parsedInput.email;
     await assertRateLimits([
       { key: `auth:sign-up:ip:${ip}`, limit: RATE_LIMITS.emailIp.limit, windowMs: RATE_LIMITS.emailIp.windowMs },
       { key: `auth:sign-up:${email}`, limit: RATE_LIMITS.email.limit, windowMs: RATE_LIMITS.email.windowMs },
     ]);
 
-    const displayName = parsedInput.displayName?.trim() || parsedInput.email.split("@")[0] || "You";
+    const displayName =
+      parsedInput.displayName || normalizeDisplayName(parsedInput.email.split("@")[0] || "") || "You";
     const { data, error } = await supabase.auth.signUp({
       email: parsedInput.email,
       password: parsedInput.password,
@@ -77,7 +83,7 @@ export const signInAction = actionClient
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
-    const email = parsedInput.email.toLowerCase();
+    const email = parsedInput.email;
     await assertRateLimits([
       { key: `auth:sign-in:ip:${ip}`, limit: RATE_LIMITS.authIp.limit, windowMs: RATE_LIMITS.authIp.windowMs },
       { key: `auth:sign-in:${email}`, limit: RATE_LIMITS.auth.limit, windowMs: RATE_LIMITS.auth.windowMs },
@@ -91,7 +97,9 @@ export const signInAction = actionClient
     if (data.user) {
       await ensureProfile(
         data.user.id,
-        String(data.user.user_metadata?.display_name ?? parsedInput.email.split("@")[0] ?? "You"),
+        normalizeDisplayName(
+          String(data.user.user_metadata?.display_name ?? parsedInput.email.split("@")[0] ?? "You"),
+        ) || "You",
       );
     }
     const fallback = data.user ? await postAuthPath(data.user.id) : "/onboarding";
@@ -104,7 +112,7 @@ export const resendConfirmationAction = actionClient
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
-    const email = parsedInput.email.toLowerCase();
+    const email = parsedInput.email;
     await assertRateLimits([
       { key: `auth:resend:ip:${ip}`, limit: RATE_LIMITS.emailIp.limit, windowMs: RATE_LIMITS.emailIp.windowMs },
       { key: `auth:resend:${email}`, limit: RATE_LIMITS.email.limit, windowMs: RATE_LIMITS.email.windowMs },
@@ -131,7 +139,7 @@ export const requestPasswordResetAction = actionClient
     const supabase = await createServerSupabase();
     if (!supabase) throw new Error("Supabase is not connected yet.");
     const ip = await requestIp();
-    const email = parsedInput.email.toLowerCase();
+    const email = parsedInput.email;
     await assertRateLimits([
       { key: `auth:reset:ip:${ip}`, limit: RATE_LIMITS.emailIp.limit, windowMs: RATE_LIMITS.emailIp.windowMs },
       { key: `auth:reset:${email}`, limit: RATE_LIMITS.email.limit, windowMs: RATE_LIMITS.email.windowMs },

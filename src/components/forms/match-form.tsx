@@ -16,6 +16,7 @@ import {
   isConnectionError,
 } from "@/lib/connection-error";
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
+import { parseJsonSafe } from "@/lib/safe-json";
 
 const STAGE_COPY = {
   resume: "Reading the resume",
@@ -148,7 +149,7 @@ export function MatchForm({
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
-          const payload = JSON.parse(line) as {
+          const payload = parseJsonSafe(line) as {
             stage?: string;
             id?: string;
             message?: string;

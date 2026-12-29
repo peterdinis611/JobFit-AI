@@ -15,6 +15,7 @@ import {
 } from "@/lib/application-status";
 import { withDbRetry } from "@/lib/db-retry";
 import { assertSafeUserId } from "@/lib/pdf-file";
+import { parseJsonSafe } from "@/lib/safe-json";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
 import { z } from "zod";
 
@@ -123,7 +124,7 @@ type LocalWorkspace = {
 async function readLocal(userId: string): Promise<LocalWorkspace | null> {
   try {
     const raw = await readFile(filePath(userId), "utf8");
-    const parsed = JSON.parse(raw) as LocalWorkspace;
+    const parsed = parseJsonSafe(raw) as LocalWorkspace;
     const resumesList = (parsed.resumes ?? []).map((item) => ({
       ...item,
       mimeType: item.mimeType || "",
@@ -295,10 +296,11 @@ const migrateLegacyResumeOnce = cache(async (userId: string) => {
 });
 
 async function ensureDatabaseProfile(userId: string, displayName: string) {
+  const name = displayName.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) || "You";
   await withDbRetry(() =>
     getDb()
       .insert(profiles)
-      .values({ id: userId, displayName })
+      .values({ id: userId, displayName: name })
       .onConflictDoNothing(),
   );
   await migrateLegacyResumeOnce(userId);
@@ -315,7 +317,7 @@ async function ensureProfileUncached(userId: string, displayName: string) {
     const legacy = path.join(process.cwd(), ".data", "sedi", `${userId}.json`);
     try {
       const raw = await readFile(legacy, "utf8");
-      await writeLocal(userId, JSON.parse(raw) as LocalWorkspace);
+      await writeLocal(userId, parseJsonSafe(raw) as LocalWorkspace);
       return;
     } catch {
       await writeLocal(userId, emptyWorkspace(displayName));
@@ -933,7 +935,7 @@ export async function deleteAnalysis(userId: string, id: string) {
 }
 
 export async function updateDisplayName(userId: string, displayName: string) {
-  const name = displayName.trim() || "You";
+  const name = displayName.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) || "You";
   if (isDatabaseConfigured()) {
     await getDb()
       .update(profiles)

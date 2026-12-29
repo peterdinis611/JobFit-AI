@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import { signInHref } from "@/lib/auth-email";
 import { currentRequestPath } from "@/lib/request-path";
+import { normalizeDisplayName, normalizeEmail } from "@/lib/normalize";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ensureProfile as ensureWorkspaceProfile } from "@/lib/workspace";
 
@@ -23,7 +24,7 @@ async function readUser(): Promise<SessionUser | null> {
   const email = data.claims.email;
   return {
     id,
-    email: typeof email === "string" ? email : undefined,
+    email: typeof email === "string" ? normalizeEmail(email) : undefined,
   };
 }
 
@@ -36,5 +37,5 @@ export async function requireUser() {
 }
 
 export async function ensureProfile(userId: string, displayName: string) {
-  await ensureWorkspaceProfile(userId, displayName);
+  await ensureWorkspaceProfile(userId, normalizeDisplayName(displayName) || "You");
 }

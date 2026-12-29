@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isConnectionError } from "./connection-error";
+import { isConnectionError } from "@/lib/connection-error";
 
 describe("isConnectionError", () => {
   it("treats statement timeout 57014 as a retryable timeout", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { clientIp } from "./request-ip";
+import { clientIp } from "@/lib/request-ip";
 
 const originalVercel = process.env.VERCEL;
 const originalTrust = process.env.TRUST_PROXY;

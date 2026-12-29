@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureProfile } from "@/lib/auth";
 import { safeAuthNext } from "@/lib/auth-email";
+import { normalizeDisplayName } from "@/lib/normalize";
 import { postAuthPath } from "@/lib/post-auth";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
@@ -38,7 +39,9 @@ export async function GET(request: Request) {
 
   await ensureProfile(
     data.user.id,
-    String(data.user.user_metadata?.display_name ?? data.user.email?.split("@")[0] ?? "You"),
+    normalizeDisplayName(
+      String(data.user.user_metadata?.display_name ?? data.user.email?.split("@")[0] ?? "You"),
+    ) || "You",
   );
 
   const next = requestedNext

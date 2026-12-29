@@ -13,7 +13,7 @@ import {
   onboardingTourSteps,
   visibleTourSteps,
   type TourStore,
-} from "./workspace-tour";
+} from "@/lib/workspace-tour";
 
 function memoryStore(initial: Record<string, string> = {}): TourStore {
   const data = { ...initial };

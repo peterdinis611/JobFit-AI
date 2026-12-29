@@ -203,6 +203,7 @@ export function resetRateLimitStore() {
 
 export const RATE_LIMITS = {
   global: { limit: 300, windowMs: 60 * 1000 },
+  burst: { limit: 40, windowMs: 10 * 1000 },
   write: { limit: 80, windowMs: 60 * 1000 },
   api: { limit: 60, windowMs: 10 * 60 * 1000 },
   authPage: { limit: 60, windowMs: 15 * 60 * 1000 },
@@ -253,6 +254,11 @@ export async function limitIncomingRequest(input: {
   }
 
   const checks: RateLimitCheck[] = [
+    {
+      key: `burst:${input.ip}`,
+      limit: RATE_LIMITS.burst.limit,
+      windowMs: RATE_LIMITS.burst.windowMs,
+    },
     {
       key: `ip:${input.ip}`,
       limit: RATE_LIMITS.global.limit,

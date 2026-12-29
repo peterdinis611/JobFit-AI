@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readFormString } from "@/lib/form/fields";
+import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
 
@@ -20,7 +21,7 @@ async function signInFormAction(
   formData: FormData,
 ): Promise<FormActionState> {
   const fields = {
-    email: readFormString(formData, "email"),
+    email: foldEmail(readFormString(formData, "email")),
   };
   const result = await signInAction({
     email: fields.email,
@@ -42,7 +43,7 @@ async function signUpFormAction(
 ): Promise<FormActionState> {
   const fields = {
     displayName: readFormString(formData, "displayName"),
-    email: readFormString(formData, "email"),
+    email: foldEmail(readFormString(formData, "email")),
   };
   const result = await signUpAction({
     displayName: fields.displayName || undefined,
@@ -66,7 +67,7 @@ async function resendFormAction(
   formData: FormData,
 ): Promise<FormActionState> {
   const fields = {
-    email: readFormString(formData, "email"),
+    email: foldEmail(readFormString(formData, "email")),
   };
   const result = await resendConfirmationAction({ email: fields.email });
   const state = {
@@ -123,6 +124,10 @@ export function SignInForm({ nextPath }: { nextPath?: string }) {
             autoComplete="email"
             defaultValue={state.fields?.email}
             className="h-11 bg-background"
+            onInput={(event) => {
+              const next = foldEmail(event.currentTarget.value);
+              if (event.currentTarget.value !== next) event.currentTarget.value = next;
+            }}
           />
         </div>
         <div className="grid gap-2">
@@ -166,6 +171,10 @@ export function SignUpForm() {
             autoComplete="email"
             defaultValue={state.fields?.email}
             className="h-11 bg-background"
+            onInput={(event) => {
+              const next = foldEmail(event.currentTarget.value);
+              if (event.currentTarget.value !== next) event.currentTarget.value = next;
+            }}
           />
         </div>
         <div className="grid gap-2">

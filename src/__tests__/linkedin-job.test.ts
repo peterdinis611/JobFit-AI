@@ -4,8 +4,8 @@ import {
   extractLinkedInJob,
   parseLinkedInJobInput,
   storedLinkedInJobUrl,
-} from "./linkedin-job";
-import { fetchLinkedInJob, isPublicAddress } from "./linkedin-job-fetch";
+} from "@/lib/linkedin-job";
+import { fetchLinkedInJob, isPublicAddress } from "@/lib/linkedin-job-fetch";
 
 const JOB_HTML = `<!doctype html>
 <html>

@@ -23,7 +23,9 @@ const jsonLd = homeJsonLd();
 export default function HomePage() {
   return (
     <div className="landing-home">
-      <JsonLd data={jsonLd} />
+      <Suspense fallback={null}>
+        <JsonLd data={jsonLd} />
+      </Suspense>
       <a href="#content" className="landing-skip">
         Skip to content
       </a>

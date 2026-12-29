@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { statusForPath } from "./http-status";
+import { statusForPath } from "@/lib/http-status";
 
 describe("statusForPath", () => {
   it("returns the catalog HTTP status for status pages", () => {

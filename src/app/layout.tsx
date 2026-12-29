@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { Hanken_Grotesk } from "next/font/google";
-import { ScrollToTop } from "@/components/app/scroll-to-top";
-import { AppProviders } from "@/components/providers/app-providers";
-import { ThemeProvider } from "@/components/theme/theme-provider";
-import { ThemeSonner } from "@/components/theme/theme-sonner";
+import { Suspense } from "react";
+import { NonceProviders } from "@/components/theme/nonce-providers";
 import { siteVerification } from "@/lib/seo";
 import {
   getSiteUrl,
@@ -85,19 +82,13 @@ export const metadata: Metadata = {
   ...(verification ? { verification } : {}),
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${hanken.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full font-sans antialiased">
-        <ThemeProvider nonce={nonce}>
-          <AppProviders>
-            <div className="studio-grain" aria-hidden />
-            {children}
-            <ScrollToTop />
-            <ThemeSonner />
-          </AppProviders>
-        </ThemeProvider>
+        <Suspense fallback={<div className="min-h-full bg-background" />}>
+          <NonceProviders>{children}</NonceProviders>
+        </Suspense>
       </body>
     </html>
   );

@@ -4,9 +4,7 @@ function supabaseConnectSrc() {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
   if (!raw) return "";
   try {
-    const origin = new URL(raw).origin;
-    const websocket = origin.replace(/^http/, "ws");
-    return ` ${origin} ${websocket}`;
+    return ` ${new URL(raw).origin}`;
   } catch {
     return "";
   }
