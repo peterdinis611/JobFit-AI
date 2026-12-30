@@ -6,6 +6,7 @@ import { authAction } from "@/lib/safe-action";
 import { analyzeMatch } from "@/lib/match/analyze";
 import { executeMatch } from "@/lib/match/run";
 import { extractResume } from "@/lib/match/extract-resume";
+import { RESUME_ERRORS } from "@/lib/resume/errors";
 import { applicationStatuses } from "@/lib/application-status";
 import { getAnalysis, getProfile, getResume } from "@/lib/workspace";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
@@ -63,7 +64,7 @@ export const saveResumeAction = authAction
     await assertRateLimit(`resume:${ctx.user.id}`, RATE_LIMITS.resume.limit, RATE_LIMITS.resume.windowMs);
     const file = parsedInput.resume;
     if (!file || file.size === 0) {
-      throw new Error("Upload a PDF resume.");
+      throw new Error(RESUME_ERRORS.missing);
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());

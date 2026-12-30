@@ -16,6 +16,13 @@ import {
 } from "@/lib/application-status";
 import { withDbRetry } from "@/lib/db-retry";
 import { assertSafeUserId } from "@/lib/pdf-file";
+import {
+  deleteResumePdf,
+  deleteUserResumeFiles,
+  downloadResumePdf,
+  isResumeStorageConfigured,
+  uploadResumePdf,
+} from "@/lib/resume/storage";
 import { parseJsonSafe } from "@/lib/safe-json";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
 import { z } from "zod";
@@ -569,10 +576,16 @@ export async function getResumeFile(userId: string, resumeId: string): Promise<R
         .limit(1),
     );
     if (!row) return null;
+    const stored = row.fileBase64 ? Uint8Array.from(Buffer.from(row.fileBase64, "base64")) : null;
+    const bytes =
+      stored ??
+      (row.fileMime === "application/pdf" && isResumeStorageConfigured()
+        ? await downloadResumePdf(userId, resumeId)
+        : null);
     return {
       filename: row.filename || "resume",
       mimeType: row.fileMime,
-      bytes: row.fileBase64 ? Uint8Array.from(Buffer.from(row.fileBase64, "base64")) : null,
+      bytes,
       text: row.text,
       label: row.label,
     };
@@ -709,7 +722,17 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
     const profile = await getProfile(userId);
     const targetId = resume.asNew ? null : resume.resumeId || profile.resume?.id || null;
 
+    const useStorage = Boolean(resume.fileBase64) && isResumeStorageConfigured();
+    const storedBase64 = useStorage ? "" : resume.fileBase64;
+    const pdfBytes =
+      useStorage && resume.fileBase64
+        ? Uint8Array.from(Buffer.from(resume.fileBase64, "base64"))
+        : null;
     let savedId = targetId;
+    const createdNew = !targetId;
+    if (targetId && pdfBytes) {
+      await uploadResumePdf(userId, targetId, pdfBytes);
+    }
     if (targetId) {
       await withUserDb(userId, (db) =>
         db
@@ -719,7 +742,7 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
             filename: resume.filename,
             text: resume.text,
             fileMime: resume.fileBase64 ? resume.mimeType || "" : undefined,
-            fileBase64: resume.fileBase64 ?? undefined,
+            fileBase64: storedBase64 ?? undefined,
             updatedAt,
           })
           .where(and(eq(resumes.userId, userId), eq(resumes.id, targetId))),
@@ -734,7 +757,7 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
             filename: resume.filename,
             text: resume.text,
             fileMime: resume.mimeType || "",
-            fileBase64: resume.fileBase64 || "",
+            fileBase64: storedBase64 || "",
             updatedAt,
           })
           .returning({ id: resumes.id }),
@@ -743,6 +766,16 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
     }
 
     if (!savedId) throw new Error("The resume could not be saved.");
+    if (createdNew && pdfBytes) {
+      try {
+        await uploadResumePdf(userId, savedId, pdfBytes);
+      } catch (error) {
+        await withUserDb(userId, (db) =>
+          db.delete(resumes).where(and(eq(resumes.userId, userId), eq(resumes.id, savedId))),
+        );
+        throw error;
+      }
+    }
     await withUserDb(userId, (db) =>
       db.insert(resumeRevisions).values({
         resumeId: savedId,
@@ -840,6 +873,7 @@ export async function deleteResume(userId: string, resumeId: string) {
     });
 
     if (!remaining) throw new Error("That resume is no longer available.");
+    await deleteResumePdf(userId, resumeId);
     return;
   }
 
@@ -1071,6 +1105,7 @@ export async function updateDisplayName(userId: string, displayName: string) {
 
 export async function deleteWorkspace(userId: string) {
   if (isDatabaseConfigured()) {
+    await deleteUserResumeFiles(userId);
     await withUserDb(userId, (db) => db.delete(profiles).where(eq(profiles.id, userId)));
     return;
   }

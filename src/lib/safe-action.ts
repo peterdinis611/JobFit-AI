@@ -2,10 +2,15 @@ import { createSafeActionClient } from "next-safe-action";
 import { getUser } from "@/lib/auth";
 import { isDatabaseError } from "@/lib/db-retry";
 import { RateLimitError } from "@/lib/rate-limit";
+import { isExpectedActionError } from "@/lib/resume/errors";
 
 export const actionClient = createSafeActionClient({
   handleServerError(error) {
-    console.error("Action error:", error);
+    if (error instanceof Error && isExpectedActionError(error.message)) {
+      console.error("Action error:", error.message);
+    } else {
+      console.error("Action error:", error);
+    }
     if (error instanceof RateLimitError) {
       return error.message;
     }

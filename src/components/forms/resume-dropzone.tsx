@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
+import { RESUME_ERRORS } from "@/lib/resume/errors";
 import {
   PDF_ACCEPT,
   PDF_MAX_BYTES,
@@ -131,7 +132,7 @@ export function ResumeDropzone({
       drop: (dragItem: NativePdfDropItem) => {
         const files = dragItem.files ?? [];
         if (files.length !== 1) {
-          setError(files.length > 1 ? "Drop one PDF at a time." : "Upload a PDF resume.");
+          setError(files.length > 1 ? "Drop one PDF at a time." : RESUME_ERRORS.missing);
           return;
         }
         const next = firstNativeFile(dragItem);
@@ -248,7 +249,7 @@ export function ResumeDropzone({
               {checking
                 ? "Reading the PDF…"
                 : blocked
-                  ? (hover && !hover.ok ? hover.reason : "Upload a PDF resume.")
+                  ? (hover && !hover.ok ? hover.reason : RESUME_ERRORS.notPdf)
                   : dragging
                     ? "Drop the PDF to attach it"
                     : "Drop a PDF resume here, or browse"}

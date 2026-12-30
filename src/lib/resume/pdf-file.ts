@@ -1,3 +1,5 @@
+import { RESUME_ERRORS } from "@/lib/resume/errors";
+
 export const PDF_ACCEPT = ".pdf,application/pdf";
 export const PDF_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -26,10 +28,10 @@ export function validatePdfFileSync(file: File) {
   const namedPdf = ext === "pdf";
   const typedPdf = isPdfMime(file.type);
   if (!namedPdf && !typedPdf) {
-    return "Upload a PDF resume.";
+    return RESUME_ERRORS.notPdf;
   }
-  if (file.size === 0) return "That file is empty.";
-  if (file.size > PDF_MAX_BYTES) return "Resume files can be at most 4 MB.";
+  if (file.size === 0) return RESUME_ERRORS.empty;
+  if (file.size > PDF_MAX_BYTES) return RESUME_ERRORS.tooLarge;
   return null;
 }
 
@@ -71,7 +73,7 @@ export function inspectNativePdfDrop(item: NativePdfDropItem) {
   if (items.length === 1) {
     const type = items[0]?.type ?? "";
     if (type && !isPdfMime(type)) {
-      return { ok: false as const, reason: "Upload a PDF resume." };
+      return { ok: false as const, reason: RESUME_ERRORS.notPdf };
     }
   }
 

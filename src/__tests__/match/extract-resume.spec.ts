@@ -38,10 +38,14 @@ describe("extractResume (PDF CV extraction)", () => {
     const txtFile = new File(["plain text resume content that is long enough"], "cv.txt", {
       type: "text/plain",
     });
-    await expect(extractResume(txtFile)).rejects.toThrow("Upload a PDF resume.");
+    await expect(extractResume(txtFile)).rejects.toThrow(
+      "That file is not a PDF. Export the resume as a PDF and try again.",
+    );
 
     const fakePdf = makePdfFile("fake.pdf", "NOT_A_PDF_HEADER");
-    await expect(extractResume(fakePdf)).rejects.toThrow("Upload a PDF resume.");
+    await expect(extractResume(fakePdf)).rejects.toThrow(
+      "That file is not a PDF. Export the resume as a PDF and try again.",
+    );
   });
 
   it("rejects PDFs with too little readable text", async () => {

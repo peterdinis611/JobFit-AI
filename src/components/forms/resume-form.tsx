@@ -9,6 +9,7 @@ import { ResumeDropzone } from "@/components/forms/resume-dropzone";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Label } from "@/components/ui/label";
 import { readFormFile, readFormString } from "@/lib/form/fields";
+import { RESUME_ERRORS, RESUME_SAVE_FAILED } from "@/lib/resume/errors";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
 
@@ -60,7 +61,7 @@ export function ResumeForm({
         router.refresh();
       }
       if (next.serverError || next.validationErrors) {
-        toast.error(next.serverError ?? "Upload a PDF resume and try again.");
+        toast.error(next.serverError ?? RESUME_ERRORS.missing);
       }
       return next;
     }),
@@ -92,7 +93,7 @@ export function ResumeForm({
         }
         onFileChange={setSelectedFile}
       />
-      <FormError result={state} />
+      <FormError result={state} title={RESUME_SAVE_FAILED} />
       <div className="resume-save-bar">
         <p className="resume-save-hint">
           {hasFile && chosenName

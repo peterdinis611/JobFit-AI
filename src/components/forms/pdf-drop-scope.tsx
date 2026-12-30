@@ -15,6 +15,7 @@ import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
 import { FileText } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { RESUME_ERRORS } from "@/lib/resume/errors";
 import {
   firstNativeFile,
   inspectNativePdfDrop,
@@ -149,7 +150,8 @@ export function PdfDropScope({
         const files = dragItem.files ?? [];
         if (files.length !== 1) {
           const reason =
-            files.length > 1 ? "Drop one PDF at a time." : "Upload a PDF resume.";
+            files.length > 1 ? "Drop one PDF at a time." : RESUME_ERRORS.missing;
+
           setRejectReason(reason);
           toast.error(reason);
           return;
@@ -205,7 +207,7 @@ export function PdfDropScope({
       const files = filesFromDrop(event);
       if (files.length !== 1) {
         const reason =
-          files.length > 1 ? "Drop one PDF at a time." : "Upload a PDF resume.";
+          files.length > 1 ? "Drop one PDF at a time." : RESUME_ERRORS.missing;
         setRejectReason(reason);
         toast.error(reason);
         return;
@@ -229,7 +231,7 @@ export function PdfDropScope({
   const blocked = Boolean((isOver && !canDrop) || (hoverItem && !hoverItem.ok));
   const overlayReason =
     rejectReason ??
-    (blocked ? (hoverItem && !hoverItem.ok ? hoverItem.reason : "Upload a PDF resume.") : null);
+    (blocked ? (hoverItem && !hoverItem.ok ? hoverItem.reason : RESUME_ERRORS.notPdf) : null);
   const showOverlay = windowDrag || isOver;
 
   return (
@@ -257,7 +259,7 @@ export function PdfDropScope({
                   ? overlayReason
                   : canDrop || !isOver
                     ? "Drop the PDF"
-                    : "Upload a PDF resume."}
+                    : RESUME_ERRORS.notPdf}
               </strong>
               <small>{overlayReason ? "Try a single PDF up to 4 MB." : activeLabel}</small>
             </div>

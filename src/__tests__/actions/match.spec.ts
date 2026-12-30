@@ -99,6 +99,15 @@ describe("match server actions (PDF CV + pasted job offer flow)", () => {
     getUserMock.mockResolvedValue({ id: "user-123", email: "peter@example.com" });
   });
 
+  it("asks for a PDF when the resume file never arrived", async () => {
+    const res = await saveResumeAction({ asNew: false });
+    expect(res?.serverError).toBe(
+      "Choose a PDF resume, wait until the preview appears, then save.",
+    );
+    expect(extractResumeMock).not.toHaveBeenCalled();
+    expect(saveResumeMock).not.toHaveBeenCalled();
+  });
+
   it("saves an uploaded PDF resume after extracting its text", async () => {
     extractResumeMock.mockResolvedValue({
       filename: "peter-cv.pdf",

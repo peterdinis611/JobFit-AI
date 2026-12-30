@@ -1,0 +1,22 @@
+export const RESUME_SAVE_FAILED = "Resume was not saved";
+
+export const RESUME_ERRORS = {
+  missing: "Choose a PDF resume, wait until the preview appears, then save.",
+  notPdf: "That file is not a PDF. Export the resume as a PDF and try again.",
+  empty: "That PDF is empty. Choose another resume file.",
+  tooLarge: "Resume files can be at most 4 MB.",
+  unreadable:
+    "Could not read enough text from this PDF. Try a text PDF exported from the original document.",
+  storage: "The resume PDF could not be stored. Try saving again.",
+} as const;
+
+const expectedMessages = new Set<string>([
+  ...Object.values(RESUME_ERRORS),
+  "Sign in to continue.",
+  "Too many requests. Wait a moment, then retry.",
+  "The workspace could not reach the database. Try again in a moment.",
+]);
+
+export function isExpectedActionError(message: string) {
+  return expectedMessages.has(message);
+}
