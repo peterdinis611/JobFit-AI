@@ -34,14 +34,19 @@ export function EmbeddedPdf({
             Scroll, zoom, and search the PDF without leaving the workspace.
           </p>
         </header>
-        <div style={{ height }}>
+        <div
+          className="h-[640px]"
+          ref={(node) => {
+            node?.style.setProperty("height", `${height}px`);
+          }}
+        >
           <PDFViewer
             src={src}
             theme="system"
             readOnly
             features={{ forms: false }}
             fetch={(url) => fetch(url, { credentials: "include" })}
-            style={{ height, width: "100%" }}
+            className="h-full w-full"
           />
         </div>
       </section>
