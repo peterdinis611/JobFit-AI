@@ -35,10 +35,10 @@ async function signIn(page: import("@playwright/test").Page) {
   await page.waitForURL(/\/(dashboard|onboarding)/);
 }
 
-test("landing explains LinkedIn import or paste", async ({ page }) => {
+test("landing explains job import or paste", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("jobfitAI");
-  await expect(page.getByText("Import a LinkedIn link or paste a job opening")).toBeVisible();
+  await expect(page.getByText("Import a job link or paste an opening")).toBeVisible();
   const csp = (await page.request.get("/")).headers()["content-security-policy"] ?? "";
   expect(csp).toContain("nonce-");
   expect(csp).not.toContain("unsafe-inline");
@@ -61,7 +61,7 @@ test("workspace routes send unsigned visitors to sign-in", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fanalyses/);
 });
 
-test("match, resume PDF, and LinkedIn import stay closed without a session", async ({
+test("match, resume PDF, and job import stay closed without a session", async ({
   request,
 }) => {
   const match = await request.post("/api/match", {
@@ -78,19 +78,19 @@ test("match, resume PDF, and LinkedIn import stay closed without a session", asy
   expect(exportText.status()).toBe(401);
 });
 
-test("signed-in upload, LinkedIn import, and match keep the posting context", async ({
+test("signed-in upload, job import, and match keep the posting context", async ({
   page,
 }) => {
   test.skip(!hasAccount, "Set E2E_EMAIL and E2E_PASSWORD to run the signed-in flow.");
 
   await signIn(page);
   if (page.url().includes("/onboarding")) {
-    await expect(page.getByText(/Import a LinkedIn link or paste the opening/i)).toBeVisible();
+    await expect(page.getByText(/Import a job link or paste the opening/i)).toBeVisible();
   }
 
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Job opening" })).toBeVisible();
-  await expect(page.getByLabel("LinkedIn job link")).toBeVisible();
+  await expect(page.getByLabel("Job link")).toBeVisible();
   await expect(page.getByLabel("Job opening")).toBeEnabled();
 
   const fileInput = page.locator('input[type="file"][name="resume"]');
@@ -106,9 +106,9 @@ test("signed-in upload, LinkedIn import, and match keep the posting context", as
     }
   }
 
-  await page.getByLabel("LinkedIn job link").fill("https://example.com/not-linkedin");
+  await page.getByLabel("Job link").fill("https://example.com/not-a-job");
   await page.getByRole("button", { name: "Import" }).click();
-  await expect(page.getByText(/LinkedIn job link/i)).toBeVisible();
+  await expect(page.getByText(/Paste a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz/i)).toBeVisible();
 
   await page.getByLabel("Job opening").fill(
     "Senior Frontend Engineer. Build React and TypeScript products, own Next.js App Router delivery, and work with a design system. Requirements include production React, TypeScript, accessibility, and independent remote collaboration.",

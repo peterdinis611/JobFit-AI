@@ -211,6 +211,7 @@ export const RATE_LIMITS = {
   authPage: { limit: 60, windowMs: 15 * 60 * 1000 },
   match: { limit: 8, windowMs: 10 * 60 * 1000 },
   linkedinImport: { limit: 10, windowMs: 10 * 60 * 1000 },
+  jobImport: { limit: 10, windowMs: 10 * 60 * 1000 },
   resume: { limit: 10, windowMs: 10 * 60 * 1000 },
   file: { limit: 30, windowMs: 10 * 60 * 1000 },
   auth: { limit: 8, windowMs: 15 * 60 * 1000 },

@@ -5,7 +5,7 @@ Dashboard for comparing a resume with a job opening. Next.js, Supabase, and AI.
 ## What it does
 
 - Upload a resume as PDF, DOCX, TXT, or paste the text.
-- Import a LinkedIn job link or paste a job opening.
+- Import a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz, or paste a job opening.
 - Get a fit score, verdict, gaps, resume edits, and a cover letter.
 - Keep the history, filter it, and delete old analyses.
 

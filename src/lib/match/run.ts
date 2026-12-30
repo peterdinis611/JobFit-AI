@@ -1,5 +1,5 @@
 import { analyzeMatch } from "@/lib/match/analyze";
-import { storedLinkedInJobUrl } from "@/lib/linkedin-job";
+import { storedJobUrl } from "@/lib/job-import";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
 import { getProfile, getResume, saveAnalysis, setActiveResume } from "@/lib/workspace";
 
@@ -44,7 +44,7 @@ export async function executeMatch(
     resumeId: resume.id,
     jobTitle: input.jobTitle || result.roleTitle,
     company: input.company || result.company,
-    jobUrl: storedLinkedInJobUrl(input.jobUrl),
+    jobUrl: storedJobUrl(input.jobUrl),
     jobText: input.jobText,
     cvText: resume.text,
     score: result.score,

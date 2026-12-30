@@ -69,7 +69,7 @@ async function OnboardingContent() {
               </h1>
               <p className="onboarding-lead landing-enter landing-enter-3">
                 {hasResume
-                  ? "The file is ready. Import a LinkedIn link or paste the opening, then read the fit."
+                  ? "The file is ready. Import a job link or paste the opening, then read the fit."
                   : "Drop a PDF onto the sheet or anywhere on this page. The next comparison starts from this resume."}
               </p>
 

@@ -3,7 +3,7 @@ export const appNavRoutes = [
     href: "/dashboard",
     nav: "Dashboard",
     title: "Check an opening",
-    description: "Import a LinkedIn opening or paste the job text, then read the fit.",
+    description: "Import a job opening or paste the job text, then read the fit.",
     crumbs: [{ label: "Dashboard" }],
   },
   {

@@ -55,7 +55,7 @@ describe("live status codes", () => {
 
     const landing = await fetch(`${baseUrl}/`);
     const html = await landing.text();
-    assert.match(html, /Import a LinkedIn link or paste a job opening/);
+    assert.match(html, /Import a job link or paste an opening/);
 
     const signIn = await fetch(`${baseUrl}/sign-in`);
     assert.equal(signIn.status, 200);

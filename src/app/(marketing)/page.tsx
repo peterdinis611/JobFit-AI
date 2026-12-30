@@ -46,7 +46,7 @@ export default function HomePage() {
                 Upload your resume – it only takes a few seconds
               </p>
               <p className="landing-lead landing-enter landing-enter-3">
-                Import a LinkedIn link or paste a job opening – see the score before you apply
+                Import a job link or paste an opening – see the score before you apply
               </p>
 
               <Suspense fallback={<LandingSearchFallback />}>
@@ -68,7 +68,7 @@ export default function HomePage() {
             <article className="landing-enter landing-enter-5">
               <p>02</p>
               <h2>Import or paste the opening</h2>
-              <span>Drop in a LinkedIn link or the job text and run the comparison.</span>
+              <span>Drop in a job link or the job text and run the comparison.</span>
             </article>
             <article className="landing-enter landing-enter-6">
               <p>03</p>

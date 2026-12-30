@@ -49,7 +49,7 @@ export const dashboardTourSteps: TourStepDef[] = [
     id: "job",
     element: "[data-tour='job']",
     title: "Bring the opening here",
-    description: "Import a LinkedIn job link, or paste the title, company, and job text. The comparison starts from the saved resume.",
+    description: "Import a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz, or paste the title, company, and job text. The comparison starts from the saved resume.",
     side: "right",
   },
   {

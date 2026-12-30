@@ -22,7 +22,7 @@ import { appRouteFor } from "@/lib/app-routes";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Dashboard",
-  description: "Import a LinkedIn opening or paste the job text, then read whether this resume fits.",
+  description: "Import a job opening or paste the job text, then read whether this resume fits.",
 });
 
 export default function DashboardPage() {
@@ -109,7 +109,7 @@ async function DashboardContent() {
             <h2 className="text-base font-semibold tracking-[-0.03em]">Job opening</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {hasResume
-                ? "Import a LinkedIn link or paste the requirements. The result says whether the resume fits."
+                ? "Import a job link or paste the requirements. The result says whether the resume fits."
                 : "Paste or import the opening now. Upload a PDF beside this form, then check the fit."}
             </p>
           </header>

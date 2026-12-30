@@ -164,7 +164,7 @@ export function homeJsonLd() {
             "@type": "HowToStep",
             position: 2,
             name: "Import or paste the opening",
-            text: "Drop in a LinkedIn link or the job text and run the comparison.",
+            text: "Drop in a job link or the job text and run the comparison.",
           },
           {
             "@type": "HowToStep",

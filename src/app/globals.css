@@ -2127,12 +2127,95 @@ html.theme-shift *::after {
   50% { transform: translateY(-4px); }
 }
 
+.status-orbit {
+  position: relative;
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  flex: none;
+  place-items: center;
+}
+
+.status-ghost {
+  display: block;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 82%, var(--border));
+}
+
+.status-ghost-title {
+  width: min(18rem, 78%);
+  height: 1.7rem;
+}
+
+.status-ghost-copy {
+  width: 100%;
+  height: 0.7rem;
+}
+
+.status-ghost-copy-short {
+  width: 68%;
+  height: 0.7rem;
+}
+
+.status-ghost-action {
+  width: 8.4rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+}
+
+.status-orbit-square {
+  position: absolute;
+  inset: 0.86rem;
+  border: 1px dashed color-mix(in srgb, var(--foreground) 22%, var(--border));
+  border-radius: 0.95rem;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+.status-orbit-spin {
+  position: absolute;
+  inset: 0;
+  animation: status-orbit 1.05s linear infinite;
+}
+
+.status-orbit-spin-slow {
+  animation-duration: 1.7s;
+  animation-direction: reverse;
+}
+
+.status-orbit-arc {
+  position: absolute;
+  inset: 0.1rem;
+  border: 2.5px solid transparent;
+  border-top-color: var(--primary);
+  border-right-color: color-mix(in srgb, var(--highlight) 72%, var(--primary));
+  border-radius: 999px;
+}
+
+.status-orbit-bead {
+  position: absolute;
+  top: 0.08rem;
+  left: 50%;
+  width: 0.48rem;
+  height: 0.48rem;
+  margin-left: -0.24rem;
+  border-radius: 999px;
+  background: var(--highlight);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 22%, transparent);
+}
+
+@keyframes status-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .miss-card,
   .miss-stamp,
   .miss-rise,
   .miss-scan,
-  .miss-mark {
+  .miss-mark,
+  .status-orbit-spin {
     animation: none;
   }
 }
