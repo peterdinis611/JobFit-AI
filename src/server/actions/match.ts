@@ -17,6 +17,7 @@ import {
   restoreResumeRevision,
   saveAnalysis,
   saveResume,
+  deleteResume,
   setActiveResume,
   updateAnalysisTracking,
 } from "@/lib/workspace";
@@ -114,6 +115,14 @@ export const setActiveResumeAction = authAction
   .inputSchema(z.object({ resumeId: z.uuid() }))
   .action(async ({ parsedInput, ctx }) => {
     await setActiveResume(ctx.user.id, parsedInput.resumeId);
+    refreshProfileCache(ctx.user.id);
+    return { ok: true };
+  });
+
+export const deleteResumeAction = authAction
+  .inputSchema(z.object({ resumeId: z.uuid() }))
+  .action(async ({ parsedInput, ctx }) => {
+    await deleteResume(ctx.user.id, parsedInput.resumeId);
     refreshProfileCache(ctx.user.id);
     return { ok: true };
   });

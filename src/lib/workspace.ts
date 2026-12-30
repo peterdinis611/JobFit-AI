@@ -798,6 +798,75 @@ export async function setActiveResume(userId: string, resumeId: string) {
   await writeLocal(userId, workspace);
 }
 
+export async function deleteResume(userId: string, resumeId: string) {
+  if (!z.uuid().safeParse(resumeId).success) {
+    throw new Error("That resume is no longer available.");
+  }
+
+  if (isDatabaseConfigured()) {
+    const remaining = await withUserDb(userId, async (db) => {
+      const deleted = await db
+        .delete(resumes)
+        .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)))
+        .returning({ id: resumes.id });
+      if (!deleted.length) return null;
+
+      const [profile] = await db
+        .select({ activeResumeId: profiles.activeResumeId })
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .limit(1);
+
+      const nextRows = await db
+        .select(resumeSummaryColumns)
+        .from(resumes)
+        .where(eq(resumes.userId, userId))
+        .orderBy(desc(resumes.updatedAt));
+
+      const next =
+        nextRows.find((row) => row.id === profile?.activeResumeId) ?? nextRows[0] ?? null;
+
+      await db
+        .update(profiles)
+        .set({
+          activeResumeId: next?.id ?? null,
+          cvFilename: next?.filename ?? "",
+          cvText: next?.text ?? "",
+          updatedAt: new Date(),
+        })
+        .where(eq(profiles.id, userId));
+
+      return nextRows.map((row) => row.id);
+    });
+
+    if (!remaining) throw new Error("That resume is no longer available.");
+    return;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const nextResumes = workspace.resumes.filter((item) => item.id !== resumeId);
+  if (nextResumes.length === workspace.resumes.length) {
+    throw new Error("That resume is no longer available.");
+  }
+  workspace.resumes = nextResumes;
+  workspace.revisions = workspace.revisions.filter((item) => item.resumeId !== resumeId);
+  const next =
+    nextResumes.find((item) => item.id === workspace.activeResumeId) ?? nextResumes[0] ?? null;
+  workspace.activeResumeId = next?.id ?? null;
+  workspace.cv = next
+    ? {
+        id: next.id,
+        label: next.label,
+        filename: next.filename,
+        text: next.text,
+        mimeType: next.mimeType,
+        hasFile: next.hasFile,
+        updatedAt: next.updatedAt,
+      }
+    : null;
+  await writeLocal(userId, workspace);
+}
+
 export async function renameResume(userId: string, resumeId: string, label: string) {
   const nextLabel = label.trim() || "Resume";
   if (isDatabaseConfigured()) {

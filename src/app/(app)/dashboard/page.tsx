@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { DashboardResumeReplace } from "@/components/resume/dashboard-resume-replace";
+import { DeleteResumeButton } from "@/components/resume/delete-resume-button";
 import { DeferredPdf } from "@/components/pdf/deferred-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
@@ -154,7 +155,10 @@ async function DashboardContent() {
                     </Button>
                   ) : null}
                 </div>
-                <DashboardResumeReplace filename={resume.filename} resumeId={resume.id} />
+                <div className="flex flex-wrap gap-2">
+                  <DashboardResumeReplace filename={resume.filename} resumeId={resume.id} />
+                  <DeleteResumeButton resumeId={resume.id} />
+                </div>
               </div>
             ) : hasResume ? (
               <div className="grid gap-4">
@@ -162,6 +166,7 @@ async function DashboardContent() {
                   This resume is not an uploaded PDF yet. Upload the PDF to keep the original file.
                 </p>
                 <ResumeForm filename={resume?.filename} resumeId={resume?.id} />
+                {resume?.id ? <DeleteResumeButton resumeId={resume.id} /> : null}
               </div>
             ) : (
               <ResumeForm />

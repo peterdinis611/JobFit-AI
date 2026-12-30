@@ -45,6 +45,7 @@ vi.mock("@/lib/workspace", () => ({
   saveResume: saveResumeMock,
   saveAnalysis: saveAnalysisMock,
   setActiveResume: setActiveResumeMock,
+  deleteResume: vi.fn(),
   deleteAnalysis: vi.fn(),
   clearAnalysisSources: vi.fn(),
   renameResume: vi.fn(),

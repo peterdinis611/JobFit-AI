@@ -3,12 +3,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
-import { FileText, Upload, X } from "lucide-react";
+import { Check, FileText, Upload, X } from "lucide-react";
 import { usePdfDropRegistration } from "@/components/forms/pdf-drop-scope";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Spinner } from "@/components/ui/spinner";
 import {
   PDF_ACCEPT,
   PDF_MAX_BYTES,
@@ -19,6 +20,18 @@ import {
   validatePdfFile,
   type NativePdfDropItem,
 } from "@/lib/resume/pdf-file";
+
+function attachFile(input: HTMLInputElement | null, next: File | null) {
+  if (!input) return;
+  if (!next) {
+    input.value = "";
+    return;
+  }
+  if (input.files?.[0] === next) return;
+  const transfer = new DataTransfer();
+  transfer.items.add(next);
+  input.files = transfer.files;
+}
 
 export function ResumeDropzone({
   name = "resume",
@@ -34,7 +47,9 @@ export function ResumeDropzone({
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const seqRef = useRef(0);
+  const fileRef = useRef<File | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [checking, setChecking] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const previewRef = useRef<string | null>(null);
@@ -50,6 +65,10 @@ export function ResumeDropzone({
     };
   }, []);
 
+  useEffect(() => {
+    attachFile(inputRef.current, fileRef.current);
+  }, [file, checking]);
+
   function replacePreview(next: File | null) {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     previewRef.current = next ? URL.createObjectURL(next) : null;
@@ -58,35 +77,39 @@ export function ResumeDropzone({
 
   async function assign(next: File | null) {
     const seq = ++seqRef.current;
-    const input = inputRef.current;
     if (!next) {
-      if (input) input.value = "";
+      attachFile(inputRef.current, null);
       replacePreview(null);
+      fileRef.current = null;
       setFile(null);
+      setChecking(false);
       setError(null);
       onFileChangeRef.current?.(null);
       return;
     }
 
+    setChecking(true);
+    setError(null);
     const problem = await validatePdfFile(next);
     if (seq !== seqRef.current) return;
 
     if (problem) {
-      if (input) input.value = "";
-      replacePreview(null);
-      setFile(null);
+      attachFile(inputRef.current, fileRef.current);
+      setChecking(false);
       setError(problem);
-      onFileChangeRef.current?.(null);
+      if (!fileRef.current) {
+        replacePreview(null);
+        setFile(null);
+        onFileChangeRef.current?.(null);
+      }
       return;
     }
 
-    if (input) {
-      const transfer = new DataTransfer();
-      transfer.items.add(next);
-      input.files = transfer.files;
-    }
+    fileRef.current = next;
+    attachFile(inputRef.current, next);
     replacePreview(next);
     setFile(next);
+    setChecking(false);
     setError(null);
     onFileChangeRef.current?.(next);
   }
@@ -136,6 +159,18 @@ export function ResumeDropzone({
       onPointerDown={activate}
       onFocusCapture={activate}
     >
+      <input
+        ref={(node) => {
+          inputRef.current = node;
+          attachFile(node, fileRef.current);
+        }}
+        id={inputId}
+        name={name}
+        type="file"
+        accept={PDF_ACCEPT}
+        className="sr-only"
+        onChange={(event) => void assign(event.target.files?.[0] ?? null)}
+      />
       {file ? (
         <div
           className={`resume-dropzone has-file is-preview ${dragging ? "is-dragging" : ""} ${blocked ? "is-blocked" : ""}`}
@@ -144,6 +179,15 @@ export function ResumeDropzone({
           <span className="pdf-drop-crop pdf-drop-crop-tr" aria-hidden="true" />
           <span className="pdf-drop-crop pdf-drop-crop-bl" aria-hidden="true" />
           <span className="pdf-drop-crop pdf-drop-crop-br" aria-hidden="true" />
+          <div className="resume-dropzone-ready">
+            <span className="resume-dropzone-ready-mark">
+              <Check aria-hidden="true" />
+            </span>
+            <div>
+              <strong>PDF ready to save</strong>
+              <small>Check the preview, then save this resume.</small>
+            </div>
+          </div>
           <div className="resume-dropzone-preview">
             {previewUrl ? (
               <iframe src={previewUrl} title={`Preview of ${file.name}`} />
@@ -159,7 +203,8 @@ export function ResumeDropzone({
             <div>
               <strong>{file.name}</strong>
               <small>
-                {formatBytes(file.size)} · {(pdfExtension(file.name) || "pdf").toUpperCase()} · ready to save
+                {formatBytes(file.size)} · {(pdfExtension(file.name) || "pdf").toUpperCase()} · stays
+                here until you save
               </small>
             </div>
             <Badge variant="secondary">{used}% of 4 MB</Badge>
@@ -184,49 +229,35 @@ export function ResumeDropzone({
               Remove file
             </Button>
           </div>
-          <input
-            ref={inputRef}
-            id={inputId}
-            name={name}
-            type="file"
-            accept={PDF_ACCEPT}
-            className="sr-only"
-            onChange={(event) => void assign(event.target.files?.[0] ?? null)}
-          />
         </div>
       ) : (
         <label
           htmlFor={inputId}
-          className={`resume-dropzone ${dragging ? "is-dragging" : ""} ${blocked ? "is-blocked" : ""}`}
+          className={`resume-dropzone ${dragging ? "is-dragging" : ""} ${blocked ? "is-blocked" : ""} ${checking ? "is-checking" : ""}`}
         >
           <span className="pdf-drop-crop pdf-drop-crop-tl" aria-hidden="true" />
           <span className="pdf-drop-crop pdf-drop-crop-tr" aria-hidden="true" />
           <span className="pdf-drop-crop pdf-drop-crop-bl" aria-hidden="true" />
           <span className="pdf-drop-crop pdf-drop-crop-br" aria-hidden="true" />
           <span className="resume-dropzone-rail" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            id={inputId}
-            name={name}
-            type="file"
-            accept={PDF_ACCEPT}
-            className="sr-only"
-            onChange={(event) => void assign(event.target.files?.[0] ?? null)}
-          />
           <span className="resume-dropzone-empty">
             <span className="resume-dropzone-icon">
-              <Upload aria-hidden="true" />
+              {checking ? <Spinner /> : <Upload aria-hidden="true" />}
             </span>
             <strong>
-              {blocked
-                ? (hover && !hover.ok ? hover.reason : "Upload a PDF resume.")
-                : dragging
-                  ? "Drop the PDF to attach it"
-                  : "Drop a PDF resume here, or browse"}
+              {checking
+                ? "Reading the PDF…"
+                : blocked
+                  ? (hover && !hover.ok ? hover.reason : "Upload a PDF resume.")
+                  : dragging
+                    ? "Drop the PDF to attach it"
+                    : "Drop a PDF resume here, or browse"}
             </strong>
             <small>
-              One PDF, up to 4 MB. You can also drop it anywhere on the page.
-              {currentFilename ? ` Current file: ${currentFilename}.` : ""}
+              {checking
+                ? "Checking that this file is a readable PDF under 4 MB."
+                : "One PDF, up to 4 MB. You can also drop it anywhere on the page."}
+              {!checking && currentFilename ? ` Current file: ${currentFilename}.` : ""}
             </small>
             <span className="resume-dropzone-formats">
               <Badge variant="outline">PDF</Badge>

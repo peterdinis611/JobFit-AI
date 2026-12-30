@@ -11,6 +11,7 @@ import { ResumeInsightPanel } from "@/components/resume/resume-insight";
 import { ResumeLatestDiff } from "@/components/resume/resume-revision-diff";
 import { ResumeLibrary } from "@/components/resume/resume-library";
 import { ResumeTextPanel } from "@/components/resume/resume-text-panel";
+import { DeleteResumeButton } from "@/components/resume/delete-resume-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -125,6 +126,16 @@ async function ResumeContent() {
             revisions={revisions}
           />
 
+          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold tracking-[-0.03em]">Your resume data</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Remove this resume if you want an empty page, then upload your own PDF.
+              </p>
+            </div>
+            <DeleteResumeButton resumeId={resume.id} />
+          </section>
+
           <ResumeLatestDiff
             currentLabel={resume.label}
             currentText={resume.text}
@@ -210,7 +221,9 @@ async function ResumeContent() {
             {resume ? "Replace this resume" : "Add your resume"}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Drag a PDF onto the sheet or anywhere on this page. The original file stays available for preview and download.
+            {resume
+              ? "Drag a PDF onto the sheet or anywhere on this page. The original file stays available for preview and download."
+              : "This page starts empty. Upload your own PDF resume."}
           </p>
         </header>
         <div className="p-5">

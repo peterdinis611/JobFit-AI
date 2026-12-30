@@ -1423,6 +1423,56 @@ html.theme-shift *::after {
   background: var(--card);
   cursor: default;
   text-align: left;
+  animation: pdf-drop-fade 220ms ease both;
+}
+
+.resume-dropzone.is-checking {
+  cursor: progress;
+}
+
+.resume-dropzone-ready {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+
+.resume-dropzone-ready-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.resume-dropzone .resume-dropzone-ready-mark svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary-foreground);
+}
+
+.resume-dropzone-ready strong {
+  font-size: 14px;
+}
+
+.resume-save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resume-save-hint {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .resume-dropzone-empty {
@@ -1518,7 +1568,8 @@ html.theme-shift *::after {
 
 @media (prefers-reduced-motion: reduce) {
   .pdf-drop-overlay,
-  .resume-dropzone.is-dragging {
+  .resume-dropzone.is-dragging,
+  .resume-dropzone.has-file {
     animation: none;
     transform: none;
   }
