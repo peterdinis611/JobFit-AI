@@ -11,6 +11,7 @@ import { getAnalysis, getProfile, getResume } from "@/lib/workspace";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import {
+  clearAnalysisSources,
   deleteAnalysis,
   renameResume,
   restoreResumeRevision,
@@ -97,6 +98,14 @@ export const deleteAnalysisAction = authAction
   .inputSchema(deleteSchema)
   .action(async ({ parsedInput, ctx }) => {
     await deleteAnalysis(ctx.user.id, parsedInput.id);
+    refreshAnalysesCache(ctx.user.id, parsedInput.id);
+    return { ok: true };
+  });
+
+export const clearAnalysisSourcesAction = authAction
+  .inputSchema(deleteSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    await clearAnalysisSources(ctx.user.id, parsedInput.id);
     refreshAnalysesCache(ctx.user.id, parsedInput.id);
     return { ok: true };
   });

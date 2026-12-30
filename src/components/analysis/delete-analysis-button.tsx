@@ -58,7 +58,8 @@ export function DeleteAnalysisButton({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this analysis?</AlertDialogTitle>
           <AlertDialogDescription>
-            The score, gaps, and cover letter for this opening will be removed.
+            The score, saved resume copy, job text, and cover letter for this opening will be removed
+            from your workspace.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

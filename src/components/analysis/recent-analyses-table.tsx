@@ -13,6 +13,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
 import { VerdictBadge } from "@/components/analysis/verdict-badge";
 import { SortHeader } from "@/components/table/sort-header";
@@ -80,6 +81,12 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
           cell: ({ getValue }) => (
             <VerdictBadge verdict={getValue()} />
           ),
+        }),
+        helper.display({
+          id: "actions",
+          header: " ",
+          enableSorting: false,
+          cell: ({ row }) => <DeleteAnalysisButton id={row.original.id} />,
         }),
       ]),
     [],

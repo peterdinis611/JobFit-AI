@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { privatePageMetadata } from "@/lib/seo";
 import { AnalysisOverview, AnalysisTabs } from "@/components/analysis/analysis-detail";
 import { AnalysisTrackingForm } from "@/components/analysis/analysis-tracking-form";
+import { ClearAnalysisSourcesButton } from "@/components/analysis/clear-analysis-sources-button";
 import { DeleteAnalysisButton } from "@/components/analysis/delete-analysis-button";
 import { ScoreStamp } from "@/components/analysis/score-stamp";
 import { CopyButton } from "@/components/analysis/copy-button";
@@ -187,8 +188,23 @@ async function AnalysisDetailContent({
             </Link>
           </Button>
         ) : null}
-        <DeleteAnalysisButton id={analysis.id} redirectTo="/analyses" />
       </div>
+
+      <section className="rounded-2xl border border-border bg-card px-5 py-4">
+        <h2 className="text-base font-semibold tracking-[-0.03em]">Your analysis data</h2>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          This opening is stored only in your workspace. Remove the saved resume and job text, or
+          delete the whole analysis.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {analysis.cvText || analysis.jobText ? (
+            <ClearAnalysisSourcesButton id={analysis.id} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Saved resume and job text are already removed.</p>
+          )}
+          <DeleteAnalysisButton id={analysis.id} redirectTo="/analyses" />
+        </div>
+      </section>
     </div>
   );
 }

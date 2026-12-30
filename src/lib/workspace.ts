@@ -2,7 +2,8 @@ import { cache } from "react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { getDb, isDatabaseConfigured } from "@/server/db";
+import { isDatabaseConfigured } from "@/server/db";
+import { withUserScope, type UserDb } from "@/server/db/user-scope";
 import {
   analyses,
   profiles,
@@ -18,6 +19,10 @@ import { assertSafeUserId } from "@/lib/pdf-file";
 import { parseJsonSafe } from "@/lib/safe-json";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
 import { z } from "zod";
+
+function withUserDb<T>(userId: string, run: (db: UserDb) => Promise<T>) {
+  return withDbRetry(() => withUserScope(userId, run));
+}
 
 export type StoredResume = {
   id: string;
@@ -228,77 +233,81 @@ function toSummary(row: {
 }
 
 async function migrateLegacyResume(userId: string) {
-  const [profile] = await getDb()
-    .select({
-      cvFilename: profiles.cvFilename,
-      cvText: profiles.cvText,
-      activeResumeId: profiles.activeResumeId,
-    })
-    .from(profiles)
-    .where(eq(profiles.id, userId))
-    .limit(1);
-  if (!profile) return;
-  if (profile.activeResumeId) return;
+  await withUserDb(userId, async (db) => {
+    const [profile] = await db
+      .select({
+        cvFilename: profiles.cvFilename,
+        cvText: profiles.cvText,
+        activeResumeId: profiles.activeResumeId,
+      })
+      .from(profiles)
+      .where(eq(profiles.id, userId))
+      .limit(1);
+    if (!profile) return;
+    if (profile.activeResumeId) return;
 
-  const existing = await getDb()
-    .select({ id: resumes.id })
-    .from(resumes)
-    .where(eq(resumes.userId, userId))
-    .limit(1);
+    const existing = await db
+      .select({ id: resumes.id })
+      .from(resumes)
+      .where(eq(resumes.userId, userId))
+      .limit(1);
 
-  if (!existing.length && profile.cvText.length >= 80) {
-    const [created] = await getDb()
-      .insert(resumes)
-      .values({
+    if (!existing.length && profile.cvText.length >= 80) {
+      const [created] = await db
+        .insert(resumes)
+        .values({
+          userId,
+          label: "Resume",
+          filename: profile.cvFilename || "Resume",
+          text: profile.cvText,
+        })
+        .returning({ id: resumes.id });
+      await db
+        .update(profiles)
+        .set({ activeResumeId: created.id })
+        .where(eq(profiles.id, userId));
+      await db.insert(resumeRevisions).values({
+        resumeId: created.id,
         userId,
-        label: "Resume",
         filename: profile.cvFilename || "Resume",
         text: profile.cvText,
-      })
-      .returning({ id: resumes.id });
-    await getDb()
-      .update(profiles)
-      .set({ activeResumeId: created.id })
-      .where(eq(profiles.id, userId));
-    await getDb().insert(resumeRevisions).values({
-      resumeId: created.id,
-      userId,
-      filename: profile.cvFilename || "Resume",
-      text: profile.cvText,
-      source: "migrate",
-      note: "Imported from the previous saved resume.",
-    });
-    return;
-  }
+        source: "migrate",
+        note: "Imported from the previous saved resume.",
+      });
+      return;
+    }
 
-  if (!profile.activeResumeId && existing[0]) {
-    await getDb()
-      .update(profiles)
-      .set({ activeResumeId: existing[0].id })
-      .where(eq(profiles.id, userId));
-  }
+    if (!profile.activeResumeId && existing[0]) {
+      await db
+        .update(profiles)
+        .set({ activeResumeId: existing[0].id })
+        .where(eq(profiles.id, userId));
+    }
+  });
 }
 
 async function syncActiveProfile(userId: string, resume: StoredResume | null) {
-  await getDb()
-    .update(profiles)
-    .set({
-      activeResumeId: resume?.id ?? null,
-      cvFilename: resume?.filename ?? "",
-      cvText: resume?.text ?? "",
-      updatedAt: new Date(),
-    })
-    .where(eq(profiles.id, userId));
+  await withUserDb(userId, (db) =>
+    db
+      .update(profiles)
+      .set({
+        activeResumeId: resume?.id ?? null,
+        cvFilename: resume?.filename ?? "",
+        cvText: resume?.text ?? "",
+        updatedAt: new Date(),
+      })
+      .where(eq(profiles.id, userId)),
+  );
 }
 
 const migrateLegacyResumeOnce = cache(async (userId: string) => {
-  await withDbRetry(() => migrateLegacyResume(userId));
+  await migrateLegacyResume(userId);
 });
 
 async function ensureDatabaseProfile(userId: string, displayName: string) {
   const name = displayName.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) || "You";
-  await withDbRetry(() =>
-    getDb()
+  await withUserDb(userId, (db) =>
+    db
       .insert(profiles)
       .values({ id: userId, displayName: name })
       .onConflictDoNothing(),
@@ -339,8 +348,8 @@ const resumeSummaryColumns = {
 
 export async function listResumes(userId: string): Promise<StoredResume[]> {
   if (isDatabaseConfigured()) {
-    const rows = await withDbRetry(() =>
-      getDb()
+    const rows = await withUserDb(userId, (db) =>
+      db
         .select(resumeSummaryColumns)
         .from(resumes)
         .where(eq(resumes.userId, userId))
@@ -363,8 +372,8 @@ export async function listResumes(userId: string): Promise<StoredResume[]> {
 
 export async function getDisplayName(userId: string): Promise<string> {
   if (isDatabaseConfigured()) {
-    const [row] = await withDbRetry(() =>
-      getDb()
+    const [row] = await withUserDb(userId, (db) =>
+      db
         .select({ displayName: profiles.displayName })
         .from(profiles)
         .where(eq(profiles.id, userId))
@@ -382,8 +391,8 @@ export async function getDashboardProfile(
 ): Promise<DashboardProfileSummary> {
   if (isDatabaseConfigured()) {
     const [profileRows, resumeRows] = await Promise.all([
-      withDbRetry(() =>
-        getDb()
+      withUserDb(userId, (db) =>
+        db
           .select({
             displayName: profiles.displayName,
             activeResumeId: profiles.activeResumeId,
@@ -392,8 +401,8 @@ export async function getDashboardProfile(
           .where(eq(profiles.id, userId))
           .limit(1),
       ),
-      withDbRetry(() =>
-        getDb()
+      withUserDb(userId, (db) =>
+        db
           .select({
             id: resumes.id,
             label: resumes.label,
@@ -470,8 +479,8 @@ export async function getDashboardProfile(
 export async function getProfile(userId: string): Promise<ProfileSummary> {
   if (isDatabaseConfigured()) {
     const [profileRows, items] = await Promise.all([
-      withDbRetry(() =>
-        getDb()
+      withUserDb(userId, (db) =>
+        db
           .select({
             displayName: profiles.displayName,
             activeResumeId: profiles.activeResumeId,
@@ -486,8 +495,8 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
     let profile = profileRows[0];
     if (!profile) {
       await ensureDatabaseProfile(userId, "You");
-      const [created] = await withDbRetry(() =>
-        getDb()
+      const [created] = await withUserDb(userId, (db) =>
+        db
           .select({
             displayName: profiles.displayName,
             activeResumeId: profiles.activeResumeId,
@@ -535,8 +544,8 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
 export async function getResume(userId: string, resumeId: string) {
   if (!z.uuid().safeParse(resumeId).success) return null;
   if (isDatabaseConfigured()) {
-    const [row] = await withDbRetry(() =>
-      getDb()
+    const [row] = await withUserDb(userId, (db) =>
+      db
         .select(resumeSummaryColumns)
         .from(resumes)
         .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)))
@@ -552,8 +561,8 @@ export async function getResume(userId: string, resumeId: string) {
 export async function getResumeFile(userId: string, resumeId: string): Promise<ResumeFile | null> {
   if (!z.uuid().safeParse(resumeId).success) return null;
   if (isDatabaseConfigured()) {
-    const [row] = await withDbRetry(() =>
-      getDb()
+    const [row] = await withUserDb(userId, (db) =>
+      db
         .select()
         .from(resumes)
         .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)))
@@ -584,8 +593,8 @@ export async function getResumeFile(userId: string, resumeId: string): Promise<R
 export async function listResumeRevisions(userId: string, resumeId: string) {
   if (!z.uuid().safeParse(resumeId).success) return [];
   if (isDatabaseConfigured()) {
-    const rows = await withDbRetry(() =>
-      getDb()
+    const rows = await withUserDb(userId, (db) =>
+      db
         .select({
           id: resumeRevisions.id,
           resumeId: resumeRevisions.resumeId,
@@ -619,8 +628,8 @@ export async function listResumeRevisions(userId: string, resumeId: string) {
 
 export async function listAnalyses(userId: string): Promise<AnalysisSummary[]> {
   if (isDatabaseConfigured()) {
-    const rows = await withDbRetry(() =>
-      getDb()
+    const rows = await withUserDb(userId, (db) =>
+      db
         .select({
           id: analyses.id,
           jobTitle: analyses.jobTitle,
@@ -669,8 +678,8 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
 export async function getAnalysis(userId: string, id: string) {
   if (!z.uuid().safeParse(id).success) return null;
   if (isDatabaseConfigured()) {
-    const [row] = await withDbRetry(() =>
-      getDb()
+    const [row] = await withUserDb(userId, (db) =>
+      db
         .select()
         .from(analyses)
         .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
@@ -702,8 +711,8 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
 
     let savedId = targetId;
     if (targetId) {
-      await withDbRetry(() =>
-        getDb()
+      await withUserDb(userId, (db) =>
+        db
           .update(resumes)
           .set({
             label: resume.label?.trim() || undefined,
@@ -716,8 +725,8 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
           .where(and(eq(resumes.userId, userId), eq(resumes.id, targetId))),
       );
     } else {
-      const [created] = await withDbRetry(() =>
-        getDb()
+      const [created] = await withUserDb(userId, (db) =>
+        db
           .insert(resumes)
           .values({
             userId,
@@ -734,14 +743,16 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
     }
 
     if (!savedId) throw new Error("The resume could not be saved.");
-    await getDb().insert(resumeRevisions).values({
-      resumeId: savedId,
-      userId,
-      filename: resume.filename,
-      text: resume.text,
-      source: resume.source || "save",
-      note: resume.note || "",
-    });
+    await withUserDb(userId, (db) =>
+      db.insert(resumeRevisions).values({
+        resumeId: savedId,
+        userId,
+        filename: resume.filename,
+        text: resume.text,
+        source: resume.source || "save",
+        note: resume.note || "",
+      }),
+    );
     const saved = await getResume(userId, savedId);
     await syncActiveProfile(userId, saved);
     return savedId;
@@ -790,10 +801,12 @@ export async function setActiveResume(userId: string, resumeId: string) {
 export async function renameResume(userId: string, resumeId: string, label: string) {
   const nextLabel = label.trim() || "Resume";
   if (isDatabaseConfigured()) {
-    await getDb()
-      .update(resumes)
-      .set({ label: nextLabel, updatedAt: new Date() })
-      .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)));
+    await withUserDb(userId, (db) =>
+      db
+        .update(resumes)
+        .set({ label: nextLabel, updatedAt: new Date() })
+        .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId))),
+    );
     return;
   }
   const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
@@ -808,11 +821,13 @@ export async function restoreResumeRevision(userId: string, revisionId: string) 
     throw new Error("That revision is not available.");
   }
   if (isDatabaseConfigured()) {
-    const [revision] = await getDb()
-      .select()
-      .from(resumeRevisions)
-      .where(and(eq(resumeRevisions.userId, userId), eq(resumeRevisions.id, revisionId)))
-      .limit(1);
+    const [revision] = await withUserDb(userId, (db) =>
+      db
+        .select()
+        .from(resumeRevisions)
+        .where(and(eq(resumeRevisions.userId, userId), eq(resumeRevisions.id, revisionId)))
+        .limit(1),
+    );
     if (!revision) throw new Error("That revision is not available.");
     await saveResume(userId, {
       resumeId: revision.resumeId,
@@ -852,8 +867,8 @@ export async function saveAnalysis(
   const createdAt = new Date();
   if (isDatabaseConfigured()) {
     await ensureProfile(userId, "You");
-    const [row] = await withDbRetry(() =>
-      getDb()
+    const [row] = await withUserDb(userId, (db) =>
+      db
         .insert(analyses)
         .values({
           userId,
@@ -897,8 +912,8 @@ export async function updateAnalysisTracking(
   input: { status: ApplicationStatus; notes: string; appliedAt: string | null },
 ) {
   if (isDatabaseConfigured()) {
-    await withDbRetry(() =>
-      getDb()
+    await withUserDb(userId, (db) =>
+      db
         .update(analyses)
         .set({
           status: input.status,
@@ -920,27 +935,64 @@ export async function updateAnalysisTracking(
 }
 
 export async function deleteAnalysis(userId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) {
+    throw new Error("That analysis is no longer available.");
+  }
+
   if (isDatabaseConfigured()) {
-    await withDbRetry(() =>
-      getDb()
+    const deleted = await withUserDb(userId, (db) =>
+      db
         .delete(analyses)
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+        .returning({ id: analyses.id }),
     );
+    if (!deleted.length) throw new Error("That analysis is no longer available.");
     return;
   }
 
   const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
-  workspace.analyses = workspace.analyses.filter((item) => item.id !== id);
+  const next = workspace.analyses.filter((item) => item.id !== id);
+  if (next.length === workspace.analyses.length) {
+    throw new Error("That analysis is no longer available.");
+  }
+  workspace.analyses = next;
+  await writeLocal(userId, workspace);
+}
+
+export async function clearAnalysisSources(userId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) {
+    throw new Error("That analysis is no longer available.");
+  }
+
+  if (isDatabaseConfigured()) {
+    const cleared = await withUserDb(userId, (db) =>
+      db
+        .update(analyses)
+        .set({ jobText: "", cvText: "" })
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+        .returning({ id: analyses.id }),
+    );
+    if (!cleared.length) throw new Error("That analysis is no longer available.");
+    return;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  const current = workspace.analyses.find((item) => item.id === id);
+  if (!current) throw new Error("That analysis is no longer available.");
+  current.jobText = "";
+  current.cvText = "";
   await writeLocal(userId, workspace);
 }
 
 export async function updateDisplayName(userId: string, displayName: string) {
   const name = displayName.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) || "You";
   if (isDatabaseConfigured()) {
-    await getDb()
-      .update(profiles)
-      .set({ displayName: name, updatedAt: new Date() })
-      .where(eq(profiles.id, userId));
+    await withUserDb(userId, (db) =>
+      db
+        .update(profiles)
+        .set({ displayName: name, updatedAt: new Date() })
+        .where(eq(profiles.id, userId)),
+    );
     return;
   }
   const workspace = (await readLocal(userId)) ?? emptyWorkspace(name);
@@ -950,7 +1002,7 @@ export async function updateDisplayName(userId: string, displayName: string) {
 
 export async function deleteWorkspace(userId: string) {
   if (isDatabaseConfigured()) {
-    await getDb().delete(profiles).where(eq(profiles.id, userId));
+    await withUserDb(userId, (db) => db.delete(profiles).where(eq(profiles.id, userId)));
     return;
   }
   const { unlink } = await import("node:fs/promises");
@@ -963,8 +1015,8 @@ export async function deleteWorkspace(userId: string) {
 
 export async function countAnalyses(userId: string) {
   if (isDatabaseConfigured()) {
-    const [row] = await withDbRetry(() =>
-      getDb()
+    const [row] = await withUserDb(userId, (db) =>
+      db
         .select({ count: sql<number>`count(*)` })
         .from(analyses)
         .where(eq(analyses.userId, userId)),

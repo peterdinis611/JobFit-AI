@@ -7,10 +7,14 @@ const { selectMock, insertMock } = vi.hoisted(() => ({
 
 vi.mock("@/server/db", () => ({
   isDatabaseConfigured: () => true,
-  getDb: () => ({
-    select: selectMock,
-    insert: insertMock,
-  }),
+}));
+
+vi.mock("@/server/db/user-scope", () => ({
+  withUserScope: async (_userId: string, run: (db: unknown) => unknown) =>
+    run({
+      select: selectMock,
+      insert: insertMock,
+    }),
 }));
 
 import { getProfile, getResume } from "@/lib/workspace";
