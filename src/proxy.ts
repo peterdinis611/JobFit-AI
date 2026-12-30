@@ -56,7 +56,7 @@ export async function proxy(request: NextRequest) {
   if (status === 429) {
     response.headers.set("Retry-After", "60");
   }
-  if (!isSupabaseConfigured()) return response;
+  if (!isSupabaseConfigured() || !hasSupabaseAuthCookie(request)) return response;
 
   const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
     cookies: {
@@ -121,6 +121,12 @@ function supabaseCookiePrefix() {
   } catch {
     return "";
   }
+}
+
+function hasSupabaseAuthCookie(request: NextRequest) {
+  const prefix = supabaseCookiePrefix();
+  if (!prefix) return false;
+  return request.cookies.getAll().some(({ name }) => name === prefix || name.startsWith(`${prefix}.`));
 }
 
 export const config = {

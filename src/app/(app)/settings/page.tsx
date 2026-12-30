@@ -8,6 +8,7 @@ import {
   PasswordSettingsForm,
 } from "@/components/settings/settings-forms";
 import { SettingsFallback } from "@/components/app/page-fallback";
+import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/server/db/queries";
 import { appRouteFor } from "@/lib/app-routes";
@@ -18,6 +19,15 @@ export const metadata: Metadata = privatePageMetadata({
 });
 
 export default function SettingsPage() {
+  return (
+    <Suspense fallback={<RouteShell href="/settings" />}>
+      <AuthenticatedSettings />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedSettings() {
+  await requireUser();
   return (
     <div className="grid gap-6">
       <PageHeader

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { io } from "next/cache";
 import { AppShell } from "@/components/app/app-shell";
 import { AppShellFallback } from "@/components/app/app-shell-fallback";
+import { WorkspaceProviders } from "@/components/providers/workspace-providers";
 import { getDisplayName } from "@/server/db/queries";
 import { getUser } from "@/lib/auth";
-import { signInHref } from "@/lib/auth-email";
-import { currentRequestPath } from "@/lib/request-path";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 
 export const metadata: Metadata = {
@@ -28,14 +26,18 @@ async function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!isSupabaseConfigured()) redirect(signInHref(await currentRequestPath()));
-  const user = await getUser();
-  if (!user) redirect(signInHref(await currentRequestPath()));
+  const user = isSupabaseConfigured() ? await getUser() : null;
+  if (!user) {
+    return <WorkspaceProviders>{children}</WorkspaceProviders>;
+  }
+
   await io();
   const displayName = await getDisplayName(user.id);
 
   return (
-    <AppShell name={displayName || user.email || "You"}>{children}</AppShell>
+    <WorkspaceProviders>
+      <AppShell name={displayName || user.email || "You"}>{children}</AppShell>
+    </WorkspaceProviders>
   );
 }
 

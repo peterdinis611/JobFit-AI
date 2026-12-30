@@ -173,11 +173,13 @@ async function consumeSharedRateLimit(
 }
 
 async function consumeSharedRateLimits(checks: RateLimitCheck[], now = Date.now()) {
-  let retryAfter = 0;
-  for (const check of checks) {
-    const result = await consumeSharedRateLimit(check.key, check.limit, check.windowMs, now);
-    if (!result.ok) retryAfter = Math.max(retryAfter, result.retryAfter);
-  }
+  const results = await Promise.all(
+    checks.map((check) => consumeSharedRateLimit(check.key, check.limit, check.windowMs, now)),
+  );
+  const retryAfter = results.reduce(
+    (max, result) => (result.ok ? max : Math.max(max, result.retryAfter)),
+    0,
+  );
   if (retryAfter > 0) {
     return { ok: false as const, remaining: 0, retryAfter };
   }

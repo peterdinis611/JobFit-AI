@@ -57,9 +57,18 @@ export default function AnalysisDetailPage({
         </div>
       }
     >
-      <AnalysisDetailContent params={params} />
+      <AuthenticatedAnalysisDetail params={params} />
     </Suspense>
   );
+}
+
+async function AuthenticatedAnalysisDetail({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requireUser();
+  return <AnalysisDetailContent params={params} />;
 }
 
 async function AnalysisDetailContent({

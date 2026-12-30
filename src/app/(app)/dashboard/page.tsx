@@ -17,6 +17,7 @@ import { getDashboardProfile, listAnalyses } from "@/server/db/queries";
 import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
+import { RouteShell } from "@/components/app/route-shell";
 import { appRouteFor } from "@/lib/app-routes";
 
 export const metadata: Metadata = privatePageMetadata({
@@ -25,6 +26,15 @@ export const metadata: Metadata = privatePageMetadata({
 });
 
 export default function DashboardPage() {
+  return (
+    <Suspense fallback={<RouteShell href="/dashboard" />}>
+      <AuthenticatedDashboard />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedDashboard() {
+  await requireUser();
   return (
     <PdfDropScope hint="Drop a PDF to save or replace your resume">
       <div className="grid gap-6">

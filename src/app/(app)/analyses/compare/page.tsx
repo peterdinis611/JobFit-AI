@@ -22,6 +22,33 @@ export default function CompareAnalysesPage({
   searchParams: Promise<{ left?: string; right?: string }>;
 }) {
   return (
+    <Suspense
+      fallback={
+        <div className="grid gap-6">
+          <PageHeader
+            title="Compare openings"
+            description="Read the score, keyword, and text differences between two saved comparisons."
+            crumbs={[
+              { href: "/analyses", label: "Analyses" },
+              { label: "Compare" },
+            ]}
+          />
+          <CompareFallback />
+        </div>
+      }
+    >
+      <AuthenticatedCompare searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedCompare({
+  searchParams,
+}: {
+  searchParams: Promise<{ left?: string; right?: string }>;
+}) {
+  await requireUser();
+  return (
     <div className="grid gap-6">
       <PageHeader
         title="Compare openings"

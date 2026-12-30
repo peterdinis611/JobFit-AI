@@ -24,6 +24,7 @@ import {
   listResumeRevisions,
 } from "@/server/db/queries";
 import { ResumeFallback } from "@/components/app/page-fallback";
+import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { appRouteFor } from "@/lib/app-routes";
 
@@ -33,6 +34,15 @@ export const metadata: Metadata = privatePageMetadata({
 });
 
 export default function ResumePage() {
+  return (
+    <Suspense fallback={<RouteShell href="/resume" />}>
+      <AuthenticatedResume />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedResume() {
+  await requireUser();
   return (
     <PdfDropScope hint="Drop a PDF onto the last resume form you used">
       <div className="grid gap-6">

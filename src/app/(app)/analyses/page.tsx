@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { listAnalyses } from "@/server/db/queries";
 import { AnalysesFallback } from "@/components/app/page-fallback";
+import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { appRouteFor } from "@/lib/app-routes";
 
@@ -16,6 +17,15 @@ export const metadata: Metadata = privatePageMetadata({
 });
 
 export default function AnalysesPage() {
+  return (
+    <Suspense fallback={<RouteShell href="/analyses" />}>
+      <AuthenticatedAnalyses />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedAnalyses() {
+  await requireUser();
   return (
     <div className="grid gap-6">
       <PageHeader
