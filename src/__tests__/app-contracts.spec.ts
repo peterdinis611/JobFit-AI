@@ -9,7 +9,7 @@ import {
 } from "@/lib/match/score";
 import { statusForPath } from "@/lib/http-status";
 
-describe("app smoke checks", () => {
+describe("app contract checks", () => {
   it("resolves all primary workspace routes and breadcrumbs", () => {
     for (const route of appNavRoutes) {
       expect(isAppNavHref(route.href)).toBe(true);

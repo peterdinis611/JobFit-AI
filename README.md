@@ -20,6 +20,16 @@ Dashboard for comparing a resume with a job opening. Next.js, Supabase, and AI.
 
 Variables live in `.env.example`. Secrets belong only in `.env.local`.
 
+## Tests
+
+```bash
+pnpm test:all
+pnpm test:smoke
+pnpm test:e2e
+```
+
+`pnpm test:smoke` checks the live app: public pages, auth forms, unsigned workspace redirects, status codes, closed APIs, and security headers. Start `pnpm dev` first, or let Playwright reuse the server on port 3000. Signed-in smoke needs `E2E_EMAIL` and `E2E_PASSWORD`.
+
 ## Accounts
 
 Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Returning accounts with a saved resume go to the dashboard. Each person sees only their own resume and analyses. The first dashboard visit starts a short workspace tour; Tour in the header plays it again.

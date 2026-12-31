@@ -8,6 +8,7 @@ const baseURL = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   testDir: ".",
+  testMatch: /.*\.spec\.ts/,
   fullyParallel: false,
   retries: 0,
   timeout: 45_000,
@@ -15,6 +16,12 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+  },
+  webServer: {
+    command: "npm run dev",
+    url: baseURL,
+    reuseExistingServer: true,
+    timeout: 120_000,
   },
   projects: [
     {

@@ -12,6 +12,7 @@
     "test:node": "tsx --test src/__tests__/*.test.ts",
     "test:all": "vitest run && tsx --test src/__tests__/*.test.ts",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "test:smoke": "tsx --test e2e/smoke.http.test.ts && playwright test -c e2e/playwright.config.ts e2e/smoke.spec.ts",
     "db:generate": "dotenv run -f .env.local -- drizzle-kit generate",
     "db:push": "dotenv run -f .env.local -- drizzle-kit push",
     "db:studio": "dotenv run -f .env.local -- drizzle-kit studio",
