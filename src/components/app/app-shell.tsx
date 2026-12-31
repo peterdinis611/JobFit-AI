@@ -34,7 +34,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { appNavRoutes, appNavTitle, isAppNavHref } from "@/lib/app-routes";
+import { appNavRoutes, appNavTitle, isWorkspacePendingHref } from "@/lib/app-routes";
 
 const icons = {
   "/dashboard": LayoutDashboard,
@@ -148,7 +148,7 @@ function AppHeader() {
 function AppMain({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { pending } = useNavIntent();
-  const showPending = Boolean(pending && pending !== pathname && isAppNavHref(pending));
+  const showPending = Boolean(pending && pending !== pathname && isWorkspacePendingHref(pending));
 
   return (
     <div
@@ -193,7 +193,7 @@ export function AppShell({
             </SidebarContent>
             <SidebarFooter className="gap-3">
               <Separator className="bg-sidebar-border" />
-              <div className="sidebar-account">
+              <div className="sidebar-account" data-tour="account">
                 <Avatar>
                   <AvatarFallback className="bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
                     {initials(name)}

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { isDatabaseConfigured } from "@/server/db";
 import { withUserScope, type UserDb } from "@/server/db/user-scope";
 import {
@@ -70,6 +70,15 @@ export type StoredAnalysis = AnalysisSummary & {
   appliedAt: string | null;
   resumeId: string | null;
   result: MatchResult;
+};
+
+export type AnalysisPageData = AnalysisSummary & {
+  notes: string;
+  appliedAt: string | null;
+  resumeId: string | null;
+  result: MatchResult;
+  hasSources: boolean;
+  otherId: string | null;
 };
 
 export type StoredResumeMeta = Omit<StoredResume, "text"> & {
@@ -712,6 +721,59 @@ export async function getAnalysis(userId: string, id: string) {
 
   const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
   return workspace.analyses.find((item) => item.id === id) ?? null;
+}
+
+export async function getAnalysisPage(userId: string, id: string): Promise<AnalysisPageData | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  if (isDatabaseConfigured()) {
+    return withUserDb(userId, async (db) => {
+      const [row] = await db
+        .select({
+          id: analyses.id,
+          jobTitle: analyses.jobTitle,
+          company: analyses.company,
+          jobUrl: analyses.jobUrl,
+          score: analyses.score,
+          verdict: analyses.verdict,
+          status: analyses.status,
+          notes: analyses.notes,
+          appliedAt: analyses.appliedAt,
+          resumeId: analyses.resumeId,
+          result: analyses.result,
+          createdAt: analyses.createdAt,
+          jobLen: sql<number>`length(${analyses.jobText})`,
+          cvLen: sql<number>`length(${analyses.cvText})`,
+        })
+        .from(analyses)
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+        .limit(1);
+      if (!row) return null;
+      const [other] = await db
+        .select({ id: analyses.id })
+        .from(analyses)
+        .where(and(eq(analyses.userId, userId), ne(analyses.id, id)))
+        .orderBy(desc(analyses.createdAt))
+        .limit(1);
+      return {
+        ...toSummary(row),
+        notes: row.notes,
+        appliedAt: row.appliedAt ? row.appliedAt.toISOString() : null,
+        resumeId: row.resumeId,
+        result: row.result,
+        hasSources: Number(row.jobLen) > 0 || Number(row.cvLen) > 0,
+        otherId: other?.id ?? null,
+      } satisfies AnalysisPageData;
+    });
+  }
+
+  const analysis = await getAnalysis(userId, id);
+  if (!analysis) return null;
+  const others = await listAnalyses(userId);
+  return {
+    ...analysis,
+    hasSources: Boolean(analysis.cvText || analysis.jobText),
+    otherId: others.find((item) => item.id !== analysis.id)?.id ?? null,
+  };
 }
 
 export async function saveResume(userId: string, resume: ResumeWrite) {

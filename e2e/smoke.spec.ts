@@ -15,9 +15,30 @@ const workspacePaths = [
 test.describe("jobfitAI browser smoke", () => {
   test("landing page loads the public offer", async ({ page }) => {
     await page.goto("/");
+    const tour = page.getByRole("dialog");
+    await tour.waitFor({ state: "visible", timeout: 8_000 }).catch(() => undefined);
+    if (await tour.isVisible()) {
+      await tour.getByRole("button", { name: "Close" }).click();
+    }
     await expect(page.getByRole("heading", { level: 1 })).toContainText("jobfitAI");
     await expect(page.getByText("Import a job link or paste an opening")).toBeVisible();
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Describe jobfitAI" })).toBeVisible();
+  });
+
+  test("landing tour describes the product", async ({ page }) => {
+    await page.goto("/");
+    const tour = page.getByRole("dialog", { name: "jobfitAI checks a resume against one opening" });
+    await expect(tour).toBeVisible();
+    await tour.getByRole("button", { name: "Close" }).click();
+    await expect(tour).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Describe jobfitAI" }).click();
+    await expect(page.getByRole("dialog", { name: "jobfitAI checks a resume against one opening" })).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Next" }).click();
+    await expect(page.getByRole("dialog", { name: "Start from the resume and the opening" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
   test("auth pages render usable forms", async ({ page }) => {

@@ -11,7 +11,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
-import { isAppNavHref } from "@/lib/app-routes";
+import { isWorkspacePendingHref } from "@/lib/app-routes";
 
 type NavIntentValue = {
   pending: string | null;
@@ -33,7 +33,7 @@ export function NavIntentProvider({ children }: { children: ReactNode }) {
   const begin = useCallback(
     (href: string) => {
       const next = pathOnly(href);
-      if (!isAppNavHref(next) || next === pathname) return;
+      if (!isWorkspacePendingHref(next) || next === pathname) return;
       flushSync(() => setPending(next));
     },
     [pathname],

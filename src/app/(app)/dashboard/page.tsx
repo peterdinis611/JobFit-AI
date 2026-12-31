@@ -20,6 +20,7 @@ import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { appRouteFor } from "@/lib/app-routes";
+import { EveCoach } from "@/components/eve/eve-coach";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Dashboard",
@@ -175,7 +176,10 @@ async function DashboardContent() {
       </div>
 
       {stats.latest ? (
-        <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:flex-row md:items-end md:justify-between">
+        <article
+          className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:flex-row md:items-end md:justify-between"
+          data-tour="latest"
+        >
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm text-muted-foreground">Latest opening</p>
@@ -225,13 +229,20 @@ async function DashboardContent() {
           </div>
         </article>
       ) : (
-        <div className="rounded-2xl border border-dashed border-border px-5 py-6">
+        <div className="rounded-2xl border border-dashed border-border px-5 py-6" data-tour="latest">
           <p className="font-medium">No analysis yet</p>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
             After the first comparison, the latest fit appears here and you can open it.
           </p>
         </div>
       )}
+
+      <EveCoach
+        page="dashboard"
+        analysisId={stats.latest?.id}
+        hasResume={hasResume}
+        hasAnalysis={Boolean(stats.latest)}
+      />
 
       {recent.length > 0 ? (
         <section className="overflow-hidden rounded-2xl border border-border bg-card">

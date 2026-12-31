@@ -33,7 +33,7 @@ async function AuthenticatedAnalyses() {
         description={appRouteFor("/analyses")!.description}
         crumbs={[...appRouteFor("/analyses")!.crumbs]}
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" data-tour="analyses-actions">
             <Button asChild variant="outline" className="h-10">
               <Link href="/analyses/compare" prefetch={true}>
                 Compare two

@@ -7,6 +7,7 @@ import {
   LandingSessionHeader,
   LandingSessionSearch,
 } from "@/components/landing/landing-session";
+import { LandingTour } from "@/components/app/product-tour";
 import { JsonLd } from "@/components/seo/json-ld";
 import { homeJsonLd, publicPageMetadata } from "@/lib/seo";
 import { siteDescription, siteTitle } from "@/lib/site";
@@ -35,7 +36,7 @@ export default function HomePage() {
         </Suspense>
 
         <main id="content" tabIndex={-1} className="outline-none">
-          <section className="landing-hero">
+          <section className="landing-hero" data-tour="landing-hero">
             <div className="landing-hero-copy">
               <h1 className="landing-enter">
                 Check if your resume
@@ -59,7 +60,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="how" className="landing-how">
+          <section id="how" className="landing-how" data-tour="landing-how">
             <article className="landing-enter landing-enter-4">
               <p>01</p>
               <h2>Save the resume</h2>
@@ -77,7 +78,7 @@ export default function HomePage() {
             </article>
           </section>
 
-          <section id="sample" className="landing-sample">
+          <section id="sample" className="landing-sample" data-tour="landing-sample">
             <article className="landing-enter landing-enter-5">
               <header>
                 <p>Uploaded resume</p>
@@ -119,6 +120,7 @@ export default function HomePage() {
           <p>2026</p>
         </footer>
       </div>
+      <LandingTour />
     </div>
   );
 }

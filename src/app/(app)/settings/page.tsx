@@ -48,7 +48,7 @@ async function SettingsContent() {
 
   return (
     <div className="grid gap-6">
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="rounded-2xl border border-border bg-card p-5" data-tour="settings-account">
         <h2 className="text-base font-semibold tracking-[-0.03em]">Account</h2>
         <div className="mt-4">
           <AccountSettingsForm
@@ -57,13 +57,13 @@ async function SettingsContent() {
           />
         </div>
       </section>
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="rounded-2xl border border-border bg-card p-5" data-tour="settings-password">
         <h2 className="text-base font-semibold tracking-[-0.03em]">Password</h2>
         <div className="mt-4">
           <PasswordSettingsForm />
         </div>
       </section>
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="rounded-2xl border border-border bg-card p-5" data-tour="settings-delete">
         <h2 className="text-base font-semibold tracking-[-0.03em]">Delete workspace</h2>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           This removes saved resumes, analyses, and the signed-in session from this app.

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { appNavRoutes, appNavTitle, appRouteFor, isAppNavHref } from "@/lib/app-routes";
+import {
+  appNavRoutes,
+  appNavTitle,
+  appRouteFor,
+  isAppNavHref,
+  isWorkspacePendingHref,
+} from "@/lib/app-routes";
 import { formatWhen } from "@/lib/format-date";
 import {
   matchSchema,
@@ -20,6 +26,9 @@ describe("app contract checks", () => {
     expect(isAppNavHref("/unknown-route")).toBe(false);
     expect(appRouteFor("/unknown-route")).toBeNull();
     expect(appNavTitle("/analyses/123")).toBe("Analyses");
+    expect(isWorkspacePendingHref("/analyses/a7e9781a-72da-4e0b-9e79-dc96fcd4c42f")).toBe(true);
+    expect(isWorkspacePendingHref("/analyses/compare")).toBe(true);
+    expect(isWorkspacePendingHref("/sign-in")).toBe(false);
   });
 
   it("maps HTTP status pages accurately", () => {

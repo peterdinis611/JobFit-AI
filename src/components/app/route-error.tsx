@@ -48,14 +48,14 @@ export function RouteError({
     <>
       <Button
         type="button"
-        className="h-11"
+        className="h-11 px-4"
         disabled={pending}
         onClick={() => startTransition(() => retry())}
       >
         {pending ? <Spinner /> : null}
         {pending ? "Retrying…" : timedOut ? "Retry request" : "Try again"}
       </Button>
-      <Button asChild variant="outline" className="h-11">
+      <Button asChild variant="outline" className="h-11 px-4">
         <Link href={homeHref} prefetch={true}>
           {homeLabel}
         </Link>

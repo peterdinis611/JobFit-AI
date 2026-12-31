@@ -26,7 +26,7 @@ export async function LandingSessionSearch() {
 function LandingSearch({ startHref }: { startHref: string }) {
   return (
     <>
-      <div className="landing-search landing-enter landing-enter-4">
+      <div className="landing-search landing-enter landing-enter-4" data-tour="landing-search">
         <Link href={startHref} prefetch={true} className="landing-search-field">
           <span>Resume</span>
           <small>Upload a PDF resume</small>

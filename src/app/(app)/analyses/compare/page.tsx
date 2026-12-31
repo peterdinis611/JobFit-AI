@@ -85,7 +85,10 @@ async function CompareContent({
 
   if (analyses.length < 2) {
     return (
-      <div className="rounded-2xl border border-dashed border-border px-5 py-10 text-center">
+      <div
+        className="rounded-2xl border border-dashed border-border px-5 py-10 text-center"
+        data-tour="compare-main"
+      >
         <p className="font-medium">Need two openings</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           Check another job opening first. Then this page can place the two results next to each other.
@@ -113,8 +116,12 @@ async function CompareContent({
 
   return (
     <div className="grid gap-6">
-      <ComparePicker analyses={analyses} leftId={leftAnalysis.id} rightId={rightAnalysis.id} />
-      <CompareBoard left={leftAnalysis} right={rightAnalysis} />
+      <div data-tour="compare-picker">
+        <ComparePicker analyses={analyses} leftId={leftAnalysis.id} rightId={rightAnalysis.id} />
+      </div>
+      <div data-tour="compare-main">
+        <CompareBoard left={leftAnalysis} right={rightAnalysis} />
+      </div>
     </div>
   );
 }

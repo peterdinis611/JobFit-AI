@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { type AuthFn, localDev, vercelOidc } from "eve/channels/auth";
+import { type AuthFn, UnauthenticatedError, localDev, vercelOidc } from "eve/channels/auth";
 import { eveChannel } from "eve/channels/eve";
 
 function cookieJar(request: Request) {
@@ -32,7 +32,15 @@ const supabaseSession: AuthFn<Request> = async (request) => {
     },
   });
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
+  if (!data.user) {
+    if (request.headers.get("origin")) {
+      throw new UnauthenticatedError({
+        code: "authentication_required",
+        message: "Sign in to continue.",
+      });
+    }
+    return null;
+  }
   return {
     authenticator: "supabase",
     principalId: data.user.id,

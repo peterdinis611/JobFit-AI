@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { actionClient } from "@/lib/safe-action";
 import { confirmationRedirectUrl, authError, safeAuthNext } from "@/lib/auth-email";
@@ -130,7 +131,8 @@ export const resendConfirmationAction = actionClient
 export const signOutAction = actionClient.action(async () => {
   const supabase = await createServerSupabase();
   if (supabase) await supabase.auth.signOut();
-  redirect("/");
+  revalidatePath("/", "layout");
+  redirect("/", RedirectType.replace);
 });
 
 export const requestPasswordResetAction = actionClient

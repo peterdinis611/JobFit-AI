@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { LandingTourButton } from "@/components/app/product-tour";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -96,10 +97,12 @@ export function LandingHeader({
           )}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <LandingTourButton />
           <ThemeToggle className="rounded-xl border border-border bg-card text-foreground" />
           <Link
             href={accountHref}
             prefetch={true}
+            data-tour="landing-account"
             className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-[15px] font-medium text-primary-foreground no-underline transition-colors hover:bg-[var(--primary-deep)] focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
           >
             {accountLabel}

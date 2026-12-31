@@ -336,7 +336,10 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border px-5 py-10 text-center">
+      <div
+        className="rounded-2xl border border-dashed border-border px-5 py-10 text-center"
+        data-tour="analyses-main"
+      >
         <p className="font-medium">No openings checked yet</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           Save a resume PDF and check the first job opening. Scores and diffs stay here.
@@ -351,10 +354,10 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-tour="analyses-main">
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3">
-          <div className="relative max-w-md">
+        <div className="flex flex-col gap-3" data-tour="analyses-filters">
+          <div className="relative max-w-md" data-tour="analyses-search">
             <Input
               ref={searchRef}
               value={query}

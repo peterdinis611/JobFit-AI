@@ -28,6 +28,7 @@ import { ResumeFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { appRouteFor } from "@/lib/app-routes";
+import { EveCoach } from "@/components/eve/eve-coach";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Resume",
@@ -92,7 +93,10 @@ async function ResumeContent() {
     <div className="grid gap-6">
       {resume && insight ? (
         <>
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4">
+          <div
+            className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
+            data-tour="resume-stats"
+          >
             <StatCard label="Words" value={String(insight.words)} />
             <StatCard label="Skills found" value={String(insight.skills.length)} />
             <StatCard
@@ -121,16 +125,23 @@ async function ResumeContent() {
           ) : null}
 
           {resume.hasFile ? (
-            <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title="Resume PDF" />
+            <div data-tour="resume-pdf">
+              <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title="Resume PDF" />
+            </div>
           ) : null}
 
-          <ResumeLibrary
-            resumes={profile.resumes}
-            activeId={resume.id}
-            revisions={revisions}
-          />
+          <div data-tour="resume-library">
+            <ResumeLibrary
+              resumes={profile.resumes}
+              activeId={resume.id}
+              revisions={revisions}
+            />
+          </div>
 
-          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+          <section
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
+            data-tour="resume-delete"
+          >
             <div>
               <h2 className="text-base font-semibold tracking-[-0.03em]">Your resume data</h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -151,6 +162,13 @@ async function ResumeContent() {
           />
 
           <ResumeInsightPanel insight={insight} />
+
+          <EveCoach
+            page="resume"
+            analysisId={latest?.id}
+            hasResume
+            hasAnalysis={Boolean(latest)}
+          />
 
           <ResumeTextPanel
             label={resume.label}
@@ -217,7 +235,7 @@ async function ResumeContent() {
         </>
       ) : null}
 
-      <article className="overflow-hidden rounded-2xl border border-border bg-card">
+      <article className="overflow-hidden rounded-2xl border border-border bg-card" data-tour="resume-upload">
         <header className="border-b border-border px-5 py-4">
           <h2 className="text-base font-semibold tracking-[-0.03em]">
             {resume ? "Replace this resume" : "Add your resume"}
@@ -238,7 +256,7 @@ async function ResumeContent() {
       </article>
 
       {resume ? (
-        <article className="overflow-hidden rounded-2xl border border-border bg-card">
+        <article className="overflow-hidden rounded-2xl border border-border bg-card" data-tour="resume-new">
           <header className="border-b border-border px-5 py-4">
             <h2 className="text-base font-semibold tracking-[-0.03em]">Add another version</h2>
             <p className="mt-1 text-sm text-muted-foreground">

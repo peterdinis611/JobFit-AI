@@ -113,7 +113,7 @@ async function OnboardingContent() {
                   <ResumeForm after="onboarding" dropLabel="Drop a PDF to save your resume" />
                 </>
               )}
-              <p className="onboarding-skip">
+              <p className="onboarding-skip" data-tour="onboarding-skip">
                 <Link href="/dashboard" prefetch={true}>
                   Skip for now
                 </Link>

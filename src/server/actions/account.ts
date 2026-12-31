@@ -1,6 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { authAction } from "@/lib/safe-action";
 import { authError } from "@/lib/auth-email";
@@ -63,5 +64,6 @@ export const deleteAccountAction = authAction.action(async ({ ctx }) => {
   await deleteWorkspace(ctx.user.id);
   const supabase = await createServerSupabase();
   if (supabase) await supabase.auth.signOut();
-  redirect("/");
+  revalidatePath("/", "layout");
+  redirect("/", RedirectType.replace);
 });

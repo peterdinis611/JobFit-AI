@@ -1,22 +1,30 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { DriveStep, Driver } from "driver.js";
 import {
+  FULL_TOUR_EVENT,
+  LANDING_TOUR_EVENT,
+  LANDING_TOUR_KEY,
   ONBOARDING_TOUR_EVENT,
   ONBOARDING_TOUR_KEY,
+  PAGE_TOUR_EVENT,
   WORKSPACE_TOUR_EVENT,
-  WORKSPACE_TOUR_KEY,
+  clearFullTourChapter,
   consumeTourPending,
-  dashboardTourSteps,
+  fullTourChapterForPath,
   hasCompletedTour,
   hasTourPending,
+  isTourTargetVisible,
+  landingTourSteps,
+  markFullTourChapter,
   markTourComplete,
-  markTourPending,
   onboardingTourSteps,
+  readFullTourChapter,
+  tourSpecForPath,
   visibleTourSteps,
+  type FullTourChapter,
   type TourStepDef,
 } from "@/lib/workspace-tour";
 import { Button } from "@/components/ui/button";
@@ -42,24 +50,37 @@ function toDriveSteps(steps: TourStepDef[]): DriveStep[] {
   }));
 }
 
-async function waitForSelector(selector: string, timeoutMs = 4000) {
+async function waitForSelector(selector: string, timeoutMs = 8000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    if (document.querySelector(selector)) return;
+    if (isTourTargetVisible(selector) || document.querySelector(selector)) return;
     await new Promise((resolve) => window.setTimeout(resolve, 80));
   }
 }
 
-async function startTour(
-  steps: TourStepDef[],
-  storageKey: string,
-  driverRef: { current: Driver | null },
-) {
+async function startTour({
+  steps,
+  storageKey,
+  driverRef,
+  doneBtnText = "Done",
+  nextPath,
+  nextChapter,
+  router,
+}: {
+  steps: TourStepDef[];
+  storageKey: string;
+  driverRef: { current: Driver | null };
+  doneBtnText?: string;
+  nextPath?: string;
+  nextChapter?: FullTourChapter;
+  router?: ReturnType<typeof useRouter>;
+}) {
   const visible = visibleTourSteps(steps);
   if (visible.length === 0) return;
 
   const { driver } = await import("driver.js");
   driverRef.current?.destroy();
+  const continues = Boolean(nextPath && router);
   const tour = driver({
     animate: !prefersReducedMotion(),
     duration: 280,
@@ -74,13 +95,25 @@ async function startTour(
     progressText: "{{current}} of {{total}}",
     nextBtnText: "Next",
     prevBtnText: "Back",
-    doneBtnText: "Done",
+    doneBtnText: continues ? doneBtnText : "Done",
     popoverClass: "jobfit-tour",
     disableActiveInteraction: true,
     steps: toDriveSteps(visible),
+    onNextClick: (_element, _step, opts) => {
+      if (continues && opts.driver.isLastStep() && nextPath && router) {
+        if (nextChapter) markFullTourChapter(nextChapter);
+        else clearFullTourChapter();
+        markTourComplete(storageKey);
+        opts.driver.destroy();
+        router.push(nextPath);
+        return;
+      }
+      opts.driver.moveNext();
+    },
     onDestroyed: (_element, _step, opts) => {
       if (opts.reason && opts.reason !== "api" && opts.reason !== "replaced") {
         markTourComplete(storageKey);
+        clearFullTourChapter();
       }
       driverRef.current = null;
     },
@@ -91,35 +124,111 @@ async function startTour(
 
 export function WorkspaceTour() {
   const pathname = usePathname();
+  const router = useRouter();
+  const driverRef = useRef<Driver | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function startCurrent(force: boolean, full: boolean) {
+      const spec = tourSpecForPath(pathname);
+      if (!spec) return;
+
+      const chapter = fullTourChapterForPath(pathname);
+      const pendingChapter = readFullTourChapter();
+      const runningFull = Boolean(full || (chapter && pendingChapter === chapter.id));
+      const pending = hasTourPending();
+
+      if (!runningFull && !force && !pending && hasCompletedTour(spec.key)) return;
+
+      await waitForSelector(spec.waitFor);
+      if (cancelled) return;
+      if (pending) consumeTourPending();
+
+      if (runningFull && chapter) {
+        markFullTourChapter(chapter.id);
+        await startTour({
+          steps: chapter.steps,
+          storageKey: chapter.key,
+          driverRef,
+          doneBtnText: chapter.nextPath === "/dashboard" ? "Back to dashboard" : "Continue",
+          nextPath: chapter.nextPath,
+          nextChapter: chapter.nextChapter,
+          router,
+        });
+        return;
+      }
+
+      await startTour({
+        steps: spec.steps,
+        storageKey: spec.key,
+        driverRef,
+      });
+    }
+
+    function onReplay() {
+      void startCurrent(true, false);
+    }
+
+    function onFull() {
+      if (pathname !== "/dashboard") {
+        markFullTourChapter("dashboard");
+        router.push("/dashboard");
+        return;
+      }
+      markFullTourChapter("dashboard");
+      void startCurrent(true, true);
+    }
+
+    window.addEventListener(WORKSPACE_TOUR_EVENT, onReplay);
+    window.addEventListener(PAGE_TOUR_EVENT, onReplay);
+    window.addEventListener(FULL_TOUR_EVENT, onFull);
+    void startCurrent(false, false);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener(WORKSPACE_TOUR_EVENT, onReplay);
+      window.removeEventListener(PAGE_TOUR_EVENT, onReplay);
+      window.removeEventListener(FULL_TOUR_EVENT, onFull);
+      driverRef.current?.destroy();
+      driverRef.current = null;
+    };
+  }, [pathname, router]);
+
+  return null;
+}
+
+export function LandingTour() {
   const driverRef = useRef<Driver | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     async function maybeStart(force: boolean) {
-      if (pathname !== "/dashboard") return;
-      const pending = hasTourPending();
-      if (!force && !pending && hasCompletedTour(WORKSPACE_TOUR_KEY)) return;
-      await waitForSelector("[data-tour='job']");
+      if (!force && hasCompletedTour(LANDING_TOUR_KEY)) return;
+      await waitForSelector("[data-tour='landing-hero']");
       if (cancelled) return;
-      if (pending) consumeTourPending();
-      await startTour(dashboardTourSteps, WORKSPACE_TOUR_KEY, driverRef);
+      await startTour({
+        steps: landingTourSteps,
+        storageKey: LANDING_TOUR_KEY,
+        driverRef,
+      });
     }
 
     function onReplay() {
       void maybeStart(true);
     }
 
-    window.addEventListener(WORKSPACE_TOUR_EVENT, onReplay);
+    window.addEventListener(LANDING_TOUR_EVENT, onReplay);
     void maybeStart(false);
 
     return () => {
       cancelled = true;
-      window.removeEventListener(WORKSPACE_TOUR_EVENT, onReplay);
+      window.removeEventListener(LANDING_TOUR_EVENT, onReplay);
       driverRef.current?.destroy();
       driverRef.current = null;
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 }
@@ -134,7 +243,11 @@ export function OnboardingTour() {
       if (!force && hasCompletedTour(ONBOARDING_TOUR_KEY)) return;
       await waitForSelector("[data-tour='onboarding-panel']");
       if (cancelled) return;
-      await startTour(onboardingTourSteps, ONBOARDING_TOUR_KEY, driverRef);
+      await startTour({
+        steps: onboardingTourSteps,
+        storageKey: ONBOARDING_TOUR_KEY,
+        driverRef,
+      });
     }
 
     function onReplay() {
@@ -158,27 +271,7 @@ export function OnboardingTour() {
 export function TourButton({ className }: { className?: string }) {
   const pathname = usePathname();
   const classes = className ?? "h-9 gap-2 px-2 text-muted-foreground";
-
-  if (pathname !== "/dashboard") {
-    return (
-      <Button asChild variant="ghost" className={classes}>
-        <Link
-          href="/dashboard"
-          prefetch={true}
-          aria-label="Replay workspace tour"
-          onClick={() => {
-            markTourPending();
-          }}
-          onNavigate={() => {
-            markTourPending();
-          }}
-        >
-          <Map />
-          <span className="hidden sm:inline">Tour</span>
-        </Link>
-      </Button>
-    );
-  }
+  const onDashboard = pathname === "/dashboard";
 
   return (
     <Button
@@ -186,9 +279,26 @@ export function TourButton({ className }: { className?: string }) {
       variant="ghost"
       className={classes}
       onClick={() => {
-        window.dispatchEvent(new Event(WORKSPACE_TOUR_EVENT));
+        window.dispatchEvent(new Event(onDashboard ? FULL_TOUR_EVENT : PAGE_TOUR_EVENT));
       }}
-      aria-label="Replay workspace tour"
+      aria-label={onDashboard ? "Walk through the workspace" : "Describe this page"}
+    >
+      <Map />
+      <span className="hidden sm:inline">Tour</span>
+    </Button>
+  );
+}
+
+export function LandingTourButton() {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      className="h-11 rounded-xl border border-border bg-card px-3 text-foreground"
+      onClick={() => {
+        window.dispatchEvent(new Event(LANDING_TOUR_EVENT));
+      }}
+      aria-label="Describe jobfitAI"
     >
       <Map />
       <span className="hidden sm:inline">Tour</span>

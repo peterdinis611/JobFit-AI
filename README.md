@@ -1,24 +1,123 @@
-# JobFit-AI
+# jobfitAI
 
-Dashboard for comparing a resume with a job opening. Next.js, Supabase, and AI.
+jobfitAI compares a saved resume with a job opening and tells you whether they fit before you apply. The workspace keeps the score, gaps, resume edits, and a cover letter for each opening.
+
+![jobfitAI landing page](docs/screenshots/landing.png)
+
+## Screenshots
+
+### Landing
+
+The public page explains the three steps: save a resume, import or paste an opening, then read the fit. The sample on this page is not a real resume.
+
+![Full landing page with the sample fit](docs/screenshots/landing-full.png)
+
+Light and dark themes use the same layout. The theme control sits in the header.
+
+![Landing page in dark mode](docs/screenshots/landing-dark.png)
+
+On a smaller screen the same page stacks the resume and opening fields, and the menu opens as a full sheet.
+
+![Landing page on a phone](docs/screenshots/landing-mobile.png)
+
+![Mobile menu](docs/screenshots/landing-mobile-menu.png)
+
+### Accounts
+
+Sign in, create an account, or request a reset link. After sign-out the app returns to the home page.
+
+![Sign in](docs/screenshots/sign-in.png)
+
+![Create account](docs/screenshots/sign-up.png)
+
+![Forgot password](docs/screenshots/forgot-password.png)
+
+### Status pages
+
+Missing pages, rate limits, and server errors use the same card. Each one can retry or go back home.
+
+![Not found](docs/screenshots/not-found.png)
+
+![Too many requests](docs/screenshots/too-many-requests.png)
+
+![Server error](docs/screenshots/server-error.png)
+
+![Server error in dark mode](docs/screenshots/server-error-dark.png)
 
 ## What it does
 
-- Upload a resume as PDF, DOCX, TXT, or paste the text.
-- Import a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz, or paste a job opening.
-- Get a fit score, verdict, gaps, resume edits, and a cover letter.
-- Keep the history, filter it, and delete old analyses.
+- Save a PDF resume, keep more than one version, preview the file, and restore an earlier save.
+- Import a public job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz, or paste the opening.
+- Get a fit score, verdict (`Fits` / `Partial fit` / `Does not fit`), gaps, missing keywords, resume edits, and a cover letter.
+- Ask the coach on the dashboard, resume, or analysis page what to improve. The answer uses that account's resume and saved analysis.
+- Search, filter, compare, export, and delete analyses.
+- Track application status, notes, and the date you applied.
+- Remove the saved resume and job text from one analysis, or delete the whole result.
+
+Only a PDF is accepted, up to 4 MB. Other file types are rejected before save.
+
+## Workspace
+
+| Path | What it is for |
+| --- | --- |
+| `/` | Public landing page |
+| `/sign-up`, `/sign-in` | Create an account or sign in |
+| `/onboarding` | Save the first resume and check the first opening |
+| `/dashboard` | Upload or replace the resume, import an opening, run the comparison |
+| `/resume` | Preview the PDF, inspect the text, manage versions |
+| `/analyses` | History, search, filters, compare, delete |
+| `/analyses/[id]` | One saved result, coach, PDF, tracking |
+| `/settings` | Name, email, password, delete the workspace |
+
+Unsigned visits to workspace pages go to sign-in. Each account sees only its own resume and analyses.
+
+The first dashboard visit starts a workspace tour. **Tour** in the header plays it again. The landing page has its own short tour.
+
+## Stack
+
+- Next.js 16 App Router, React 19, TypeScript
+- Supabase Auth and a private Storage bucket for resume PDFs
+- Postgres through Drizzle when `DATABASE_URL` is set
+- AI match through the Vercel AI Gateway, with a local comparison if the model call fails
+- Eve coach for ranked resume advice
+- Vitest, Node test runner, and Playwright
 
 ## Run
 
-1. Add the Supabase keys to `.env.local`.
+1. Copy `.env.example` to `.env.local` and add the Supabase keys.
 2. If you have `DATABASE_URL`, run `pnpm db:push`. Without it, resumes and analyses stay in local `.data/fits`.
-3. In Supabase Auth, set Site URL to `http://localhost:3000` and add `http://localhost:3000/**` plus `http://localhost:3000/auth/callback` to Redirect URLs.
-4. Built-in Supabase mail only sends to team addresses, and only a couple of messages an hour. For real delivery, add custom SMTP under Authentication.
-5. Paste `emails/confirm-signup.html` into the Confirm signup template, and `emails/reset-password.html` into Reset password. Preview them at `/email-preview`.
-6. `pnpm dev`
+3. Create a private Supabase Storage bucket named `jobfitaibucket`, or set `SUPABASE_RESUME_BUCKET`. Resume files are stored as `{userId}/{resumeId}.pdf`.
+4. In Supabase Auth, set Site URL to `http://localhost:3000` and add `http://localhost:3000/**` plus `http://localhost:3000/auth/callback` to Redirect URLs.
+5. Built-in Supabase mail only sends to team addresses, and only a couple of messages an hour. For real delivery, add custom SMTP under Authentication.
+6. Paste `emails/confirm-signup.html` into the Confirm signup template, and `emails/reset-password.html` into Reset password. Preview them at `/email-preview`.
+7. Start the app:
+
+```bash
+pnpm dev
+```
+
+The app listens on [http://localhost:3000](http://localhost:3000). `pnpm eve:dev` starts the coach alone when you need it outside Next.js.
+
+## Environment
 
 Variables live in `.env.example`. Secrets belong only in `.env.local`.
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public Supabase key |
+| `SUPABASE_RESUME_BUCKET` | Private PDF bucket, default `jobfitaibucket` |
+| `DATABASE_URL` | Pooled Postgres URL |
+| `AI_GATEWAY_API_KEY` | Needed only when Vercel OIDC is not available locally |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL, sitemap, and auth emails |
+| `E2E_EMAIL`, `E2E_PASSWORD` | Optional signed-in Playwright flow |
+| `TRUST_PROXY` | Set to `1` only when a reverse proxy overwrites forwarded IP headers |
+
+## Accounts
+
+Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Returning accounts with a saved resume go to the dashboard.
+
+Each person sees only their own resume, files, and analyses. Sign out returns to the home page.
 
 ## Tests
 
@@ -28,8 +127,28 @@ pnpm test:smoke
 pnpm test:e2e
 ```
 
-`pnpm test:smoke` checks the live app: public pages, auth forms, unsigned workspace redirects, status codes, closed APIs, and security headers. Start `pnpm dev` first, or let Playwright reuse the server on port 3000. Signed-in smoke needs `E2E_EMAIL` and `E2E_PASSWORD`.
+`pnpm test:all` runs Vitest and the Node tests. `pnpm test:smoke` checks the live app: public pages, auth forms, unsigned workspace redirects, status codes, closed APIs, and security headers. Start `pnpm dev` first, or let Playwright reuse the server on port 3000. Signed-in smoke needs `E2E_EMAIL` and `E2E_PASSWORD`.
 
-## Accounts
+```bash
+pnpm lint
+pnpm build
+```
 
-Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Returning accounts with a saved resume go to the dashboard. Each person sees only their own resume and analyses. The first dashboard visit starts a short workspace tour; Tour in the header plays it again.
+## Project layout
+
+```text
+src/app/                 routes, status pages, APIs
+src/components/          landing, workspace, analysis, resume, coach
+src/lib/                 match, job import, resume checks, auth helpers
+src/server/              database access and server actions
+agent/                   Eve coach instructions, tools, and skill
+emails/                  Supabase auth templates
+docs/screenshots/        README images
+e2e/                     Playwright and HTTP smoke tests
+```
+
+## Data and privacy
+
+Resume PDFs stay in the private bucket under the signed-in user's folder. Analysis text and scores stay in that user's workspace. Job import accepts only HTTPS links from the allowed boards, follows redirects that stay on those hosts, and rejects private network addresses.
+
+Do not commit `.env.local`, resume files, or exported analyses.

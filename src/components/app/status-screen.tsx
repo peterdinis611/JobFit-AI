@@ -25,29 +25,31 @@ export function StatusScreen({
 }) {
   return (
     <div className="miss-screen grid min-h-svh place-items-center px-4 py-10">
-      <div className="miss-panel miss-card w-full max-w-lg p-6 md:p-8">
+      <div className="miss-panel miss-card miss-stage w-full max-w-xl">
         <span className="miss-scan" aria-hidden />
-        <div className="miss-rise">
+        <div className="miss-stage-top miss-rise">
           <BrandMark />
+          <p className="miss-code miss-stamp">{code}</p>
         </div>
-        <p className="miss-code miss-stamp mt-8">{code}</p>
-        <div className="miss-mark miss-rise miss-rise-2" aria-hidden>
-          <span />
-          <span />
-          <span />
+        <div className="miss-stage-body">
+          <div className="miss-mark miss-rise miss-rise-2" aria-hidden>
+            <span />
+            <span />
+            <span />
+          </div>
+          <h1 className="miss-rise miss-rise-3">{title}</h1>
+          <p className="miss-rise miss-rise-4">{description}</p>
+          {digest ? (
+            <p className="miss-digest miss-rise miss-rise-4">Reference {digest}</p>
+          ) : null}
         </div>
-        <h1 className="miss-rise miss-rise-3 mt-2 text-3xl font-semibold tracking-[-0.04em]">{title}</h1>
-        <p className="miss-rise miss-rise-4 mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
-        {digest ? (
-          <p className="miss-rise miss-rise-4 mt-3 text-xs text-muted-foreground">Reference {digest}</p>
-        ) : null}
-        <div className="miss-rise miss-rise-5 mt-6 flex flex-wrap gap-3">
+        <div className="miss-stage-actions miss-rise miss-rise-5">
           {action}
           {showHomeLink ? (
             <Link
               href={homeHref}
               prefetch={prefetchHome}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium"
+              className="miss-home-link"
             >
               {homeLabel}
             </Link>

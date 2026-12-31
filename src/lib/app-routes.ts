@@ -44,6 +44,11 @@ export function isAppNavHref(href: string): href is AppNavHref {
   return appNavRoutes.some((route) => route.href === href);
 }
 
+export function isWorkspacePendingHref(href: string) {
+  if (isAppNavHref(href)) return true;
+  return href === "/analyses/compare" || href.startsWith("/analyses/");
+}
+
 export function appRouteFor(href: string) {
   return appNavRoutes.find((route) => route.href === href) ?? null;
 }

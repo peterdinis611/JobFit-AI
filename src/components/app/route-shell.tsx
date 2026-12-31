@@ -2,14 +2,63 @@ import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import {
   AnalysesFallback,
+  AnalysisDetailFallback,
+  CompareFallback,
   DashboardFallback,
   ResumeFallback,
   SettingsFallback,
 } from "@/components/app/page-fallback";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { appRouteFor, type AppNavHref } from "@/lib/app-routes";
 
 export function RouteShell({ href }: { href: AppNavHref | string }) {
+  if (href === "/analyses/compare") {
+    return (
+      <div className="grid gap-6">
+        <PageHeader
+          title="Compare openings"
+          description="Read the score, keyword, and text differences between two saved comparisons."
+          crumbs={[
+            { href: "/analyses", label: "Analyses" },
+            { label: "Compare" },
+          ]}
+        />
+        <CompareFallback />
+      </div>
+    );
+  }
+
+  if (href.startsWith("/analyses/")) {
+    return (
+      <div className="grid gap-6">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/analyses" prefetch={true}>
+                  Analyses
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Opening</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <AnalysisDetailFallback />
+      </div>
+    );
+  }
+
   const route = appRouteFor(href);
   if (!route) return null;
 

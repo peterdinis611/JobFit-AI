@@ -37,6 +37,11 @@ async function signIn(page: import("@playwright/test").Page) {
 
 test("landing explains job import or paste", async ({ page }) => {
   await page.goto("/");
+  const tour = page.getByRole("dialog");
+  await tour.waitFor({ state: "visible", timeout: 8_000 }).catch(() => undefined);
+  if (await tour.isVisible()) {
+    await tour.getByRole("button", { name: "Close" }).click();
+  }
   await expect(page.getByRole("heading", { level: 1 })).toContainText("jobfitAI");
   await expect(page.getByText("Import a job link or paste an opening")).toBeVisible();
   const csp = (await page.request.get("/")).headers()["content-security-policy"] ?? "";

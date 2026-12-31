@@ -11,12 +11,25 @@ import {
 import { guardFormAction } from "@/lib/form/guard-action";
 import { clearQueuedToast, queueToast, toast } from "@/lib/toast";
 
+function leaveForHome() {
+  window.location.replace("/");
+}
+
 async function signOutFormAction() {
   queueToast("success", "Signed out.");
   try {
-    await signOutAction();
+    const result = await signOutAction();
+    if (result?.serverError) {
+      clearQueuedToast();
+      toast.error(result.serverError);
+      return;
+    }
+    leaveForHome();
   } catch (error) {
-    if (isNextControlFlowError(error)) throw error;
+    if (isNextControlFlowError(error)) {
+      leaveForHome();
+      return;
+    }
     clearQueuedToast();
     toast.error(isConnectionError(error) ? CONNECTION_TIMEOUT_MESSAGE : "Sign out failed. Try again.");
   }

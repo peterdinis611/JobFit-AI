@@ -21,8 +21,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
 import { applicationStatusLabel } from "@/lib/application-status";
-import { getAnalysis, listAnalyses } from "@/server/db/queries";
+import { getAnalysisPage } from "@/server/db/queries";
 import { AnalysisDetailFallback } from "@/components/app/page-fallback";
+import { EveCoach } from "@/components/eve/eve-coach";
 import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = privatePageMetadata({
@@ -79,13 +80,10 @@ async function AnalysisDetailContent({
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const [analysis, analyses] = await Promise.all([
-    getAnalysis(user.id, id),
-    listAnalyses(user.id),
-  ]);
+  const analysis = await getAnalysisPage(user.id, id);
   if (!analysis) notFound();
   const result = analysis.result;
-  const other = analyses.find((item) => item.id !== analysis.id);
+  const otherId = analysis.otherId;
 
   return (
     <div className="grid gap-6">
@@ -134,19 +132,34 @@ async function AnalysisDetailContent({
             />
           </div>
         </div>
-        <ScoreStamp score={analysis.score} verdict={analysis.verdict} />
+        <div data-tour="analysis-score">
+          <ScoreStamp score={analysis.score} verdict={analysis.verdict} />
+        </div>
       </div>
 
-      <AnalysisTrackingForm
-        id={analysis.id}
-        status={analysis.status}
-        notes={analysis.notes}
-        appliedAt={analysis.appliedAt}
+      <div data-tour="analysis-tracking">
+        <AnalysisTrackingForm
+          id={analysis.id}
+          status={analysis.status}
+          notes={analysis.notes}
+          appliedAt={analysis.appliedAt}
+        />
+      </div>
+
+      <div data-tour="analysis-overview">
+        <AnalysisOverview result={result} />
+      </div>
+
+      <div data-tour="analysis-tabs">
+        <AnalysisTabs result={result} analysisId={analysis.id} />
+      </div>
+
+      <EveCoach
+        page="analysis"
+        analysisId={analysis.id}
+        hasResume
+        hasAnalysis
       />
-
-      <AnalysisOverview result={result} />
-
-      <AnalysisTabs result={result} analysisId={analysis.id} />
 
       <DeferredPdf
         src={`/api/analyses/${analysis.id}/pdf`}
@@ -154,7 +167,7 @@ async function AnalysisDetailContent({
         openLabel="Show analysis PDF"
       />
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3" data-tour="analysis-actions">
         <CopyButton text={result.coverLetter} label="Copy cover letter" />
         <CopyButton
           text={result.cvFixes.map((item, index) => `${index + 1}. ${item}`).join("\n")}
@@ -178,10 +191,10 @@ async function AnalysisDetailContent({
         <Button asChild variant="outline" className="h-10">
           <a href={`/api/analyses/${analysis.id}/pdf`}>Open PDF</a>
         </Button>
-        {other ? (
+        {otherId ? (
           <Button asChild variant="outline" className="h-10">
             <Link
-              href={`/analyses/compare?left=${analysis.id}&right=${other.id}`}
+              href={`/analyses/compare?left=${analysis.id}&right=${otherId}`}
               prefetch={true}
             >
               Compare with another opening
@@ -190,14 +203,14 @@ async function AnalysisDetailContent({
         ) : null}
       </div>
 
-      <section className="rounded-2xl border border-border bg-card px-5 py-4">
+      <section className="rounded-2xl border border-border bg-card px-5 py-4" data-tour="analysis-data">
         <h2 className="text-base font-semibold tracking-[-0.03em]">Your analysis data</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           This opening is stored only in your workspace. Remove the saved resume and job text, or
           delete the whole analysis.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          {analysis.cvText || analysis.jobText ? (
+          {analysis.hasSources ? (
             <ClearAnalysisSourcesButton id={analysis.id} />
           ) : (
             <p className="text-sm text-muted-foreground">Saved resume and job text are already removed.</p>

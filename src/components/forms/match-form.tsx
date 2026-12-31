@@ -169,7 +169,6 @@ export function MatchForm({
         throw new Error(MATCH_TIMEOUT_MESSAGE);
       }
       router.push(`/analyses/${analysisId}`);
-      router.refresh();
     } catch (error) {
       const timeout =
         error instanceof Error &&
@@ -216,7 +215,7 @@ export function MatchForm({
       ) : activeResumeId ? (
         <input type="hidden" name="resumeId" value={activeResumeId} />
       ) : null}
-      <div className="grid gap-2">
+      <div className="grid gap-2" data-tour="job-link">
         <Label htmlFor={jobLinkId}>Job link</Label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
@@ -316,7 +315,7 @@ export function MatchForm({
       </div>
       {matching ? <MatchProgress stage={stage} /> : null}
       <FormError fallback={formError} title="The comparison did not finish" />
-      <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full">
+      <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full" data-tour="check-fit">
         {matching ? <Spinner /> : null}
         {matching ? "Comparing this opening…" : "Check the fit"}
       </Button>

@@ -21,7 +21,10 @@ export function PageHeader({
   crumbs?: Array<{ href?: string; label: string }>;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div
+      className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+      data-tour="page-header"
+    >
       <div>
         {crumbs?.length ? (
           <Breadcrumb className="mb-3">
