@@ -120,6 +120,10 @@ async function ResumeContent() {
             </section>
           ) : null}
 
+          {resume.hasFile ? (
+            <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title="Resume PDF" />
+          ) : null}
+
           <ResumeLibrary
             resumes={profile.resumes}
             activeId={resume.id}
@@ -147,8 +151,6 @@ async function ResumeContent() {
           />
 
           <ResumeInsightPanel insight={insight} />
-
-          <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title="Resume PDF" />
 
           <ResumeTextPanel
             label={resume.label}

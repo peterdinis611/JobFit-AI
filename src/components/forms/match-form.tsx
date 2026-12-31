@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { importJobAction } from "@/server/actions/linkedin-job";
 import { FormError } from "@/components/forms/form-error";
+import { MatchProgress, type MatchProgressStage } from "@/components/forms/match-progress";
 import { FormSelect } from "@/components/forms/form-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,15 +17,10 @@ import {
   isConnectionError,
 } from "@/lib/connection-error";
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
+import { publicErrorMessage } from "@/lib/public-error";
 import { parseJsonSafe } from "@/lib/safe-json";
 
-const STAGE_COPY = {
-  resume: "Reading the resume",
-  compare: "Comparing the opening",
-  save: "Saving the result",
-} as const;
-
-type MatchStage = keyof typeof STAGE_COPY;
+const MATCH_FAILED = "The comparison could not finish. Retry when you are ready.";
 
 export function MatchForm({
   hasResume,
@@ -50,7 +46,7 @@ export function MatchForm({
   const [importError, setImportError] = useState("");
   const [importNotice, setImportNotice] = useState("");
   const [formError, setFormError] = useState("");
-  const [stage, setStage] = useState<MatchStage | null>(null);
+  const [stage, setStage] = useState<MatchProgressStage | null>(null);
   const [importing, startImport] = useTransition();
   const [matching, setMatching] = useState(false);
   const chars = jobText.trim().length;
@@ -132,7 +128,10 @@ export function MatchForm({
         throw new Error("Sign in to continue.");
       }
       if (!response.ok || !response.body) {
-        const message = (await response.text()) || "The comparison could not start. Retry when you are ready.";
+        const message = publicErrorMessage(
+          await response.text(),
+          "The comparison could not start. Retry when you are ready.",
+        );
         throw new Error(message);
       }
 
@@ -158,7 +157,7 @@ export function MatchForm({
             setStage(payload.stage);
           }
           if (payload.stage === "error") {
-            throw new Error(payload.message || MATCH_TIMEOUT_MESSAGE);
+            throw new Error(publicErrorMessage(payload.message, MATCH_FAILED));
           }
           if (payload.stage === "done" && payload.id) {
             analysisId = payload.id;
@@ -179,9 +178,10 @@ export function MatchForm({
         ? MATCH_TIMEOUT_MESSAGE
         : isConnectionError(error)
           ? CONNECTION_TIMEOUT_MESSAGE
-          : error instanceof Error && error.message
-            ? error.message
-            : "The comparison could not finish. Retry when you are ready.";
+          : publicErrorMessage(
+              error instanceof Error ? error.message : undefined,
+              MATCH_FAILED,
+            );
       setFormError(message);
       toast.error(message);
     } finally {
@@ -260,7 +260,7 @@ export function MatchForm({
             </a>
           </p>
         ) : null}
-        {importError ? <p className="text-sm text-destructive">{importError}</p> : null}
+        {importError ? <FormError fallback={importError} title="The opening was not imported" /> : null}
         {importNotice ? <p className="text-sm text-muted-foreground">{importNotice}</p> : null}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -314,27 +314,11 @@ export function MatchForm({
           className="min-h-52 bg-card dark:bg-input/30"
         />
       </div>
-      {matching ? (
-        <ol className="grid gap-2 rounded-2xl border border-border bg-muted/30 px-4 py-3 text-sm" aria-live="polite">
-          {(Object.keys(STAGE_COPY) as MatchStage[]).map((item) => {
-            const order = ["resume", "compare", "save"] as const;
-            const currentIndex = stage ? order.indexOf(stage) : -1;
-            const itemIndex = order.indexOf(item);
-            const state =
-              itemIndex < currentIndex ? "done" : itemIndex === currentIndex ? "current" : "next";
-            return (
-              <li key={item} className={state === "next" ? "text-muted-foreground" : "text-foreground"}>
-                {state === "done" ? "Done · " : state === "current" ? "Now · " : "Next · "}
-                {STAGE_COPY[item]}
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
-      <FormError fallback={formError} />
-      <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full sm:w-auto">
+      {matching ? <MatchProgress stage={stage} /> : null}
+      <FormError fallback={formError} title="The comparison did not finish" />
+      <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full">
         {matching ? <Spinner /> : null}
-        {matching ? "Comparing…" : "Check the fit"}
+        {matching ? "Comparing this opening…" : "Check the fit"}
       </Button>
       {!hasResume ? (
         <p className="text-sm text-muted-foreground">

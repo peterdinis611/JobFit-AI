@@ -1,4 +1,4 @@
-import { updateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 
 export function profileTag(userId: string) {
   return `profile:${userId}`;
@@ -16,13 +16,17 @@ export function analysisTag(userId: string, analysisId: string) {
   return `analysis:${userId}:${analysisId}`;
 }
 
+function expireTag(tag: string) {
+  revalidateTag(tag, { expire: 0 });
+}
+
 export function refreshProfileCache(userId: string) {
-  updateTag(profileTag(userId));
-  updateTag(dashboardTag(userId));
+  expireTag(profileTag(userId));
+  expireTag(dashboardTag(userId));
 }
 
 export function refreshAnalysesCache(userId: string, analysisId?: string) {
-  updateTag(analysesTag(userId));
-  updateTag(dashboardTag(userId));
-  if (analysisId) updateTag(analysisTag(userId, analysisId));
+  expireTag(analysesTag(userId));
+  expireTag(dashboardTag(userId));
+  if (analysisId) expireTag(analysisTag(userId, analysisId));
 }

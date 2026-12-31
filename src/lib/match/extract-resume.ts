@@ -25,7 +25,15 @@ export async function extractResume(file: File): Promise<ExtractedResume> {
 
   const filename = safeFilename(file.name || "resume.pdf", "resume.pdf");
   const ext = extension(filename);
-  if (ext !== "pdf" && file.type !== "application/pdf") {
+  if (ext !== "pdf") {
+    throw new Error(RESUME_ERRORS.notPdf);
+  }
+  if (
+    file.type &&
+    file.type !== "application/pdf" &&
+    file.type !== "application/x-pdf" &&
+    file.type !== "application/octet-stream"
+  ) {
     throw new Error(RESUME_ERRORS.notPdf);
   }
 

@@ -2,6 +2,7 @@ import { getUser } from "@/lib/auth";
 import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-response";
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { executeMatch, type MatchStage } from "@/lib/match/run";
+import { publicErrorMessage } from "@/lib/public-error";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { parseJsonSafe } from "@/lib/safe-json";
 import { z } from "zod";
@@ -53,10 +54,10 @@ export async function POST(request: Request) {
           });
           send({ stage: "done", id });
         } catch (error) {
-          const message =
-            error instanceof Error && error.message
-              ? error.message
-              : MATCH_TIMEOUT_MESSAGE;
+          const message = publicErrorMessage(
+            error instanceof Error ? error.message : undefined,
+            MATCH_TIMEOUT_MESSAGE,
+          );
           send({ stage: "error", message });
         } finally {
           controller.close();

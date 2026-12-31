@@ -2,6 +2,7 @@ import { createSafeActionClient } from "next-safe-action";
 import { getUser } from "@/lib/auth";
 import { isDatabaseError } from "@/lib/db-retry";
 import { RateLimitError } from "@/lib/rate-limit";
+import { publicErrorMessage } from "@/lib/public-error";
 import { isExpectedActionError } from "@/lib/resume/errors";
 
 export const actionClient = createSafeActionClient({
@@ -17,8 +18,11 @@ export const actionClient = createSafeActionClient({
     if (isDatabaseError(error)) {
       return "The workspace could not reach the database. Try again in a moment.";
     }
-    if (error instanceof Error && error.message && !error.message.includes("\n")) {
+    if (error instanceof Error && error.message.startsWith("NEXT_REDIRECT")) {
       return error.message;
+    }
+    if (error instanceof Error && error.message) {
+      return publicErrorMessage(error.message, "Something went wrong.");
     }
     return "Something went wrong.";
   },

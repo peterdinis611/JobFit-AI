@@ -23,11 +23,13 @@ export function isPdfMime(type: string) {
   return type === "application/pdf" || type === "application/x-pdf";
 }
 
+export function isAllowedPdfType(type: string) {
+  return !type || isPdfMime(type) || type === "application/octet-stream";
+}
+
 export function validatePdfFileSync(file: File) {
   const ext = pdfExtension(file.name);
-  const namedPdf = ext === "pdf";
-  const typedPdf = isPdfMime(file.type);
-  if (!namedPdf && !typedPdf) {
+  if (ext !== "pdf" || !isAllowedPdfType(file.type)) {
     return RESUME_ERRORS.notPdf;
   }
   if (file.size === 0) return RESUME_ERRORS.empty;
@@ -42,7 +44,7 @@ export async function validatePdfFile(file: File) {
   const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
   const signature = String.fromCharCode(...header);
   if (!signature.startsWith("%PDF")) {
-    return "That file is not a PDF.";
+    return RESUME_ERRORS.notPdf;
   }
   return null;
 }

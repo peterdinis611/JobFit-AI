@@ -9,7 +9,7 @@ import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { DashboardResumeReplace } from "@/components/resume/dashboard-resume-replace";
 import { DeleteResumeButton } from "@/components/resume/delete-resume-button";
-import { DeferredPdf } from "@/components/pdf/deferred-pdf";
+import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { StatCard } from "@/components/app/stat-card";
 import { Button } from "@/components/ui/button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
@@ -135,11 +135,10 @@ async function DashboardContent() {
           <div className="p-5">
             {hasResume && resume?.hasFile ? (
               <div className="grid gap-4">
-                <DeferredPdf
+                <EmbeddedPdf
                   src={`/api/resumes/${resume.id}/pdf`}
                   title="Resume PDF"
                   height={420}
-                  openLabel="Show resume PDF"
                 />
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline" className="h-10 w-fit">

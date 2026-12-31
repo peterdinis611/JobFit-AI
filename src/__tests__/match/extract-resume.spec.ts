@@ -42,6 +42,13 @@ describe("extractResume (PDF CV extraction)", () => {
       "That file is not a PDF. Export the resume as a PDF and try again.",
     );
 
+    const typedPdf = new File(["plain text resume content that is long enough"], "cv.docx", {
+      type: "application/pdf",
+    });
+    await expect(extractResume(typedPdf)).rejects.toThrow(
+      "That file is not a PDF. Export the resume as a PDF and try again.",
+    );
+
     const fakePdf = makePdfFile("fake.pdf", "NOT_A_PDF_HEADER");
     await expect(extractResume(fakePdf)).rejects.toThrow(
       "That file is not a PDF. Export the resume as a PDF and try again.",

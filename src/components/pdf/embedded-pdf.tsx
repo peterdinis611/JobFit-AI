@@ -20,20 +20,30 @@ export function EmbeddedPdf({
   src,
   title,
   height = 640,
+  compact = false,
 }: {
   src: string;
   title: string;
   height?: number;
+  compact?: boolean;
 }) {
   return (
     <PdfErrorBoundary title={title}>
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
-        <header className="border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-[-0.03em]">{title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Scroll, zoom, and search the PDF without leaving the workspace.
-          </p>
-        </header>
+      <section
+        className={
+          compact
+            ? "embedded-pdf embedded-pdf-compact overflow-hidden bg-card"
+            : "embedded-pdf overflow-hidden rounded-2xl border border-border bg-card"
+        }
+      >
+        {compact ? null : (
+          <header className="border-b border-border px-5 py-4">
+            <h2 className="text-base font-semibold tracking-[-0.03em]">{title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Scroll, zoom, and search the PDF without leaving the workspace.
+            </p>
+          </header>
+        )}
         <div
           className="h-[640px]"
           ref={(node) => {

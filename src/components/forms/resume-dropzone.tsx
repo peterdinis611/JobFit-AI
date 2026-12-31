@@ -5,6 +5,7 @@ import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
 import { Check, FileText, Upload, X } from "lucide-react";
 import { usePdfDropRegistration } from "@/components/forms/pdf-drop-scope";
+import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -191,7 +192,13 @@ export function ResumeDropzone({
           </div>
           <div className="resume-dropzone-preview">
             {previewUrl ? (
-              <iframe src={previewUrl} title={`Preview of ${file.name}`} />
+              <EmbeddedPdf
+                key={previewUrl}
+                src={previewUrl}
+                title={`Preview of ${file.name}`}
+                height={280}
+                compact
+              />
             ) : (
               <p>Opening preview…</p>
             )}

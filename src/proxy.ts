@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { statusForPath } from "@/lib/http-status";
-import { limitIncomingRequest } from "@/lib/rate-limit";
+import { requestRetryPath, statusForPath, tooManyRequestsPath } from "@/lib/http-status";
+import { isRouterPrefetch, limitIncomingRequest } from "@/lib/rate-limit";
 import { contentSecurityPolicy } from "@/lib/security-headers";
 import { clientIp } from "@/lib/request-ip";
 import { hasAmbiguousRequestFraming } from "@/lib/http-guard";
@@ -35,6 +35,7 @@ export async function proxy(request: NextRequest) {
     ip: clientIp(request.headers),
     path,
     method: request.method,
+    prefetch: isRouterPrefetch(request.headers),
   });
   if (!limited.ok) {
     return rateLimitedResponse(request, limited.retryAfter);
@@ -83,7 +84,9 @@ function rateLimitedResponse(request: NextRequest, retryAfter: number) {
   };
   const accept = request.headers.get("accept") ?? "";
   if (accept.includes("text/html") && !request.nextUrl.pathname.startsWith("/api/")) {
-    const response = NextResponse.redirect(new URL("/429", request.url));
+    const response = NextResponse.redirect(
+      new URL(tooManyRequestsPath(requestRetryPath(request.nextUrl)), request.url),
+    );
     response.headers.set("Retry-After", String(retryAfter));
     response.headers.set("Cache-Control", "private, no-store");
     return response;

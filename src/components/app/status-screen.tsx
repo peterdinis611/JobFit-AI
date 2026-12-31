@@ -11,6 +11,7 @@ export function StatusScreen({
   homeHref = "/",
   homeLabel = "Back to home",
   showHomeLink = true,
+  prefetchHome = true,
 }: {
   code: string;
   title: string;
@@ -20,6 +21,7 @@ export function StatusScreen({
   homeHref?: string;
   homeLabel?: string;
   showHomeLink?: boolean;
+  prefetchHome?: boolean;
 }) {
   return (
     <div className="miss-screen grid min-h-svh place-items-center px-4 py-10">
@@ -44,7 +46,7 @@ export function StatusScreen({
           {showHomeLink ? (
             <Link
               href={homeHref}
-              prefetch={true}
+              prefetch={prefetchHome}
               className="inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium"
             >
               {homeLabel}

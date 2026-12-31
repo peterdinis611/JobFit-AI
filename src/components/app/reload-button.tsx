@@ -6,8 +6,10 @@ import { Spinner } from "@/components/ui/spinner";
 
 export function ReloadButton({
   label = "Retry request",
+  href,
 }: {
   label?: string;
+  href?: string;
 }) {
   const [pending, setPending] = useState(false);
 
@@ -18,6 +20,10 @@ export function ReloadButton({
       disabled={pending}
       onClick={() => {
         setPending(true);
+        if (href) {
+          window.location.assign(href);
+          return;
+        }
         window.location.reload();
       }}
     >

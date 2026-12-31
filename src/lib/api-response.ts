@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { unauthorizedHref } from "@/lib/auth-email";
+import { requestRetryPath, tooManyRequestsPath } from "@/lib/http-status";
 import { isConnectionError } from "@/lib/connection-error";
 import { isDatabaseError } from "@/lib/db-retry";
 import { RateLimitError } from "@/lib/rate-limit";
@@ -35,7 +36,7 @@ export function unauthorizedApiResponse(request: Request) {
 export function rateLimitedApiResponse(error: RateLimitError, request?: Request) {
   if (request && wantsHtml(request)) {
     const url = new URL(request.url);
-    return NextResponse.redirect(new URL("/429", url.origin), {
+    return NextResponse.redirect(new URL(tooManyRequestsPath(requestRetryPath(url)), url.origin), {
       headers: { "Retry-After": String(error.retryAfter) },
     });
   }

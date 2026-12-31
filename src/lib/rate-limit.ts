@@ -204,8 +204,8 @@ export function resetRateLimitStore() {
 }
 
 export const RATE_LIMITS = {
-  global: { limit: 300, windowMs: 60 * 1000 },
-  burst: { limit: 40, windowMs: 10 * 1000 },
+  global: { limit: 900, windowMs: 60 * 1000 },
+  burst: { limit: 180, windowMs: 10 * 1000 },
   write: { limit: 80, windowMs: 60 * 1000 },
   api: { limit: 60, windowMs: 10 * 60 * 1000 },
   authPage: { limit: 60, windowMs: 15 * 60 * 1000 },
@@ -247,27 +247,40 @@ export function apiRateLimitChecks(ip: string, userId?: string): RateLimitCheck[
   return checks;
 }
 
+export function isRouterPrefetch(headers: Headers) {
+  return (
+    headers.get("next-router-prefetch") === "1" ||
+    headers.has("next-router-segment-prefetch")
+  );
+}
+
 export async function limitIncomingRequest(input: {
   ip: string;
   path: string;
   method: string;
+  prefetch?: boolean;
 }) {
   if (input.path === "/429") {
     return { ok: true as const, remaining: 0, retryAfter: 0 };
   }
 
-  const checks: RateLimitCheck[] = [
-    {
+  const checks: RateLimitCheck[] = [];
+  const countBurst =
+    !input.prefetch || (input.method !== "GET" && input.method !== "HEAD");
+
+  if (countBurst) {
+    checks.push({
       key: `burst:${input.ip}`,
       limit: RATE_LIMITS.burst.limit,
       windowMs: RATE_LIMITS.burst.windowMs,
-    },
-    {
-      key: `ip:${input.ip}`,
-      limit: RATE_LIMITS.global.limit,
-      windowMs: RATE_LIMITS.global.windowMs,
-    },
-  ];
+    });
+  }
+
+  checks.push({
+    key: `ip:${input.ip}`,
+    limit: RATE_LIMITS.global.limit,
+    windowMs: RATE_LIMITS.global.windowMs,
+  });
 
   if (input.method !== "GET" && input.method !== "HEAD") {
     checks.push({

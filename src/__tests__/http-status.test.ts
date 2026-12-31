@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { statusForPath } from "@/lib/http-status";
+import { requestRetryPath, safeRetryPath, statusForPath, tooManyRequestsPath } from "@/lib/http-status";
 
 describe("statusForPath", () => {
   it("returns the catalog HTTP status for status pages", () => {
@@ -15,5 +15,16 @@ describe("statusForPath", () => {
   it("leaves ordinary pages unset", () => {
     assert.equal(statusForPath("/dashboard"), undefined);
     assert.equal(statusForPath("/api"), undefined);
+  });
+
+  it("keeps a safe return path on the 429 page", () => {
+    assert.equal(safeRetryPath("/analyses"), "/analyses");
+    assert.equal(tooManyRequestsPath("/resume"), "/429?next=%2Fresume");
+    assert.equal(safeRetryPath("https://evil.example"), "/");
+    assert.equal(safeRetryPath("/429"), "/");
+    assert.equal(
+      requestRetryPath(new URL("http://localhost:3000/dashboard?_rsc=abc")),
+      "/dashboard",
+    );
   });
 });

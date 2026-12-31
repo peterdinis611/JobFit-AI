@@ -20,8 +20,8 @@ export function FormError({
   const retryable =
     message === CONNECTION_TIMEOUT_MESSAGE || message === MATCH_TIMEOUT_MESSAGE;
   return (
-    <Alert variant="destructive">
-      {title ? <AlertTitle>{title}</AlertTitle> : null}
+    <Alert variant="destructive" className="form-error">
+      <AlertTitle>{title ?? "This request could not finish"}</AlertTitle>
       <AlertDescription className="grid gap-3">
         <span>{message}</span>
         {retryable ? (

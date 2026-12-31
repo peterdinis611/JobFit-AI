@@ -4,6 +4,7 @@ import { ReloadButton } from "@/components/app/reload-button";
 import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
 import { safeAuthNext, signInHref } from "@/lib/auth-email";
+import { safeRetryPath } from "@/lib/http-status";
 import { statusPages, type StatusPageCode, type StatusPageCopy } from "@/lib/status-pages";
 
 export function statusMetadata(code: StatusPageCode): Metadata {
@@ -26,8 +27,14 @@ export function StatusPage({
   nextPath?: string | null;
 }) {
   const page: StatusPageCopy = statusPages[code];
+  const retryHref = code === "429" ? safeRetryPath(nextPath, "/") : undefined;
   const primaryHref =
-    code === "401" ? signInHref(safeAuthNext(nextPath, "")) : page.primaryHref;
+    code === "401"
+      ? signInHref(safeAuthNext(nextPath, ""))
+      : code === "429"
+        ? retryHref ?? "/"
+        : page.primaryHref;
+  const prefetchLinks = code !== "429";
 
   return (
     <StatusScreen
@@ -37,11 +44,12 @@ export function StatusPage({
       homeHref="/"
       homeLabel="Back to home"
       showHomeLink={!page.retry}
+      prefetchHome={prefetchLinks}
       action={
         <>
-          {page.retry ? <ReloadButton /> : null}
+          {page.retry ? <ReloadButton href={retryHref} /> : null}
           <Button asChild variant={page.retry ? "outline" : "default"} className="h-11">
-            <Link href={primaryHref} prefetch={true}>{page.primaryLabel}</Link>
+            <Link href={primaryHref} prefetch={prefetchLinks}>{page.primaryLabel}</Link>
           </Button>
         </>
       }

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { consumeRateLimit, limitIncomingRequest, resetRateLimitStore } from "@/lib/rate-limit";
+import {
+  RATE_LIMITS,
+  consumeRateLimit,
+  limitIncomingRequest,
+  resetRateLimitStore,
+} from "@/lib/rate-limit";
 
 describe("consumeRateLimit", () => {
   it("allows requests until the limit, then returns retryAfter", () => {
@@ -14,18 +19,39 @@ describe("consumeRateLimit", () => {
 
   it("limits bursts of requests and leaves the 429 page open", async () => {
     resetRateLimitStore();
-    for (let index = 0; index < 40; index += 1) {
+    for (let index = 0; index < RATE_LIMITS.burst.limit; index += 1) {
       assert.equal(
-        (await limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" })).ok,
+        (await limitIncomingRequest({ ip: "203.0.113.8", path: "/dashboard", method: "GET" })).ok,
         true,
       );
     }
     assert.equal(
-      (await limitIncomingRequest({ ip: "203.0.113.8", path: "/sign-in", method: "POST" })).ok,
+      (await limitIncomingRequest({ ip: "203.0.113.8", path: "/dashboard", method: "GET" })).ok,
       false,
     );
     assert.equal(
       (await limitIncomingRequest({ ip: "203.0.113.8", path: "/429", method: "GET" })).ok,
+      true,
+    );
+  });
+
+  it("does not spend the burst budget on router prefetches", async () => {
+    resetRateLimitStore();
+    for (let index = 0; index < RATE_LIMITS.burst.limit + 5; index += 1) {
+      assert.equal(
+        (
+          await limitIncomingRequest({
+            ip: "203.0.113.9",
+            path: "/dashboard",
+            method: "GET",
+            prefetch: true,
+          })
+        ).ok,
+        true,
+      );
+    }
+    assert.equal(
+      (await limitIncomingRequest({ ip: "203.0.113.9", path: "/dashboard", method: "GET" })).ok,
       true,
     );
   });

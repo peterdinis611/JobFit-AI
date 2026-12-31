@@ -54,6 +54,9 @@ describe("api responses", () => {
     });
     const response = rateLimitedApiResponse(new RateLimitError(12), request);
     assert.equal(response.status, 307);
-    assert.equal(response.headers.get("location"), "http://localhost:3000/429");
+    assert.equal(
+      response.headers.get("location"),
+      "http://localhost:3000/429?next=%2Fapi%2Fresumes%2F1%2Fpdf",
+    );
   });
 });
