@@ -26,10 +26,13 @@ import {
 import { ScoreMeter } from "@/components/analysis/score-meter";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { applicationStatusLabel } from "@/lib/application-status";
 import { diffLists, keywordShift } from "@/lib/diff/sets";
 import { diffText } from "@/lib/diff/text-diff";
-import { resultImprovements, resultKeepAsIs, verdictLabel } from "@/lib/match/score";
+import { fill } from "@/lib/i18n/config";
+import { statusCopy, verdictCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { resultImprovements, resultKeepAsIs } from "@/lib/match/score";
 import type { StoredAnalysis } from "@/lib/workspace";
 import { sx } from "@/lib/sx";
 import { layout } from "@/styles/layout";
@@ -306,8 +309,8 @@ const styles = stylex.create({
   },
 });
 
-function openingTitle(analysis: StoredAnalysis) {
-  return analysis.jobTitle || analysis.result.roleTitle || "Job opening";
+function openingTitle(analysis: StoredAnalysis, dict: Dictionary) {
+  return analysis.jobTitle || analysis.result.roleTitle || dict.compare.jobOpening;
 }
 
 function KeywordColumn({
@@ -315,18 +318,20 @@ function KeywordColumn({
   items,
   empty,
   tone,
+  dict,
 }: {
   title: string;
   items: string[];
   empty: string;
   tone: "left" | "shared" | "right";
+  dict: Dictionary;
 }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>
-          {items.length} {items.length === 1 ? "term" : "terms"}
+          {items.length} {items.length === 1 ? dict.extra.term : dict.extra.terms}
         </CardDescription>
       </CardHeader>
       <CardContent xstyle={styles.wrapBadges}>
@@ -350,33 +355,35 @@ function KeywordColumn({
 function ScoreRail({
   analysis,
   side,
+  dict,
 }: {
   analysis: StoredAnalysis;
   side: "Left" | "Right";
+  dict: Dictionary;
 }) {
   return (
     <div {...stylex.props(styles.stack3)}>
       <div {...stylex.props(styles.railHead)}>
         <div>
           <p {...stylex.props(styles.kicker)}>
-            {side}
+            {side === "Left" ? dict.extra.left : dict.extra.right}
           </p>
           <HoverCard>
             <HoverCardTrigger asChild>
               <button type="button" {...stylex.props(styles.railTitle)}>
-                {openingTitle(analysis)}
+                {openingTitle(analysis, dict)}
               </button>
             </HoverCardTrigger>
             <HoverCardContent align="start" xstyle={styles.hoverCard}>
-              <p {...stylex.props(styles.hoverTitle)}>{openingTitle(analysis)}</p>
+              <p {...stylex.props(styles.hoverTitle)}>{openingTitle(analysis, dict)}</p>
               <p {...stylex.props(styles.hoverMeta)}>
-                {analysis.company || "Opening"} · {applicationStatusLabel(analysis.status)}
+                {analysis.company || dict.compare.opening} · {statusCopy(dict, analysis.status)}
               </p>
               <p {...stylex.props(styles.hoverHeadline)}>{analysis.result.headline}</p>
             </HoverCardContent>
           </HoverCard>
           <p {...stylex.props(styles.mutedSm)}>
-            {analysis.score} · {verdictLabel(analysis.verdict)}
+            {analysis.score} · {verdictCopy(dict, analysis.verdict)}
           </p>
         </div>
         <ScoreStamp score={analysis.score} verdict={analysis.verdict} />
@@ -384,21 +391,23 @@ function ScoreRail({
       <ScoreMeter
         score={analysis.score}
         showValue={false}
-        label={`${side} score ${analysis.score}`}
+        label={fill(side === "Left" ? dict.extra.leftScore : dict.extra.rightScore, {
+          score: analysis.score,
+        })}
       />
     </div>
   );
 }
 
-function deltaCopy(left: number, right: number) {
+function deltaCopy(left: number, right: number, dict: Dictionary) {
   const delta = right - left;
-  if (delta === 0) return "The two openings sit on the same score.";
-  if (delta > 0) return `The right opening scores ${delta} points higher.`;
-  return `The left opening scores ${Math.abs(delta)} points higher.`;
+  if (delta === 0) return dict.compare.sameScore;
+  if (delta > 0) return fill(dict.extra.rightHigher, { delta });
+  return fill(dict.extra.leftHigher, { delta: Math.abs(delta) });
 }
 
-function gapNotes(analysis: StoredAnalysis) {
-  if (analysis.result.gaps.length === 0) return "No gaps recorded.";
+function gapNotes(analysis: StoredAnalysis, dict: Dictionary) {
+  if (analysis.result.gaps.length === 0) return dict.compare.noGaps;
   return analysis.result.gaps
     .map((gap) => `${gap.skill}\n${gap.why}\n${gap.howToClose}`)
     .join("\n\n");
@@ -408,10 +417,12 @@ function SimilarityChip({
   label,
   leftText,
   rightText,
+  dict,
 }: {
   label: string;
   leftText: string;
   rightText: string;
+  dict: Dictionary;
 }) {
   const diff = diffText(leftText, rightText);
   return (
@@ -422,7 +433,7 @@ function SimilarityChip({
       <p {...sx("num", styles.chipValue)}>{diff.similarity}%</p>
       <p {...stylex.props(styles.chipMeta)}>
         +{diff.added} / −{diff.removed}
-        {diff.moved ? ` · ${diff.moved} moved` : ""}
+        {diff.moved ? fill(dict.extra.movedChip, { count: diff.moved }) : ""}
       </p>
     </div>
   );
@@ -435,6 +446,7 @@ export function CompareBoard({
   left: StoredAnalysis;
   right: StoredAnalysis;
 }) {
+  const { dict } = useI18n();
   const present = diffLists(left.result.keywordsPresent, right.result.keywordsPresent);
   const missing = diffLists(left.result.keywordsMissing, right.result.keywordsMissing);
   const strengths = diffLists(left.result.strengths, right.result.strengths);
@@ -459,26 +471,37 @@ export function CompareBoard({
   return (
     <div {...stylex.props(styles.stack)}>
       <section {...stylex.props(styles.scoreBoard)}>
-        <ScoreRail analysis={left} side="Left" />
+        <ScoreRail analysis={left} side="Left" dict={dict} />
         <div {...stylex.props(styles.deltaBox)}>
           <p {...stylex.props(styles.kicker)}>
-            Score delta
+            {dict.extra.scoreDelta}
           </p>
           <p {...sx("num", styles.deltaValue)}>
             {delta > 0 ? `+${delta}` : delta}
           </p>
-          <p {...stylex.props(styles.deltaCopy)}>{deltaCopy(left.score, right.score)}</p>
+          <p {...stylex.props(styles.deltaCopy)}>{deltaCopy(left.score, right.score, dict)}</p>
         </div>
-        <ScoreRail analysis={right} side="Right" />
+        <ScoreRail analysis={right} side="Right" dict={dict} />
       </section>
 
       <section {...stylex.props(styles.chips)}>
-        <SimilarityChip label="Opening text" leftText={left.jobText} rightText={right.jobText} />
-        <SimilarityChip label="Resume snapshot" leftText={left.cvText} rightText={right.cvText} />
         <SimilarityChip
-          label="Cover letter"
+          label={dict.compare.openingText}
+          leftText={left.jobText}
+          rightText={right.jobText}
+          dict={dict}
+        />
+        <SimilarityChip
+          label={dict.compare.resumeSnapshot}
+          leftText={left.cvText}
+          rightText={right.cvText}
+          dict={dict}
+        />
+        <SimilarityChip
+          label={dict.compare.coverLetter}
           leftText={left.result.coverLetter}
           rightText={right.result.coverLetter}
+          dict={dict}
         />
       </section>
 
@@ -486,24 +509,24 @@ export function CompareBoard({
 
       <Tabs defaultValue="jobs">
         <TabsList xstyle={styles.tabsList}>
-          <TabsTrigger value="jobs">Opening text</TabsTrigger>
-          <TabsTrigger value="summary">Summary</TabsTrigger>
-          <TabsTrigger value="letter">Cover letter</TabsTrigger>
-          <TabsTrigger value="keywords">Keywords</TabsTrigger>
-          <TabsTrigger value="advice">Advice</TabsTrigger>
-          <TabsTrigger value="resume">Resume snapshot</TabsTrigger>
+          <TabsTrigger value="jobs">{dict.compare.openingText}</TabsTrigger>
+          <TabsTrigger value="summary">{dict.extra.summary}</TabsTrigger>
+          <TabsTrigger value="letter">{dict.compare.coverLetter}</TabsTrigger>
+          <TabsTrigger value="keywords">{dict.extra.keywordsTab}</TabsTrigger>
+          <TabsTrigger value="advice">{dict.extra.advice}</TabsTrigger>
+          <TabsTrigger value="resume">{dict.compare.resumeSnapshot}</TabsTrigger>
         </TabsList>
         <TabsContent value="jobs" xstyle={styles.tabPad}>
           <article {...stylex.props(styles.panel)}>
             <header {...stylex.props(styles.panelHead)}>
-              <h2 {...stylex.props(styles.heading)}>Opening text diff</h2>
+              <h2 {...stylex.props(styles.heading)}>{dict.extra.openingDiff}</h2>
               <p {...stylex.props(styles.lead)}>
-                Line and word changes between the two pasted job openings.
+                {dict.extra.openingDiffLead}
               </p>
             </header>
             <TextDiffView
-              leftLabel={openingTitle(left)}
-              rightLabel={openingTitle(right)}
+              leftLabel={openingTitle(left, dict)}
+              rightLabel={openingTitle(right, dict)}
               leftText={left.jobText}
               rightText={right.jobText}
             />
@@ -512,14 +535,14 @@ export function CompareBoard({
         <TabsContent value="summary" xstyle={styles.tabPad}>
           <article {...stylex.props(styles.panel)}>
             <header {...stylex.props(styles.panelHead)}>
-              <h2 {...stylex.props(styles.heading)}>Fit summary diff</h2>
+              <h2 {...stylex.props(styles.heading)}>{dict.extra.summaryDiff}</h2>
               <p {...stylex.props(styles.lead)}>
-                How the written verdict changed from the left opening to the right opening.
+                {dict.extra.summaryDiffLead}
               </p>
             </header>
             <TextDiffView
-              leftLabel={openingTitle(left)}
-              rightLabel={openingTitle(right)}
+              leftLabel={openingTitle(left, dict)}
+              rightLabel={openingTitle(right, dict)}
               leftText={`${left.result.headline}\n\n${left.result.summary}`}
               rightText={`${right.result.headline}\n\n${right.result.summary}`}
             />
@@ -528,14 +551,14 @@ export function CompareBoard({
         <TabsContent value="letter" xstyle={styles.tabPad}>
           <article {...stylex.props(styles.panel)}>
             <header {...stylex.props(styles.panelHead)}>
-              <h2 {...stylex.props(styles.heading)}>Cover letter diff</h2>
+              <h2 {...stylex.props(styles.heading)}>{dict.extra.letterDiff}</h2>
               <p {...stylex.props(styles.lead)}>
-                The letters saved with each opening, including rewritten sentences and moved lines.
+                {dict.extra.letterLead}
               </p>
             </header>
             <TextDiffView
-              leftLabel={openingTitle(left)}
-              rightLabel={openingTitle(right)}
+              leftLabel={openingTitle(left, dict)}
+              rightLabel={openingTitle(right, dict)}
               leftText={left.result.coverLetter}
               rightText={right.result.coverLetter}
             />
@@ -544,112 +567,112 @@ export function CompareBoard({
         <TabsContent value="keywords" xstyle={styles.tabStack}>
           <div {...stylex.props(styles.keywordBar)}>
             <p {...stylex.props(layout.sm, layout.muted)}>
-              Keyword columns split terms that belong to one opening or to both.
+              {dict.extra.keywordColumns}
             </p>
             <Popover>
               <PopoverTrigger asChild>
                 <Button type="button" variant="outline" xstyle={styles.btnH9}>
-                  How to read this
+                  {dict.extra.howToRead}
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="start" xstyle={styles.popover}>
-                <p {...stylex.props(styles.popoverTitle)}>Keyword diff</p>
+                <p {...stylex.props(styles.popoverTitle)}>{dict.extra.keywordDiff}</p>
                 <p {...stylex.props(styles.popoverCopy)}>
-                  Left only is unique to the left opening. Shared appears in both results.
-                  Right only is unique to the right opening. The same split is used for
-                  present keywords, missing keywords, strengths, and gaps.
+                  {dict.extra.keywordHelp}
                 </p>
               </PopoverContent>
             </Popover>
           </div>
           <div>
-            <h2 {...stylex.props(styles.heading)}>Already on the resume</h2>
+            <h2 {...stylex.props(styles.heading)}>{dict.extra.alreadyOn}</h2>
             <div {...stylex.props(styles.cols3)}>
-              <KeywordColumn title="Left only" items={present.onlyLeft} empty="Nothing unique on the left." tone="left" />
-              <KeywordColumn title="Shared" items={present.shared} empty="No shared present keywords." tone="shared" />
-              <KeywordColumn title="Right only" items={present.onlyRight} empty="Nothing unique on the right." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={present.onlyLeft} empty={dict.compare.nothingLeft} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={present.shared} empty={dict.compare.noSharedPresent} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={present.onlyRight} empty={dict.compare.nothingRight} tone="right" dict={dict} />
             </div>
           </div>
           <div>
-            <h2 {...stylex.props(styles.heading)}>Missing from the resume</h2>
+            <h2 {...stylex.props(styles.heading)}>{dict.extra.missingFrom}</h2>
             <div {...stylex.props(styles.cols3)}>
-              <KeywordColumn title="Left only" items={missing.onlyLeft} empty="The left opening has no unique gaps." tone="left" />
-              <KeywordColumn title="Shared" items={missing.shared} empty="No shared missing keywords." tone="shared" />
-              <KeywordColumn title="Right only" items={missing.onlyRight} empty="The right opening has no unique gaps." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={missing.onlyLeft} empty={dict.compare.noLeftGaps} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={missing.shared} empty={dict.compare.noSharedMissing} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={missing.onlyRight} empty={dict.compare.noRightGaps} tone="right" dict={dict} />
             </div>
           </div>
           <div>
-            <h2 {...stylex.props(styles.heading)}>Keyword shift</h2>
+            <h2 {...stylex.props(styles.heading)}>{dict.extra.keywordShift}</h2>
             <p {...stylex.props(styles.lead)}>
-              Terms that moved from missing to present, or the other way around, between the two checks.
+              {dict.extra.keywordShiftLead}
             </p>
             <div {...stylex.props(styles.cols2)}>
               <KeywordColumn
-                title="Gained on the right"
+                title={dict.compare.gained}
                 items={shift.gained}
-                empty="No missing term became present on the right."
+                empty={dict.compare.noGained}
                 tone="right"
+                dict={dict}
               />
               <KeywordColumn
-                title="Dropped on the right"
+                title={dict.compare.dropped}
                 items={shift.dropped}
-                empty="No present term became missing on the right."
+                empty={dict.compare.noDropped}
                 tone="left"
+                dict={dict}
               />
             </div>
           </div>
         </TabsContent>
         <TabsContent value="advice" xstyle={styles.adviceStack}>
           <div>
-            <h2 {...stylex.props(styles.heading)}>Resume fixes</h2>
+            <h2 {...stylex.props(styles.heading)}>{dict.extra.resumeFixes}</h2>
             <div {...stylex.props(styles.cols3)}>
-              <KeywordColumn title="Left only" items={fixes.onlyLeft} empty="No unique left fixes." tone="left" />
-              <KeywordColumn title="Shared" items={fixes.shared} empty="No shared fixes." tone="shared" />
-              <KeywordColumn title="Right only" items={fixes.onlyRight} empty="No unique right fixes." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={fixes.onlyLeft} empty={dict.compare.noLeftFixes} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={fixes.shared} empty={dict.compare.noSharedFixes} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={fixes.onlyRight} empty={dict.compare.noRightFixes} tone="right" dict={dict} />
             </div>
           </div>
           <div>
-            <h2 {...stylex.props(styles.heading)}>Improvements</h2>
+            <h2 {...stylex.props(styles.heading)}>{dict.extra.improvements}</h2>
             <div {...stylex.props(styles.cols3)}>
-              <KeywordColumn title="Left only" items={improvements.onlyLeft} empty="No unique left improvements." tone="left" />
-              <KeywordColumn title="Shared" items={improvements.shared} empty="No shared improvements." tone="shared" />
-              <KeywordColumn title="Right only" items={improvements.onlyRight} empty="No unique right improvements." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={improvements.onlyLeft} empty={dict.compare.noLeftImprove} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={improvements.shared} empty={dict.compare.noSharedImprove} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={improvements.onlyRight} empty={dict.compare.noRightImprove} tone="right" dict={dict} />
             </div>
           </div>
           <div>
-            <h2 {...stylex.props(styles.heading)}>Keep as is</h2>
+            <h2 {...stylex.props(styles.heading)}>{dict.extra.keepAsIs}</h2>
             <div {...stylex.props(styles.cols3)}>
-              <KeywordColumn title="Left only" items={keep.onlyLeft} empty="No unique left keep-as-is notes." tone="left" />
-              <KeywordColumn title="Shared" items={keep.shared} empty="No shared keep-as-is notes." tone="shared" />
-              <KeywordColumn title="Right only" items={keep.onlyRight} empty="No unique right keep-as-is notes." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={keep.onlyLeft} empty={dict.compare.noLeftKeep} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={keep.shared} empty={dict.compare.noSharedKeep} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={keep.onlyRight} empty={dict.compare.noRightKeep} tone="right" dict={dict} />
             </div>
           </div>
           <article {...stylex.props(styles.panel)}>
             <header {...stylex.props(styles.panelHead)}>
-              <h2 {...stylex.props(styles.heading)}>Gap notes</h2>
+              <h2 {...stylex.props(styles.heading)}>{dict.extra.gapNotes}</h2>
               <p {...stylex.props(styles.lead)}>
-                Why each gap matters and how the result suggested closing it.
+                {dict.extra.gapLead}
               </p>
             </header>
             <TextDiffView
-              leftLabel={openingTitle(left)}
-              rightLabel={openingTitle(right)}
-              leftText={gapNotes(left)}
-              rightText={gapNotes(right)}
+              leftLabel={openingTitle(left, dict)}
+              rightLabel={openingTitle(right, dict)}
+              leftText={gapNotes(left, dict)}
+              rightText={gapNotes(right, dict)}
             />
           </article>
         </TabsContent>
         <TabsContent value="resume" xstyle={styles.tabPad}>
           <article {...stylex.props(styles.panel)}>
             <header {...stylex.props(styles.panelHead)}>
-              <h2 {...stylex.props(styles.heading)}>Resume snapshot diff</h2>
+              <h2 {...stylex.props(styles.heading)}>{dict.extra.resumeDiff}</h2>
               <p {...stylex.props(styles.lead)}>
-                Each analysis keeps the resume text used at the time of the check.
+                {dict.extra.resumeDiffLead}
               </p>
             </header>
             <TextDiffView
-              leftLabel="Left resume"
-              rightLabel="Right resume"
+              leftLabel={dict.compare.leftResume}
+              rightLabel={dict.compare.rightResume}
               leftText={left.cvText}
               rightText={right.cvText}
             />
@@ -659,22 +682,22 @@ export function CompareBoard({
 
       <Accordion type="multiple" defaultValue={["strengths", "gaps"]} xstyle={styles.accordion}>
         <AccordionItem value="strengths">
-          <AccordionTrigger>Strengths compared</AccordionTrigger>
+          <AccordionTrigger>{dict.extra.strengthsCompared}</AccordionTrigger>
           <AccordionContent>
             <div {...stylex.props(styles.accordionGrid)}>
-              <KeywordColumn title="Left only" items={strengths.onlyLeft} empty="No unique left strengths." tone="left" />
-              <KeywordColumn title="Shared" items={strengths.shared} empty="No shared strengths." tone="shared" />
-              <KeywordColumn title="Right only" items={strengths.onlyRight} empty="No unique right strengths." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={strengths.onlyLeft} empty={dict.compare.noLeftStrengths} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={strengths.shared} empty={dict.compare.noSharedStrengths} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={strengths.onlyRight} empty={dict.compare.noRightStrengths} tone="right" dict={dict} />
             </div>
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="gaps">
-          <AccordionTrigger>Gaps compared</AccordionTrigger>
+          <AccordionTrigger>{dict.extra.gapsCompared}</AccordionTrigger>
           <AccordionContent>
             <div {...stylex.props(styles.accordionGrid)}>
-              <KeywordColumn title="Left only" items={gaps.onlyLeft} empty="No unique left gaps." tone="left" />
-              <KeywordColumn title="Shared" items={gaps.shared} empty="No shared gaps." tone="shared" />
-              <KeywordColumn title="Right only" items={gaps.onlyRight} empty="No unique right gaps." tone="right" />
+              <KeywordColumn title={dict.compare.leftOnly} items={gaps.onlyLeft} empty={dict.extra.noUniqueLeftGaps} tone="left" dict={dict} />
+              <KeywordColumn title={dict.compare.shared} items={gaps.shared} empty={dict.extra.noSharedGaps} tone="shared" dict={dict} />
+              <KeywordColumn title={dict.compare.rightOnly} items={gaps.onlyRight} empty={dict.extra.noUniqueRightGaps} tone="right" dict={dict} />
             </div>
           </AccordionContent>
         </AccordionItem>
@@ -685,17 +708,17 @@ export function CompareBoard({
           <article key={analysis.id} {...stylex.props(styles.resultCard)}>
             <div>
               <p {...stylex.props(layout.sm, layout.muted)}>
-                {analysis.company || "Opening"} · {applicationStatusLabel(analysis.status)}
+                {analysis.company || dict.compare.opening} · {statusCopy(dict, analysis.status)}
               </p>
-              <h2 {...stylex.props(styles.resultTitle)}>{openingTitle(analysis)}</h2>
+              <h2 {...stylex.props(styles.resultTitle)}>{openingTitle(analysis, dict)}</h2>
             </div>
             <p {...stylex.props(styles.resultHeadline)}>{analysis.result.headline}</p>
             <p {...stylex.props(styles.resultScore)}>
-              {analysis.score} · {verdictLabel(analysis.verdict)}
+              {analysis.score} · {verdictCopy(dict, analysis.verdict)}
             </p>
             <Button asChild variant="outline" xstyle={styles.btnH10Fit}>
               <Link href={`/analyses/${analysis.id}`} prefetch={true}>
-                Open result
+                {dict.dashboard.openResult}
               </Link>
             </Button>
           </article>

@@ -5,6 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { retryWaitLabel, useRetryWait } from "@/components/app/retry-wait";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   button: {
@@ -13,7 +14,7 @@ const styles = stylex.create({
 });
 
 export function ReloadButton({
-  label = "Retry request",
+  label,
   href,
   waitSeconds = 0,
 }: {
@@ -21,6 +22,8 @@ export function ReloadButton({
   href?: string;
   waitSeconds?: number;
 }) {
+  const { dict } = useI18n();
+  const ready = label ?? dict.common.retry;
   const [pending, setPending] = useState(false);
   const left = useRetryWait(waitSeconds);
   const waiting = left > 0;
@@ -42,7 +45,7 @@ export function ReloadButton({
       }}
     >
       {pending ? <Spinner /> : null}
-      {pending ? "Retrying…" : retryWaitLabel(left, label)}
+      {pending ? dict.common.retrying : retryWaitLabel(left, ready, dict.extra.retryIn)}
     </Button>
   );
 }

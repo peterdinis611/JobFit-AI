@@ -372,14 +372,39 @@ async function ensureProfileUncached(userId: string, displayName: string) {
 
 export const ensureProfile = cache(ensureProfileUncached);
 
+const resumeHasFile = sql<boolean>`(${resumes.fileMime} <> '')`;
+
 const resumeSummaryColumns = {
   id: resumes.id,
   label: resumes.label,
   filename: resumes.filename,
   text: resumes.text,
   fileMime: resumes.fileMime,
-  hasFile: sql<boolean>`(${resumes.fileMime} <> '' OR substr(${resumes.fileBase64}, 1, 1) <> '')`,
+  hasFile: resumeHasFile,
   updatedAt: resumes.updatedAt,
+};
+
+const analysisListColumns = {
+  id: analyses.id,
+  jobTitle: analyses.jobTitle,
+  company: analyses.company,
+  jobUrl: analyses.jobUrl,
+  score: analyses.score,
+  verdict: analyses.verdict,
+  headline: sql<string>`coalesce(${analyses.result}->>'headline', '')`,
+  status: analyses.status,
+  createdAt: analyses.createdAt,
+  appliedAt: analyses.appliedAt,
+  followUpAt: analyses.followUpAt,
+  interviewAt: analyses.interviewAt,
+  deadlineAt: analyses.deadlineAt,
+};
+
+export type WorkspaceIndex = {
+  displayName: string;
+  resume: StoredResumeMeta | null;
+  resumes: Array<{ id: string; label: string }>;
+  analyses: AnalysisSummary[];
 };
 
 export async function listResumes(userId: string): Promise<StoredResume[]> {
@@ -408,23 +433,27 @@ export async function listResumes(userId: string): Promise<StoredResume[]> {
 
 export async function getDisplayName(userId: string): Promise<string> {
   if (isDatabaseConfigured()) {
-    const [row] = await withUserDb(userId, (db) =>
-      db
-        .select({ displayName: profiles.displayName })
-        .from(profiles)
-        .where(eq(profiles.id, userId))
-        .limit(1),
-    );
-    return row?.displayName || "You";
+    const index = await readWorkspaceIndex(userId);
+    return index.displayName;
   }
 
   const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
   return workspace.displayName || "You";
 }
 
-async function readDashboardResumeRows(userId: string) {
-  return withUserDb(userId, async (db) => {
-    const [profileRows, resumeRows] = await Promise.all([
+async function readWorkspaceIndexUncached(userId: string): Promise<WorkspaceIndex> {
+  if (!isDatabaseConfigured()) {
+    const profile = await getDashboardProfile(userId);
+    return {
+      displayName: profile.displayName,
+      resume: profile.resume,
+      resumes: profile.resumes,
+      analyses: await listAnalyses(userId),
+    };
+  }
+
+  const snapshot = await withUserDb(userId, async (db) => {
+    const [profileRows, resumeRows, analysisRows] = await Promise.all([
       db
         .select({
           displayName: profiles.displayName,
@@ -439,61 +468,59 @@ async function readDashboardResumeRows(userId: string) {
           label: resumes.label,
           filename: resumes.filename,
           fileMime: resumes.fileMime,
-          hasFile: sql<boolean>`(${resumes.fileMime} <> '' OR substr(${resumes.fileBase64}, 1, 1) <> '')`,
+          hasFile: resumeHasFile,
           hasText: sql<boolean>`(${resumes.text} <> '')`,
           updatedAt: resumes.updatedAt,
         })
         .from(resumes)
         .where(eq(resumes.userId, userId))
         .orderBy(desc(resumes.updatedAt)),
+      db
+        .select(analysisListColumns)
+        .from(analyses)
+        .where(eq(analyses.userId, userId))
+        .orderBy(desc(analyses.createdAt)),
     ]);
-    return { profileRows, resumeRows };
+    return { profileRows, resumeRows, analysisRows };
   });
+
+  const profile = snapshot.profileRows[0];
+  const resumeRows = snapshot.resumeRows;
+  if (!profile) {
+    await ensureDatabaseProfile(userId, "You");
+    return readWorkspaceIndexUncached(userId);
+  }
+
+  const items: StoredResumeMeta[] = resumeRows.map((row) => ({
+    id: row.id,
+    label: row.label,
+    filename: row.filename,
+    mimeType: row.fileMime,
+    hasFile: row.hasFile,
+    hasText: row.hasText,
+    updatedAt: row.updatedAt.toISOString(),
+  }));
+  const active = items.find((item) => item.id === profile.activeResumeId) ?? items[0] ?? null;
+
+  return {
+    displayName: profile.displayName || "You",
+    resume: active,
+    resumes: items.map((item) => ({ id: item.id, label: item.label })),
+    analyses: snapshot.analysisRows.map(toSummary),
+  };
 }
+
+export const readWorkspaceIndex = cache(readWorkspaceIndexUncached);
 
 export async function getDashboardProfile(
   userId: string,
 ): Promise<DashboardProfileSummary> {
   if (isDatabaseConfigured()) {
-    const { profileRows, resumeRows } = await readDashboardResumeRows(userId);
-
-    const profile = profileRows[0];
-    const items: StoredResumeMeta[] = resumeRows.map((row) => ({
-      id: row.id,
-      label: row.label,
-      filename: row.filename,
-      mimeType: row.fileMime,
-      hasFile: row.hasFile,
-      hasText: row.hasText,
-      updatedAt: row.updatedAt.toISOString(),
-    }));
-
-    if (!profile) {
-      await ensureDatabaseProfile(userId, "You");
-      const full = await getProfile(userId);
-      return {
-        displayName: full.displayName,
-        resume: full.resume
-          ? {
-              id: full.resume.id,
-              label: full.resume.label,
-              filename: full.resume.filename,
-              mimeType: full.resume.mimeType,
-              hasFile: full.resume.hasFile,
-              hasText: Boolean(full.resume.text),
-              updatedAt: full.resume.updatedAt,
-            }
-          : null,
-        resumes: full.resumes.map((item) => ({ id: item.id, label: item.label })),
-      };
-    }
-
-    const active =
-      items.find((item) => item.id === profile?.activeResumeId) ?? items[0] ?? null;
+    const index = await readWorkspaceIndex(userId);
     return {
-      displayName: profile.displayName || "You",
-      resume: active,
-      resumes: items.map((item) => ({ id: item.id, label: item.label })),
+      displayName: index.displayName,
+      resume: index.resume,
+      resumes: index.resumes,
     };
   }
 
@@ -682,28 +709,8 @@ export async function listResumeRevisions(userId: string, resumeId: string) {
 
 export async function listAnalyses(userId: string): Promise<AnalysisSummary[]> {
   if (isDatabaseConfigured()) {
-    const rows = await withUserDb(userId, (db) =>
-      db
-        .select({
-          id: analyses.id,
-          jobTitle: analyses.jobTitle,
-          company: analyses.company,
-          jobUrl: analyses.jobUrl,
-          score: analyses.score,
-          verdict: analyses.verdict,
-          headline: sql<string>`coalesce(${analyses.result}->>'headline', '')`,
-          status: analyses.status,
-          createdAt: analyses.createdAt,
-          appliedAt: analyses.appliedAt,
-          followUpAt: analyses.followUpAt,
-          interviewAt: analyses.interviewAt,
-          deadlineAt: analyses.deadlineAt,
-        })
-        .from(analyses)
-        .where(eq(analyses.userId, userId))
-        .orderBy(desc(analyses.createdAt)),
-    );
-    return rows.map(toSummary);
+    const index = await readWorkspaceIndex(userId);
+    return index.analyses;
   }
 
   const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
@@ -762,36 +769,38 @@ export async function getAnalysisPage(userId: string, id: string): Promise<Analy
   if (!isRecordId(id)) return null;
   if (isDatabaseConfigured()) {
     return withUserDb(userId, async (db) => {
-      const [row] = await db
-        .select({
-          id: analyses.id,
-          jobTitle: analyses.jobTitle,
-          company: analyses.company,
-          jobUrl: analyses.jobUrl,
-          score: analyses.score,
-          verdict: analyses.verdict,
-          status: analyses.status,
-          notes: analyses.notes,
-          appliedAt: analyses.appliedAt,
-          followUpAt: analyses.followUpAt,
-          interviewAt: analyses.interviewAt,
-          deadlineAt: analyses.deadlineAt,
-          resumeId: analyses.resumeId,
-          result: analyses.result,
-          createdAt: analyses.createdAt,
-          jobLen: sql<number>`length(${analyses.jobText})`,
-          cvLen: sql<number>`length(${analyses.cvText})`,
-        })
-        .from(analyses)
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
-        .limit(1);
+      const [[row], [other]] = await Promise.all([
+        db
+          .select({
+            id: analyses.id,
+            jobTitle: analyses.jobTitle,
+            company: analyses.company,
+            jobUrl: analyses.jobUrl,
+            score: analyses.score,
+            verdict: analyses.verdict,
+            status: analyses.status,
+            notes: analyses.notes,
+            appliedAt: analyses.appliedAt,
+            followUpAt: analyses.followUpAt,
+            interviewAt: analyses.interviewAt,
+            deadlineAt: analyses.deadlineAt,
+            resumeId: analyses.resumeId,
+            result: analyses.result,
+            createdAt: analyses.createdAt,
+            jobLen: sql<number>`length(${analyses.jobText})`,
+            cvLen: sql<number>`length(${analyses.cvText})`,
+          })
+          .from(analyses)
+          .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+          .limit(1),
+        db
+          .select({ id: analyses.id })
+          .from(analyses)
+          .where(and(eq(analyses.userId, userId), ne(analyses.id, id)))
+          .orderBy(desc(analyses.createdAt))
+          .limit(1),
+      ]);
       if (!row) return null;
-      const [other] = await db
-        .select({ id: analyses.id })
-        .from(analyses)
-        .where(and(eq(analyses.userId, userId), ne(analyses.id, id)))
-        .orderBy(desc(analyses.createdAt))
-        .limit(1);
       return {
         ...toSummary(row),
         notes: row.notes,
@@ -810,6 +819,144 @@ export async function getAnalysisPage(userId: string, id: string): Promise<Analy
     ...analysis,
     hasSources: Boolean(analysis.cvText || analysis.jobText),
     otherId: others.find((item) => item.id !== analysis.id)?.id ?? null,
+  };
+}
+
+export type ResumeWorkspace = {
+  profile: ProfileSummary;
+  analyses: AnalysisSummary[];
+  revisions: ResumeRevision[];
+  latestDetail: AnalysisPageData | null;
+};
+
+export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspace> {
+  if (!isDatabaseConfigured()) {
+    const [profile, analyses] = await Promise.all([getProfile(userId), listAnalyses(userId)]);
+    const resume = profile.resume;
+    const latest = analyses[0] ?? null;
+    const [revisions, latestDetail] = await Promise.all([
+      resume ? listResumeRevisions(userId, resume.id) : Promise.resolve([]),
+      latest ? getAnalysisPage(userId, latest.id) : Promise.resolve(null),
+    ]);
+    return { profile, analyses, revisions, latestDetail };
+  }
+
+  const snapshot = await withUserDb(userId, async (db) => {
+    const [profileRows, resumeRows, analysisRows] = await Promise.all([
+      db
+        .select({
+          displayName: profiles.displayName,
+          activeResumeId: profiles.activeResumeId,
+        })
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .limit(1),
+      db
+        .select(resumeSummaryColumns)
+        .from(resumes)
+        .where(eq(resumes.userId, userId))
+        .orderBy(desc(resumes.updatedAt)),
+      db
+        .select(analysisListColumns)
+        .from(analyses)
+        .where(eq(analyses.userId, userId))
+        .orderBy(desc(analyses.createdAt)),
+    ]);
+
+    const items = resumeRows.map(toResume);
+    const profile = profileRows[0];
+    const active =
+      items.find((item) => item.id === profile?.activeResumeId) ?? items[0] ?? null;
+    const latest = analysisRows[0] ?? null;
+
+    const [revisionRows, detailRows, otherRows] = await Promise.all([
+      active
+        ? db
+            .select({
+              id: resumeRevisions.id,
+              resumeId: resumeRevisions.resumeId,
+              filename: resumeRevisions.filename,
+              text: resumeRevisions.text,
+              source: resumeRevisions.source,
+              note: resumeRevisions.note,
+              createdAt: resumeRevisions.createdAt,
+            })
+            .from(resumeRevisions)
+            .where(and(eq(resumeRevisions.userId, userId), eq(resumeRevisions.resumeId, active.id)))
+            .orderBy(desc(resumeRevisions.createdAt))
+            .limit(30)
+        : Promise.resolve([]),
+      latest
+        ? db
+            .select({
+              id: analyses.id,
+              jobTitle: analyses.jobTitle,
+              company: analyses.company,
+              jobUrl: analyses.jobUrl,
+              score: analyses.score,
+              verdict: analyses.verdict,
+              status: analyses.status,
+              notes: analyses.notes,
+              appliedAt: analyses.appliedAt,
+              followUpAt: analyses.followUpAt,
+              interviewAt: analyses.interviewAt,
+              deadlineAt: analyses.deadlineAt,
+              resumeId: analyses.resumeId,
+              result: analyses.result,
+              createdAt: analyses.createdAt,
+              jobLen: sql<number>`length(${analyses.jobText})`,
+              cvLen: sql<number>`length(${analyses.cvText})`,
+            })
+            .from(analyses)
+            .where(and(eq(analyses.userId, userId), eq(analyses.id, latest.id)))
+            .limit(1)
+        : Promise.resolve([]),
+      latest
+        ? db
+            .select({ id: analyses.id })
+            .from(analyses)
+            .where(and(eq(analyses.userId, userId), ne(analyses.id, latest.id)))
+            .orderBy(desc(analyses.createdAt))
+            .limit(1)
+        : Promise.resolve([]),
+    ]);
+
+    return { profile, items, analysisRows, revisionRows, detailRows, otherRows };
+  });
+
+  if (!snapshot.profile) {
+    await ensureDatabaseProfile(userId, "You");
+    return getResumeWorkspace(userId);
+  }
+
+  const analyses = snapshot.analysisRows.map(toSummary);
+  const detail = snapshot.detailRows[0];
+  return {
+    profile: {
+      displayName: snapshot.profile.displayName || "You",
+      resume: snapshot.items.find((item) => item.id === snapshot.profile?.activeResumeId) ?? snapshot.items[0] ?? null,
+      resumes: snapshot.items,
+    },
+    analyses,
+    revisions: snapshot.revisionRows.map((row) => ({
+      id: row.id,
+      resumeId: row.resumeId,
+      filename: row.filename,
+      text: row.text,
+      source: row.source,
+      note: row.note,
+      createdAt: row.createdAt.toISOString(),
+    })),
+    latestDetail: detail
+      ? {
+          ...toSummary(detail),
+          notes: detail.notes,
+          resumeId: detail.resumeId,
+          result: detail.result,
+          hasSources: Number(detail.jobLen) > 0 || Number(detail.cvLen) > 0,
+          otherId: snapshot.otherRows[0]?.id ?? null,
+        }
+      : null,
   };
 }
 

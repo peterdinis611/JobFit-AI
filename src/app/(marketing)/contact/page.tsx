@@ -1,29 +1,36 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/landing/legal-page";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = publicPageMetadata({
-  title: "Contact",
-  description: "How to reach the jobfitAI workspace about an account, a resume, or saved analyses.",
-  path: "/contact",
-});
+export async function generateMetadata() {
+  const { dict, locale } = await getRequestI18n();
+  return publicPageMetadata({
+    title: dict.landing.contact,
+    description: dict.legal.contactMeta,
+    path: "/contact",
+    locale,
+  });
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { dict } = await getRequestI18n();
   return (
-    <LegalPage kicker="Contact" title="Account and workspace requests">
+    <LegalPage kicker={dict.legal.contactKicker} title={dict.legal.contactTitle}>
+      <p>{dict.legal.contact1}</p>
       <p>
-        Sign in to manage the name, email, password, resume, and analyses for this account. Privacy
-        requests for a workspace are handled there.
+        {dict.legal.contact2Before}
+        <Link href="/settings">{dict.nav.settings}</Link>
+        {dict.legal.contact2Mid}
+        <Link href="/sign-up">{dict.common.signUp}</Link>
+        {dict.legal.contact2After}
       </p>
       <p>
-        Delete the workspace from{" "}
-        <Link href="/settings">Settings</Link> when you want the saved resume and analyses removed.
-        Unsigned visitors can create an account from <Link href="/sign-up">Sign up</Link>.
-      </p>
-      <p>
-        Read <Link href="/privacy">Privacy</Link> for what the workspace stores, and{" "}
-        <Link href="/terms">Terms</Link> for how the comparison may be used.
+        {dict.legal.contact3Before}
+        <Link href="/privacy">{dict.landing.privacy}</Link>
+        {dict.legal.contact3Mid}
+        <Link href="/terms">{dict.landing.terms}</Link>
+        {dict.legal.contact3After}
       </p>
     </LegalPage>
   );

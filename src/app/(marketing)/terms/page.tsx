@@ -1,32 +1,25 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/landing/legal-page";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = publicPageMetadata({
-  title: "Terms",
-  description: "Terms for using jobfitAI to compare a resume with a job opening.",
-  path: "/terms",
-});
+export async function generateMetadata() {
+  const { dict, locale } = await getRequestI18n();
+  return publicPageMetadata({
+    title: dict.landing.terms,
+    description: dict.legal.termsMeta,
+    path: "/terms",
+    locale,
+  });
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { dict } = await getRequestI18n();
   return (
-    <LegalPage kicker="Terms" title="Using jobfitAI">
-      <p>
-        jobfitAI compares a resume you save with a job opening you import or paste. The score, gaps,
-        edits, and cover letter are working notes for that opening. They are not a hiring decision.
-      </p>
-      <p>
-        You keep responsibility for what you send to an employer. Do not upload someone else&apos;s
-        resume or a job page you are not allowed to copy.
-      </p>
-      <p>
-        Job import accepts HTTPS links from the allowed boards. If a board blocks the page, paste the
-        opening instead. The service can refuse a link that is not a public job posting.
-      </p>
-      <p>
-        An account can be deleted from Settings. That removes the saved resume, files, and analyses
-        for that workspace.
-      </p>
+    <LegalPage kicker={dict.legal.termsKicker} title={dict.legal.termsTitle}>
+      <p>{dict.legal.terms1}</p>
+      <p>{dict.legal.terms2}</p>
+      <p>{dict.legal.terms3}</p>
+      <p>{dict.legal.terms4}</p>
     </LegalPage>
   );
 }

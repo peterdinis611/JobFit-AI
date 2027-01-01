@@ -1,33 +1,25 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/landing/legal-page";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { publicPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = publicPageMetadata({
-  title: "Privacy",
-  description: "How jobfitAI stores a resume, job text, and analysis for the signed-in account.",
-  path: "/privacy",
-});
+export async function generateMetadata() {
+  const { dict, locale } = await getRequestI18n();
+  return publicPageMetadata({
+    title: dict.landing.privacy,
+    description: dict.legal.privacyMeta,
+    path: "/privacy",
+    locale,
+  });
+}
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { dict } = await getRequestI18n();
   return (
-    <LegalPage kicker="Privacy" title="What this workspace keeps">
-      <p>
-        jobfitAI stores a resume, job text, scores, notes, and application dates for the signed-in
-        account. Other accounts cannot read that workspace.
-      </p>
-      <p>
-        Resume PDFs stay in a private storage bucket under that account. Pasted resume text is stored
-        with the same workspace. Analyses keep the compared texts until you remove the sources or
-        delete the result.
-      </p>
-      <p>
-        Job import fetches a public posting from an allowed board. The saved opening stays private.
-        The public pages do not receive your resume or job text.
-      </p>
-      <p>
-        To request a copy, a correction, or deletion, sign in and use Settings to delete the
-        workspace, or remove a resume or analysis from those pages.
-      </p>
+    <LegalPage kicker={dict.legal.privacyKicker} title={dict.legal.privacyTitle}>
+      <p>{dict.legal.privacy1}</p>
+      <p>{dict.legal.privacy2}</p>
+      <p>{dict.legal.privacy3}</p>
+      <p>{dict.legal.privacy4}</p>
     </LegalPage>
   );
 }

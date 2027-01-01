@@ -1,15 +1,17 @@
 import { Suspense } from "react";
 import { StatusLoading } from "@/components/app/status-loading";
-import { StatusPage, statusMetadata } from "@/components/app/status-page";
+import { StatusPage, generateStatusMetadata } from "@/components/app/status-page";
 import { clampRetryAfter } from "@/lib/rate-limit-copy";
 
-export const metadata = statusMetadata("429");
+export function generateMetadata() {
+  return generateStatusMetadata("429");
+}
 
 export default function TooManyRequestsPage({
   searchParams,
 }: PageProps<"/429">) {
   return (
-    <Suspense fallback={<StatusLoading code="429" label="Checking the request limit" />}>
+    <Suspense fallback={<StatusLoading code="429" />}>
       <TooManyRequests searchParams={searchParams} />
     </Suspense>
   );

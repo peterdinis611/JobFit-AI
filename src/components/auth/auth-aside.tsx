@@ -1,12 +1,9 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
-
-const skills = [
-  { label: "React and TypeScript", status: "Overlap", tone: "overlap" },
-  { label: "Design system work", status: "Missing", tone: "missing" },
-  { label: "Remote independent work", status: "Unused", tone: "unused" },
-] as const;
 
 const styles = stylex.create({
   aside: {
@@ -18,26 +15,31 @@ const styles = stylex.create({
 });
 
 export function AuthAside() {
+  const { dict } = useI18n();
+  const skills = [
+    { label: dict.landing.skillReact, status: dict.landing.overlap, tone: "overlap" },
+    { label: dict.landing.skillDesign, status: dict.landing.missing, tone: "missing" },
+    { label: dict.landing.skillRemote, status: dict.landing.unused, tone: "unused" },
+  ] as const;
+
   return (
     <section {...sx("auth-aside", styles.aside)}>
       <div className="auth-aside-grid" aria-hidden />
       <BrandMark tone="inverse" />
 
       <div className="auth-aside-stage">
-        <p className="auth-aside-kicker">Sample verdict</p>
+        <p className="auth-aside-kicker">{dict.auth.sampleVerdict}</p>
         <h2>
-          See the fit
-          <span> before you apply.</span>
+          {dict.auth.asideTitle}
+          <span>{dict.auth.asideAccent}</span>
         </h2>
-        <p className="auth-aside-lead">
-          Save the resume once. The next opening is compared from the dashboard.
-        </p>
+        <p className="auth-aside-lead">{dict.auth.asideLead}</p>
 
         <div className="auth-aside-board">
           <article className="auth-aside-card">
             <header>
-              <p>Uploaded resume</p>
-              <span>Sample</span>
+              <p>{dict.landing.uploaded}</p>
+              <span>{dict.landing.sampleMark}</span>
             </header>
             <h3>Senior Frontend Engineer</h3>
             <p>
@@ -55,12 +57,12 @@ export function AuthAside() {
           </article>
           <div className="auth-aside-stamp">
             <span className="num">72</span>
-            <span>Partial fit</span>
+            <span>{dict.verdicts.partial}</span>
           </div>
         </div>
       </div>
 
-      <p className="auth-aside-foot">jobfitAI · resume and job opening</p>
+      <p className="auth-aside-foot">{dict.auth.asideFoot}</p>
     </section>
   );
 }

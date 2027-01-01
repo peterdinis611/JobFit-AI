@@ -23,15 +23,20 @@ import { dashboardStatsFrom } from "@/lib/workspace";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
-import { appRouteFor } from "@/lib/app-routes";
+import { fill } from "@/lib/i18n/config";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { localizedRoute } from "@/lib/i18n/labels";
 import { EveCoach } from "@/components/eve/eve-coach";
 import { sx } from "@/lib/sx";
 import { color, radius } from "@/styles/tokens.stylex";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Dashboard",
-  description: "Import a job opening or paste the job text, then read whether this resume fits.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.nav.dashboardTitle,
+    description: dict.nav.dashboardDescription,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -271,17 +276,19 @@ export default function DashboardPage() {
 
 async function AuthenticatedDashboard() {
   await requireUser();
+  const { dict } = await getRequestI18n();
+  const route = localizedRoute(dict, "/dashboard")!;
   return (
-    <PdfDropScope hint="Drop a PDF to save or replace your resume">
+    <PdfDropScope hint={dict.dashboard.dropHint}>
       <div {...stylex.props(styles.stack)}>
         <PageHeader
-          title={appRouteFor("/dashboard")!.title}
-          description={appRouteFor("/dashboard")!.description}
-          crumbs={[...appRouteFor("/dashboard")!.crumbs]}
+          title={route.title}
+          description={route.description}
+          crumbs={route.crumbs}
           action={
             <Button asChild variant="outline" xstyle={styles.btnH10} data-tour="history">
               <Link href="/analyses" prefetch={true}>
-                Analysis history
+                {dict.dashboard.history}
               </Link>
             </Button>
           }
@@ -296,6 +303,7 @@ async function AuthenticatedDashboard() {
 
 async function DashboardContent() {
   const user = await requireUser();
+  const { dict } = await getRequestI18n();
   const [profile, analyses] = await Promise.all([
     getDashboardProfile(user.id),
     listAnalyses(user.id),
@@ -313,30 +321,28 @@ async function DashboardContent() {
     <div {...stylex.props(styles.stack)}>
       {!hasResume ? (
         <div {...stylex.props(styles.resumeCallout)}>
-          <p {...stylex.props(styles.mediumFg)}>Save a resume to start</p>
-          <p {...stylex.props(styles.calloutCopy)}>
-            Save a PDF or paste the resume on the right, and paste the opening on the left. Both can happen on this page.
-          </p>
+          <p {...stylex.props(styles.mediumFg)}>{dict.dashboard.saveToStart}</p>
+          <p {...stylex.props(styles.calloutCopy)}>{dict.dashboard.saveToStartCopy}</p>
         </div>
       ) : null}
 
       <div {...stylex.props(styles.stats)} data-tour="stats">
         <StatCard
-          label="Resume"
-          value={stats.resumeName ?? "Not saved yet"}
+          label={dict.nav.resume}
+          value={stats.resumeName ?? dict.dashboard.notSaved}
           href="/resume"
         />
         <StatCard
-          label="Analyses"
+          label={dict.nav.analyses}
           value={String(stats.analysisCount)}
           href="/analyses"
         />
         <StatCard
-          label="Average score"
+          label={dict.dashboard.average}
           value={stats.averageScore === null ? "—" : String(stats.averageScore)}
         />
         <StatCard
-          label="Fits"
+          label={dict.dashboard.fits}
           value={analyses.length ? `${fitCount} / ${analyses.length}` : "—"}
           href="/analyses"
         />
@@ -345,11 +351,9 @@ async function DashboardContent() {
       <div {...stylex.props(styles.split)}>
         <article {...stylex.props(styles.article)} data-tour="job">
           <header {...stylex.props(styles.articleHead)}>
-            <h2 {...stylex.props(styles.sectionTitle)}>Job opening</h2>
+            <h2 {...stylex.props(styles.sectionTitle)}>{dict.dashboard.jobOpening}</h2>
             <p {...stylex.props(styles.sectionCopy)}>
-              {hasResume
-                ? "Import a job link or paste the requirements. The result says whether the resume fits."
-                : "Paste or import the opening now. Save a PDF or pasted resume beside this form, then check the fit."}
+              {hasResume ? dict.dashboard.jobReady : dict.dashboard.jobNeedResume}
             </p>
           </header>
           <div {...stylex.props(styles.pad5)}>
@@ -363,11 +367,9 @@ async function DashboardContent() {
 
         <article {...stylex.props(styles.article)} data-tour="resume">
           <header {...stylex.props(styles.articleHead)}>
-            <h2 {...stylex.props(styles.sectionTitle)}>Your resume</h2>
+            <h2 {...stylex.props(styles.sectionTitle)}>{dict.dashboard.yourResume}</h2>
             <p {...stylex.props(styles.sectionCopy)}>
-              {hasResume
-                ? `${resume?.label} · ${resume?.filename}`
-                : "Drop a PDF or paste the resume text to start."}
+              {hasResume ? `${resume?.label} · ${resume?.filename}` : dict.dashboard.dropOrPaste}
             </p>
           </header>
           <div {...stylex.props(styles.pad5)}>
@@ -375,19 +377,19 @@ async function DashboardContent() {
               <div {...stylex.props(styles.innerStack)}>
                 <EmbeddedPdf
                   src={`/api/resumes/${resume.id}/pdf`}
-                  title="Resume PDF"
+                  title={dict.dashboard.resumePdf}
                   height={420}
                 />
                 <div {...stylex.props(styles.wrapGap2)}>
                   <Button asChild variant="outline" xstyle={styles.btnH10Fit}>
                     <Link href="/resume" prefetch={true}>
-                      Open resume
+                      {dict.dashboard.openResume}
                     </Link>
                   </Button>
                   {stats.latest ? (
                     <Button asChild variant="outline" xstyle={styles.btnH10Fit}>
                       <Link href={`/analyses/${stats.latest.id}`} prefetch={true}>
-                        Latest result
+                        {dict.dashboard.latestResult}
                       </Link>
                     </Button>
                   ) : null}
@@ -400,7 +402,7 @@ async function DashboardContent() {
             ) : hasResume ? (
               <div {...stylex.props(styles.innerStack)}>
                 <p {...stylex.props(styles.mutedSm)}>
-                  This resume is not an uploaded PDF yet. Upload the PDF to keep the original file.
+                  {dict.dashboard.notPdf}
                 </p>
                 <ResumeForm filename={resume?.filename} resumeId={resume?.id} />
                 {resume?.id ? <DeleteResumeButton resumeId={resume.id} /> : null}
@@ -416,11 +418,11 @@ async function DashboardContent() {
         <section className="pipeline-week-panel" data-tour="this-week">
           <header {...stylex.props(styles.weekHead)}>
             <div>
-              <p>This week</p>
-              <h2>What still needs a send or a follow-up</h2>
+              <p>{dict.dashboard.thisWeek}</p>
+              <h2>{dict.dashboard.weekTitle}</h2>
             </div>
             <Link href="/pipeline" prefetch={true} {...stylex.props(styles.textLink)}>
-              Open pipeline
+              {dict.dashboard.openPipeline}
             </Link>
           </header>
           <WeekQueueList items={week} />
@@ -431,11 +433,11 @@ async function DashboardContent() {
         <article {...stylex.props(styles.latest)} data-tour="latest">
           <div>
             <div {...stylex.props(styles.latestMeta)}>
-              <p {...stylex.props(styles.mutedSm)}>Latest opening</p>
+              <p {...stylex.props(styles.mutedSm)}>{dict.dashboard.latestOpening}</p>
               <VerdictBadge verdict={stats.latest.verdict} />
             </div>
             <h2 {...stylex.props(styles.latestTitle)}>
-              {stats.latest.jobTitle || "Latest opening"}
+              {stats.latest.jobTitle || dict.dashboard.latestOpening}
             </h2>
             <p {...stylex.props(styles.latestHeadline)}>{stats.latest.headline}</p>
             {stats.latest.company ? (
@@ -460,19 +462,19 @@ async function DashboardContent() {
               <ScoreMeter
                 score={stats.latest.score}
                 showValue={false}
-                label={`Latest score ${stats.latest.score}`}
+                label={fill(dict.dashboard.latestScore, { score: stats.latest.score })}
               />
             </div>
             <div {...stylex.props(styles.wrapGap3)}>
               <Button asChild xstyle={styles.btnH10}>
                 <Link href={`/analyses/${stats.latest.id}`} prefetch={true}>
-                  Open result
+                  {dict.dashboard.openResult}
                 </Link>
               </Button>
               {recent.length > 1 ? (
                 <Button asChild variant="outline" xstyle={styles.btnH10}>
                   <Link href="/analyses" prefetch={true}>
-                    See all {analyses.length}
+                    {fill(dict.dashboard.seeAll, { count: analyses.length })}
                   </Link>
                 </Button>
               ) : null}
@@ -481,10 +483,8 @@ async function DashboardContent() {
         </article>
       ) : (
         <div {...stylex.props(styles.emptyLatest)} data-tour="latest">
-          <p {...stylex.props(styles.medium)}>No analysis yet</p>
-          <p {...stylex.props(styles.emptyCopy)}>
-            After the first comparison, the latest fit appears here and you can open it.
-          </p>
+          <p {...stylex.props(styles.medium)}>{dict.dashboard.noAnalysis}</p>
+          <p {...stylex.props(styles.emptyCopy)}>{dict.dashboard.noAnalysisCopy}</p>
         </div>
       )}
 
@@ -498,13 +498,13 @@ async function DashboardContent() {
       {recent.length > 0 ? (
         <section {...stylex.props(styles.recent)}>
           <header {...stylex.props(styles.recentHead)}>
-            <h2 {...stylex.props(styles.sectionTitle)}>Recent openings</h2>
+            <h2 {...stylex.props(styles.sectionTitle)}>{dict.dashboard.recent}</h2>
             <Link
               href="/analyses"
               prefetch={true}
               {...stylex.props(styles.textLink)}
             >
-              View all
+              {dict.dashboard.viewAll}
             </Link>
           </header>
           <div {...stylex.props(styles.recentBody)}>

@@ -6,6 +6,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CONNECTION_TIMEOUT_MESSAGE } from "@/lib/connection-error";
 import { actionMessage } from "@/lib/form/action-message";
+import { fill } from "@/lib/i18n/config";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { useI18n } from "@/lib/i18n/provider";
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { parseRateLimitWait } from "@/lib/rate-limit-copy";
 
@@ -29,24 +32,26 @@ export function FormError({
   fallback?: string | null;
   title?: string;
 }) {
-  const message = actionMessage(result) ?? fallback;
-  const waitSeconds = parseRateLimitWait(message);
+  const { dict } = useI18n();
+  const raw = actionMessage(result) ?? fallback;
+  const message = raw ? localizeMessage(dict, raw) : raw;
+  const waitSeconds = parseRateLimitWait(raw ?? undefined);
   const left = useRetryWait(waitSeconds);
   if (!message) return null;
   const retryable =
-    message === CONNECTION_TIMEOUT_MESSAGE ||
-    message === MATCH_TIMEOUT_MESSAGE ||
+    raw === CONNECTION_TIMEOUT_MESSAGE ||
+    raw === MATCH_TIMEOUT_MESSAGE ||
     waitSeconds > 0;
   const waiting = waitSeconds > 0 && left > 0;
   return (
     <Alert variant="destructive" className="form-error">
-      <AlertTitle>{title ?? "This request could not finish"}</AlertTitle>
+      <AlertTitle>{title ?? dict.common.requestFailed}</AlertTitle>
       <AlertDescription xstyle={styles.description}>
         <span>
           {waiting
-            ? `Too many requests. Wait ${left} second${left === 1 ? "" : "s"}, then retry.`
+            ? fill(dict.extra.rateLimitWait, { seconds: left })
             : waitSeconds > 0
-              ? "The wait is over. Retry the request."
+              ? dict.common.waitOver
               : message}
         </span>
         {retryable ? (
@@ -60,7 +65,7 @@ export function FormError({
               event.currentTarget.form?.requestSubmit();
             }}
           >
-            {retryWaitLabel(waiting ? left : 0)}
+            {retryWaitLabel(waiting ? left : 0, dict.common.retry, dict.extra.retryIn)}
           </Button>
         ) : null}
       </AlertDescription>

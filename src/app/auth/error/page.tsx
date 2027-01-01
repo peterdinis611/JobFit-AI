@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -25,32 +27,44 @@ const styles = stylex.create({
   },
 });
 
-export const metadata: Metadata = {
-  title: "Confirmation failed",
-  description: "The confirmation link is missing or expired.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return {
+    title: dict.extra.linkExpiredMeta,
+    description: dict.extra.linkExpiredMetaDesc,
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export default function AuthErrorPage() {
   return (
+    <Suspense fallback={null}>
+      <AuthErrorContent />
+    </Suspense>
+  );
+}
+
+async function AuthErrorContent() {
+  const { dict } = await getRequestI18n();
+  return (
     <AuthShell
-      title="Link expired"
-      description="Open the latest confirmation email, or send a new one from sign in."
+      title={dict.extra.linkExpiredTitle}
+      description={dict.extra.linkExpiredDesc}
       footer={
         <>
-          Need a new account?{" "}
+          {dict.extra.needAccount}{" "}
           <Link href="/sign-up" prefetch={true} {...stylex.props(styles.underline)}>
-            Create one
+            {dict.extra.createOne}
           </Link>
         </>
       }
     >
       <Alert>
         <AlertDescription>
-          The confirmation link did not finish. Request another email, then open it in this browser.
+          {dict.extra.linkExpiredAlert}
         </AlertDescription>
       </Alert>
       <Link
@@ -58,7 +72,7 @@ export default function AuthErrorPage() {
         prefetch={true}
         {...stylex.props(styles.action)}
       >
-        Back to sign in
+        {dict.extra.errAuthHome}
       </Link>
     </AuthShell>
   );

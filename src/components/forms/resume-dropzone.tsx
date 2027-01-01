@@ -12,7 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
-import { RESUME_ERRORS } from "@/lib/resume/errors";
+import { fill } from "@/lib/i18n/config";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   PDF_ACCEPT,
   PDF_MAX_BYTES,
@@ -55,7 +57,7 @@ function attachFile(input: HTMLInputElement | null, next: File | null) {
 export function ResumeDropzone({
   name = "resume",
   currentFilename,
-  dropLabel = "Drop a PDF resume anywhere on this page",
+  dropLabel,
   onFileChange,
 }: {
   name?: string;
@@ -63,6 +65,7 @@ export function ResumeDropzone({
   dropLabel?: string;
   onFileChange?: (file: File | null) => void;
 }) {
+  const { dict } = useI18n();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const seqRef = useRef(0);
@@ -115,7 +118,7 @@ export function ResumeDropzone({
     if (problem) {
       attachFile(inputRef.current, fileRef.current);
       setChecking(false);
-      setError(problem);
+      setError(localizeMessage(dict, problem));
       if (!fileRef.current) {
         replacePreview(null);
         setFile(null);
@@ -141,7 +144,7 @@ export function ResumeDropzone({
 
   const { activate } = usePdfDropRegistration((next) => {
     void assignRef.current(next);
-  }, dropLabel);
+  }, dropLabel ?? dict.resume.dropPage);
 
   const [{ isOver, item }, drop] = useDrop(
     () => ({
@@ -150,7 +153,7 @@ export function ResumeDropzone({
       drop: (dragItem: NativePdfDropItem) => {
         const files = dragItem.files ?? [];
         if (files.length !== 1) {
-          setError(files.length > 1 ? "Drop one PDF at a time." : RESUME_ERRORS.missing);
+          setError(files.length > 1 ? dict.resume.dropOne : dict.extra.errMissing);
           return;
         }
         const next = firstNativeFile(dragItem);
@@ -203,8 +206,8 @@ export function ResumeDropzone({
               <Check aria-hidden="true" />
             </span>
             <div>
-              <strong>PDF ready to save</strong>
-              <small>Check the preview, then save this resume.</small>
+              <strong>{dict.extra.pdfReady}</strong>
+              <small>{dict.extra.pdfReadyHint}</small>
             </div>
           </div>
           <div className="resume-dropzone-preview">
@@ -212,12 +215,12 @@ export function ResumeDropzone({
               <EmbeddedPdf
                 key={previewUrl}
                 src={previewUrl}
-                title={`Preview of ${file.name}`}
+                title={fill(dict.extra.previewOf, { name: file.name })}
                 height={280}
                 compact
               />
             ) : (
-              <p>Opening preview…</p>
+              <p>{dict.extra.openingPreview}</p>
             )}
             {dragging || blocked ? <span className="resume-dropzone-shield" /> : null}
           </div>
@@ -228,13 +231,12 @@ export function ResumeDropzone({
             <div>
               <strong>{file.name}</strong>
               <small>
-                {formatBytes(file.size)} · {(pdfExtension(file.name) || "pdf").toUpperCase()} · stays
-                here until you save
+                {formatBytes(file.size)} · {(pdfExtension(file.name) || "pdf").toUpperCase()} · {dict.extra.staysUntilSave}
               </small>
             </div>
-            <Badge variant="secondary">{used}% of 4 MB</Badge>
+            <Badge variant="secondary">{fill(dict.extra.percentOf, { used })}</Badge>
           </div>
-          <Progress value={used} aria-label={`${file.name} uses ${used} percent of the 4 MB limit`} />
+          <Progress value={used} aria-label={fill(dict.extra.usesLimit, { name: file.name, used })} />
           <div {...stylex.props(styles.actions)}>
             <Button
               type="button"
@@ -242,7 +244,7 @@ export function ResumeDropzone({
               xstyle={styles.action}
               onClick={() => inputRef.current?.click()}
             >
-              Replace file
+              {dict.extra.replaceFile}
             </Button>
             <Button
               type="button"
@@ -251,7 +253,7 @@ export function ResumeDropzone({
               onClick={() => void assign(null)}
             >
               <X />
-              Remove file
+              {dict.extra.removeFile}
             </Button>
           </div>
         </div>
@@ -271,30 +273,30 @@ export function ResumeDropzone({
             </span>
             <strong>
               {checking
-                ? "Reading the PDF…"
+                ? dict.resume.readingPdf
                 : blocked
-                  ? (hover && !hover.ok ? hover.reason : RESUME_ERRORS.notPdf)
+                  ? hover && !hover.ok
+                    ? localizeMessage(dict, hover.reason)
+                    : dict.extra.errNotPdf
                   : dragging
-                    ? "Drop the PDF to attach it"
-                    : "Drop a PDF resume here, or browse"}
+                    ? dict.resume.dropPdfAttach
+                    : dict.resume.dropOrBrowse}
             </strong>
             <small>
-              {checking
-                ? "Checking that this file is a readable PDF under 4 MB."
-                : "One PDF, up to 4 MB. You can also drop it anywhere on the page."}
-              {!checking && currentFilename ? ` Current file: ${currentFilename}.` : ""}
+              {checking ? dict.resume.checkingPdf : dict.resume.pdfHint}
+              {!checking && currentFilename ? fill(dict.extra.currentFile, { name: currentFilename }) : ""}
             </small>
             <span className="resume-dropzone-formats">
               <Badge variant="outline">PDF</Badge>
-              <Badge variant="outline">4 MB max</Badge>
+              <Badge variant="outline">{dict.extra.maxMb}</Badge>
             </span>
           </span>
         </label>
       )}
       {error ? (
         <Alert variant="destructive">
-          <AlertTitle>Could not use that file</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
+          <AlertTitle>{dict.extra.couldNotUse}</AlertTitle>
+          <AlertDescription>{localizeMessage(dict, error)}</AlertDescription>
         </Alert>
       ) : null}
     </div>

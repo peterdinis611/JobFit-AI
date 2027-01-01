@@ -12,13 +12,17 @@ import { listAnalyses } from "@/server/db/queries";
 import { PipelineFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
-import { appRouteFor } from "@/lib/app-routes";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { localizedRoute } from "@/lib/i18n/labels";
 import { weekQueue } from "@/lib/week-queue";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Pipeline",
-  description: "See what to send this week, then move openings across saved, applied, interview, and rejected.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.nav.pipelineTitle,
+    description: dict.nav.pipelineDescription,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -40,16 +44,18 @@ export default function PipelinePage() {
 
 async function AuthenticatedPipeline() {
   await requireUser();
+  const { dict } = await getRequestI18n();
+  const route = localizedRoute(dict, "/pipeline")!;
   return (
     <div {...stylex.props(styles.stack)}>
       <PageHeader
-        title={appRouteFor("/pipeline")!.title}
-        description={appRouteFor("/pipeline")!.description}
-        crumbs={[...appRouteFor("/pipeline")!.crumbs]}
+        title={route.title}
+        description={route.description}
+        crumbs={route.crumbs}
         action={
           <Button asChild xstyle={styles.btnH10}>
             <Link href="/dashboard" prefetch={true}>
-              New comparison
+              {dict.pipeline.newComparison}
             </Link>
           </Button>
         }
@@ -63,6 +69,7 @@ async function AuthenticatedPipeline() {
 
 async function PipelineContent() {
   const user = await requireUser();
+  const { dict } = await getRequestI18n();
   const analyses = await listAnalyses(user.id);
   await io();
   const week = weekQueue(analyses, new Date());
@@ -71,8 +78,8 @@ async function PipelineContent() {
     <div {...stylex.props(styles.stack)}>
       <section className="pipeline-week-panel" data-tour="pipeline-week">
         <header>
-          <p>This week</p>
-          <h2>What still needs a send, a follow-up, or a date</h2>
+          <p>{dict.pipeline.thisWeek}</p>
+          <h2>{dict.pipeline.weekTitle}</h2>
         </header>
         <WeekQueueList items={week} />
       </section>

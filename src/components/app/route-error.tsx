@@ -7,6 +7,8 @@ import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { isConnectionError } from "@/lib/connection-error";
+import { fill } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -64,7 +66,7 @@ export function RouteError({
   title,
   description,
   homeHref = "/",
-  homeLabel = "Back to home",
+  homeLabel,
   layout = "page",
 }: {
   error: unknown;
@@ -75,13 +77,12 @@ export function RouteError({
   homeLabel?: string;
   layout?: "page" | "panel";
 }) {
+  const { dict } = useI18n();
   const [pending, startTransition] = useTransition();
   const digest = errorDigest(error);
   const timedOut = isConnectionError(error);
-  const resolvedTitle = timedOut ? "The connection timed out" : title;
-  const resolvedDescription = timedOut
-    ? "The request did not finish. Retry to load this view again."
-    : description;
+  const resolvedTitle = timedOut ? dict.common.timedOut : title;
+  const resolvedDescription = timedOut ? dict.common.timedOutDetail : description;
 
   useEffect(() => {
     console.error(error);
@@ -96,11 +97,11 @@ export function RouteError({
         onClick={() => startTransition(() => retry())}
       >
         {pending ? <Spinner /> : null}
-        {pending ? "Retrying…" : timedOut ? "Retry request" : "Try again"}
+        {pending ? dict.common.retrying : timedOut ? dict.common.retry : dict.common.tryAgain}
       </Button>
       <Button asChild variant="outline" xstyle={styles.action}>
         <Link href={homeHref} prefetch={true}>
-          {homeLabel}
+          {homeLabel ?? dict.common.backHome}
         </Link>
       </Button>
     </>
@@ -140,13 +141,14 @@ function ErrorPanel({
   digest: string | null;
   actions: ReactNode;
 }) {
+  const { dict } = useI18n();
   return (
     <div {...stylex.props(styles.panel)}>
       <p {...stylex.props(styles.code)}>500</p>
       <h1 {...stylex.props(styles.title)}>{title}</h1>
       <p {...stylex.props(styles.description)}>{description}</p>
       {digest ? (
-        <p {...stylex.props(styles.digest)}>Reference {digest}</p>
+        <p {...stylex.props(styles.digest)}>{fill(dict.extra.reference, { digest })}</p>
       ) : null}
       <div {...stylex.props(styles.actions)}>{actions}</div>
     </div>

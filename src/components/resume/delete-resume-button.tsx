@@ -19,6 +19,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { currentDictionary, useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   tall: {
@@ -30,15 +32,17 @@ const initialState: FormActionState = {};
 
 export function DeleteResumeButton({ resumeId }: { resumeId: string }) {
   const router = useRouter();
+  const { dict } = useI18n();
   const [, formAction] = useActionState(
     guardFormAction(async () => {
       const result = await deleteResumeAction({ resumeId });
       const state = toFormActionState(result);
+      const dict = currentDictionary();
       if (state.data?.ok) {
-        toast.success("Resume removed. Upload your own PDF when you are ready.");
+        toast.success(dict.resume.removed);
         router.refresh();
       }
-      if (state.serverError) toast.error(state.serverError);
+      if (state.serverError) toast.error(localizeMessage(dict, state.serverError));
       return state;
     }),
     initialState,
@@ -48,23 +52,22 @@ export function DeleteResumeButton({ resumeId }: { resumeId: string }) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="destructive" xstyle={styles.tall}>
-          Remove resume
+          {dict.resume.remove}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remove this resume?</AlertDialogTitle>
+          <AlertDialogTitle>{dict.extra.removeTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            The saved PDF, extracted text, and earlier versions of this resume will be deleted.
-            You can upload your own resume after that.
+            {dict.extra.removeCopy}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep</AlertDialogCancel>
+          <AlertDialogCancel>{dict.extra.keep}</AlertDialogCancel>
           <form action={formAction}>
             <SubmitButton
-              idle="Remove resume"
-              pendingLabel="Removing…"
+              idle={dict.resume.remove}
+              pendingLabel={dict.resume.removing}
               variant="destructive"
               className={stylex.props(styles.tall).className}
             />

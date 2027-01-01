@@ -1,6 +1,7 @@
 "use client";
 
 import { RouteError } from "@/components/app/route-error";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function MarketingError({
   error,
@@ -9,14 +10,15 @@ export default function MarketingError({
   error: unknown;
   retry: () => void;
 }) {
+  const { dict } = useI18n();
   return (
     <RouteError
       error={error}
       retry={retry}
-      title="The home page could not load"
-      description="jobfitAI hit a temporary problem. Try again, or open sign in if you already have a workspace."
+      title={dict.extra.errHomeTitle}
+      description={dict.extra.errHomeCopy}
       homeHref="/"
-      homeLabel="Back to home"
+      homeLabel={dict.common.backHome}
     />
   );
 }

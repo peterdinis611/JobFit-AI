@@ -1,6 +1,8 @@
-import { StatusPage, statusMetadata } from "@/components/app/status-page";
+import { StatusPage, generateStatusMetadata } from "@/components/app/status-page";
 
-export const metadata = statusMetadata("404");
+export function generateMetadata() {
+  return generateStatusMetadata("404");
+}
 
 export default function NotFound() {
   return <StatusPage code="404" />;

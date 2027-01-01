@@ -7,8 +7,10 @@ import { Menu, X } from "@/components/icons";
 import { useState } from "react";
 import { LandingTourButton } from "@/components/app/product-tour";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   Sheet,
   SheetClose,
@@ -158,15 +160,24 @@ const styles = stylex.create({
 export function LandingHeader({
   startHref = "/sign-up",
   accountHref = "/sign-in",
-  accountLabel = "Sign in",
+  accountLabel,
 }: {
   startHref?: string;
   accountHref?: string;
   accountLabel?: string;
 }) {
+  const { dict } = useI18n();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const onHome = pathname === "/";
+  const resolvedAccountLabel =
+    accountHref === "/sign-in"
+      ? dict.common.signIn
+      : accountHref === "/onboarding"
+        ? dict.landing.continue
+        : accountHref === "/dashboard"
+          ? dict.landing.dashboard
+          : (accountLabel ?? dict.common.signIn);
 
   function closeMenu() {
     setOpen(false);
@@ -187,23 +198,20 @@ export function LandingHeader({
     {
       href: onHome ? "#how" : "/#how",
       index: "01",
-      label: "How it works",
-      hint: "Three steps from resume to score",
+      label: dict.landing.how,
+      hint: dict.landing.howHint,
     },
     {
       href: onHome ? "#sample" : "/#sample",
       index: "02",
-      label: "Sample fit",
-      hint: "A scored opening, side by side",
+      label: dict.landing.sample,
+      hint: dict.landing.sampleHint,
     },
     {
       href: startHref,
       index: "03",
-      label: "Upload resume",
-      hint:
-        startHref === "/sign-up"
-          ? "Save a PDF and check the next job"
-          : "Open your workspace",
+      label: dict.landing.upload,
+      hint: startHref === "/sign-up" ? dict.landing.uploadHint : dict.landing.workspaceHint,
     },
   ];
 
@@ -211,7 +219,7 @@ export function LandingHeader({
     <header {...sx("landing-enter", styles.header)}>
       <div {...stylex.props(styles.bar)}>
         <BrandMark xstyle={styles.shrink} />
-        <nav {...stylex.props(styles.nav)} aria-label="Primary">
+        <nav {...stylex.props(styles.nav)} aria-label={dict.landing.primaryNav}>
           {links.map((link) =>
             link.href.startsWith("#") ? (
               <a key={link.href} href={link.href} {...stylex.props(styles.navLink)}>
@@ -231,6 +239,7 @@ export function LandingHeader({
         </nav>
         <div {...stylex.props(styles.actions)}>
           <LandingTourButton />
+          <LanguageSwitcher />
           <ThemeToggle className={stylex.props(styles.theme).className} />
           <Link
             href={accountHref}
@@ -238,7 +247,7 @@ export function LandingHeader({
             data-tour="landing-account"
             {...stylex.props(styles.account)}
           >
-            {accountLabel}
+            {resolvedAccountLabel}
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -246,7 +255,7 @@ export function LandingHeader({
                 variant="ghost"
                 size="icon-lg"
                 xstyle={styles.menuBtn}
-                aria-label="Open menu"
+                aria-label={dict.common.openMenu}
               >
                 <Menu />
               </Button>
@@ -262,9 +271,9 @@ export function LandingHeader({
                 <div {...stylex.props(styles.menuHeadRow)}>
                   <div>
                     <p className="landing-menu-kicker">jobfitAI</p>
-                    <SheetTitle className="landing-menu-title">Menu</SheetTitle>
+                    <SheetTitle className="landing-menu-title">{dict.landing.menuTitle}</SheetTitle>
                     <SheetDescription xstyle={styles.srOnly}>
-                      Landing page navigation
+                      {dict.landing.menuDescription}
                     </SheetDescription>
                   </div>
                   <SheetClose asChild>
@@ -273,14 +282,14 @@ export function LandingHeader({
                       size="icon-lg"
                       className="landing-menu-close"
                       xstyle={styles.close}
-                      aria-label="Close menu"
+                      aria-label={dict.common.closeMenu}
                     >
                       <X />
                     </Button>
                   </SheetClose>
                 </div>
               </SheetHeader>
-              <nav className="landing-menu-nav" aria-label="Mobile">
+              <nav className="landing-menu-nav" aria-label={dict.landing.mobileNav}>
                 {links.map((link) => {
                   const content = (
                     <>
@@ -324,22 +333,22 @@ export function LandingHeader({
                   className="landing-menu-cta"
                   onClick={closeMenu}
                 >
-                  {accountLabel}
+                  {resolvedAccountLabel}
                 </Link>
                 {accountHref === "/sign-in" ? (
                   <p className="landing-menu-note">
-                    No account yet?{" "}
+                    {dict.landing.noAccount}{" "}
                     <Link
                       href="/sign-up"
                       prefetch={true}
                       onClick={closeMenu}
                     >
-                      Create one
+                      {dict.landing.createOne}
                     </Link>
                   </p>
                 ) : (
                   <p className="landing-menu-note">
-                    Resume and the next job opening stay in this workspace.
+                    {dict.landing.workspaceNote}
                   </p>
                 )}
               </div>

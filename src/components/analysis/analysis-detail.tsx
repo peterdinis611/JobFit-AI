@@ -13,6 +13,7 @@ import {
   resultKeepAsIs,
   type MatchResult,
 } from "@/lib/match/score";
+import { useI18n } from "@/lib/i18n/provider";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -188,6 +189,7 @@ const styles = stylex.create({
 });
 
 export function AnalysisOverview({ result }: { result: MatchResult }) {
+  const { dict } = useI18n();
   const improvements = resultImprovements(result);
   const keepAsIs = resultKeepAsIs(result);
 
@@ -196,10 +198,10 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
       <section {...stylex.props(styles.overview)}>
         <div {...stylex.props(styles.improve)}>
           <p {...stylex.props(styles.kicker)}>
-            Improve
+            {dict.extra.improve}
           </p>
           <h2 {...stylex.props(styles.title)}>
-            Highest-impact changes
+            {dict.extra.impact}
           </h2>
           <ol {...stylex.props(styles.numbered)}>
             {improvements.map((item) => (
@@ -209,10 +211,10 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
         </div>
         <div {...stylex.props(styles.keep)}>
           <p {...stylex.props(styles.kicker)}>
-            Keep
+            {dict.extra.keepLabel}
           </p>
           <h2 {...stylex.props(styles.title)}>
-            Do not weaken these parts
+            {dict.extra.keepTitle}
           </h2>
           <ul {...stylex.props(styles.keepList)}>
             {keepAsIs.map((item) => (
@@ -227,8 +229,8 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
       <div {...stylex.props(styles.twoCol)}>
         <Card>
           <CardHeader>
-            <CardTitle>What fits</CardTitle>
-            <CardDescription>Strengths against this opening.</CardDescription>
+            <CardTitle>{dict.extra.whatFits}</CardTitle>
+            <CardDescription>{dict.extra.whatFitsCopy}</CardDescription>
           </CardHeader>
           <CardContent>
             <ul {...stylex.props(styles.list)}>
@@ -246,12 +248,12 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>What is missing</CardTitle>
-            <CardDescription>Gaps this opening exposed.</CardDescription>
+            <CardTitle>{dict.extra.whatMissing}</CardTitle>
+            <CardDescription>{dict.extra.whatMissingCopy}</CardDescription>
           </CardHeader>
           <CardContent>
             {result.gaps.length === 0 ? (
-              <p {...stylex.props(styles.muted)}>No material gap stood out.</p>
+              <p {...stylex.props(styles.muted)}>{dict.extra.noGap}</p>
             ) : (
               <ul {...stylex.props(styles.gapList)}>
                 {result.gaps.map((gap) => (
@@ -282,23 +284,24 @@ export function AnalysisTabs({
   result: MatchResult;
   analysisId?: string;
 }) {
+  const { dict } = useI18n();
   const [tab, setTab] = useState("fixes");
 
   return (
     <Tabs value={tab} onValueChange={setTab}>
       <TabsList>
-        <TabsTrigger value="fixes">Resume fixes</TabsTrigger>
-        <TabsTrigger value="letter">Cover letter</TabsTrigger>
-        <TabsTrigger value="keywords">Keywords</TabsTrigger>
+        <TabsTrigger value="fixes">{dict.extra.resumeFixes}</TabsTrigger>
+        <TabsTrigger value="letter">{dict.extra.letterTab}</TabsTrigger>
+        <TabsTrigger value="keywords">{dict.extra.keywordsTab}</TabsTrigger>
       </TabsList>
       <Activity mode={tab === "fixes" ? "visible" : "hidden"} name="fixes">
         <div {...stylex.props(styles.tabPad)}>
           <Card>
             <CardHeader xstyle={styles.cardHeadRow}>
-              <CardTitle>How to move the resume closer</CardTitle>
+              <CardTitle>{dict.extra.closer}</CardTitle>
               <CopyButton
                 text={result.cvFixes.map((item, index) => `${index + 1}. ${item}`).join("\n")}
-                label="Copy fixes"
+                label={dict.analyses.copyFixes}
               />
             </CardHeader>
             <CardContent>
@@ -318,7 +321,7 @@ export function AnalysisTabs({
         <div {...stylex.props(styles.tabPad)}>
           <Card>
             <CardHeader>
-              <CardTitle>Cover letter</CardTitle>
+              <CardTitle>{dict.extra.letterTab}</CardTitle>
             </CardHeader>
             <CardContent>
               {analysisId ? (
@@ -334,7 +337,7 @@ export function AnalysisTabs({
         <div {...stylex.props(styles.keywordsPad)}>
           <Card>
             <CardHeader>
-              <CardTitle>Already on the resume</CardTitle>
+              <CardTitle>{dict.extra.alreadyOn}</CardTitle>
             </CardHeader>
             <CardContent xstyle={styles.wrapBadges}>
               {result.keywordsPresent.map((word) => (
@@ -350,7 +353,7 @@ export function AnalysisTabs({
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Missing from the resume</CardTitle>
+              <CardTitle>{dict.extra.missingFrom}</CardTitle>
             </CardHeader>
             <CardContent xstyle={styles.wrapBadges}>
               {result.keywordsMissing.map((word) => (

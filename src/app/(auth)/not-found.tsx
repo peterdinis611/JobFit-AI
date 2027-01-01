@@ -1,6 +1,9 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { StatusScreen } from "@/components/app/status-screen";
+import { useI18n } from "@/lib/i18n/provider";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -20,20 +23,21 @@ const styles = stylex.create({
 });
 
 export default function AuthNotFound() {
+  const { dict } = useI18n();
   return (
     <StatusScreen
       code="404"
-      title="This account page is not here"
-      description="Use sign in, create an account, or request a new password link."
+      title={dict.extra.authMissingTitle}
+      description={dict.extra.authMissingCopy}
       homeHref="/"
-      homeLabel="Back to home"
+      homeLabel={dict.common.backHome}
       action={
         <Link
           href="/sign-in"
           prefetch={true}
           {...stylex.props(styles.action)}
         >
-          Open sign in
+          {dict.status.pages["401"].primaryLabel}
         </Link>
       }
     />

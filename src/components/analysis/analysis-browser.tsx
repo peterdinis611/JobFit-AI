@@ -54,12 +54,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  applicationStatusLabel,
-  type ApplicationStatus,
-} from "@/lib/application-status";
-import { verdictLabel, type Verdict } from "@/lib/match/score";
+import { type ApplicationStatus } from "@/lib/application-status";
+import { type Verdict } from "@/lib/match/score";
 import { formatWhen } from "@/lib/format-date";
+import { fill } from "@/lib/i18n/config";
+import { statusCopy, verdictCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
 import type { AnalysisSummary } from "@/lib/workspace";
 import { color, radius } from "@/styles/tokens.stylex";
 
@@ -237,41 +237,35 @@ const features = tableFeatures({
 
 const helper = createColumnHelper<typeof features, AnalysisSummary>();
 
-const verdictFilters = [
-  { id: "all", label: "All", hotkey: "1" },
-  { id: "fit", label: "Fits", hotkey: "2" },
-  { id: "partial", label: "Partial", hotkey: "3" },
-  { id: "miss", label: "Does not fit", hotkey: "4" },
-] as const satisfies ReadonlyArray<{
-  id: "all" | Verdict;
-  label: string;
-  hotkey: "1" | "2" | "3" | "4";
-}>;
-
-const statusFilters: Array<{ id: "all" | ApplicationStatus; label: string }> = [
-  { id: "all", label: "Any status" },
-  { id: "saved", label: "Saved" },
-  { id: "applied", label: "Applied" },
-  { id: "interview", label: "Interview" },
-  { id: "rejected", label: "Rejected" },
-];
-
-const analysisSearch: FilterFn<typeof features, AnalysisSummary> = (
-  row,
-  _columnId,
-  filterValue,
-) => {
-  const needle = String(filterValue ?? "")
-    .trim()
-    .toLowerCase();
-  if (!needle) return true;
-  const item = row.original;
-  return `${item.jobTitle} ${item.company} ${item.headline} ${applicationStatusLabel(item.status)} ${verdictLabel(item.verdict)}`
-    .toLowerCase()
-    .includes(needle);
-};
-
 export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
+  const { dict, locale } = useI18n();
+  const verdictFilters = [
+    { id: "all" as const, label: dict.analyses.all, hotkey: "1" as const },
+    { id: "fit" as const, label: dict.verdicts.fit, hotkey: "2" as const },
+    { id: "partial" as const, label: dict.analyses.partial, hotkey: "3" as const },
+    { id: "miss" as const, label: dict.verdicts.miss, hotkey: "4" as const },
+  ];
+  const statusFilters: Array<{ id: "all" | ApplicationStatus; label: string }> = [
+    { id: "all", label: dict.analyses.anyStatus },
+    { id: "saved", label: dict.statuses.saved },
+    { id: "applied", label: dict.statuses.applied },
+    { id: "interview", label: dict.statuses.interview },
+    { id: "rejected", label: dict.statuses.rejected },
+  ];
+  const analysisSearch: FilterFn<typeof features, AnalysisSummary> = (
+    row,
+    _columnId,
+    filterValue,
+  ) => {
+    const needle = String(filterValue ?? "")
+      .trim()
+      .toLowerCase();
+    if (!needle) return true;
+    const item = row.original;
+    return `${item.jobTitle} ${item.company} ${item.headline} ${statusCopy(dict, item.status)} ${verdictCopy(dict, item.verdict)}`
+      .toLowerCase()
+      .includes(needle);
+  };
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [verdict, setVerdict] = useState<"all" | Verdict>("all");
@@ -300,18 +294,20 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
       helper.columns([
         helper.display({
           id: "compare",
-          header: "Compare",
+          header: dict.analyses.compare,
           enableSorting: false,
           cell: ({ row }) => (
             <Checkbox
               checked={picked.includes(row.original.id)}
               onCheckedChange={() => togglePicked(row.original.id)}
-              aria-label={`Select ${row.original.jobTitle || "opening"} for comparison`}
+              aria-label={fill(dict.extra.selectCompare, {
+                name: row.original.jobTitle || dict.analyses.opening,
+              })}
             />
           ),
         }),
         helper.accessor("jobTitle", {
-          header: "Opening",
+          header: dict.analyses.opening,
           cell: ({ row }) => (
             <HoverCard>
               <HoverCardTrigger asChild>
@@ -321,7 +317,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                     prefetch={true}
                     {...stylex.props(styles.titleLink)}
                   >
-                    {row.original.jobTitle || "Job opening"}
+                    {row.original.jobTitle || dict.analyses.jobOpening}
                   </Link>
                   {row.original.jobUrl ? (
                     <a
@@ -330,18 +326,18 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                       rel="noreferrer"
                       {...stylex.props(styles.posting)}
                     >
-                      Original posting
+                      {dict.extra.originalPosting}
                     </a>
                   ) : null}
                 </div>
               </HoverCardTrigger>
               <HoverCardContent align="start" xstyle={styles.hoverCard}>
-                <p {...stylex.props(styles.hoverTitle)}>{row.original.jobTitle || "Job opening"}</p>
+                <p {...stylex.props(styles.hoverTitle)}>{row.original.jobTitle || dict.analyses.jobOpening}</p>
                 <p {...stylex.props(styles.hoverMeta)}>
-                  {row.original.company || "Opening"} · {row.original.score} ·{" "}
-                  {verdictLabel(row.original.verdict)}
+                  {row.original.company || dict.analyses.opening} · {row.original.score} ·{" "}
+                  {verdictCopy(dict, row.original.verdict)}
                 </p>
-                <p {...stylex.props(styles.hoverHeadline)}>{row.original.headline || "No headline saved."}</p>
+                <p {...stylex.props(styles.hoverHeadline)}>{row.original.headline || dict.analyses.noHeadline}</p>
                 {row.original.jobUrl ? (
                   <a
                     href={row.original.jobUrl}
@@ -349,7 +345,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                     rel="noreferrer"
                     {...stylex.props(styles.hoverLink)}
                   >
-                    Open original posting
+                    {dict.extra.openOriginal}
                   </a>
                 ) : null}
               </HoverCardContent>
@@ -357,30 +353,30 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           ),
         }),
         helper.accessor("company", {
-          header: "Company",
-          cell: ({ getValue }) => getValue() || "—",
+          header: dict.analyses.company,
+          cell: ({ getValue }) => getValue() || dict.common.empty,
         }),
         helper.accessor("score", {
-          header: "Score",
+          header: dict.extra.score,
           sortFn: "basic",
           cell: ({ row }) => <ScoreMeter score={row.original.score} />,
         }),
         helper.accessor("verdict", {
-          header: "Verdict",
+          header: dict.analyses.verdict,
           filterFn: "equals",
           cell: ({ getValue }) => (
             <VerdictBadge verdict={getValue()} />
           ),
         }),
         helper.accessor("status", {
-          header: "Status",
+          header: dict.extra.status,
           filterFn: "equals",
-          cell: ({ getValue }) => applicationStatusLabel(getValue()),
+          cell: ({ getValue }) => statusCopy(dict, getValue()),
         }),
         helper.accessor("createdAt", {
-          header: "When",
+          header: dict.extra.when,
           sortFn: "datetime",
-          cell: ({ getValue }) => formatWhen(getValue()),
+          cell: ({ getValue }) => formatWhen(getValue(), locale),
         }),
         helper.display({
           id: "actions",
@@ -394,7 +390,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           ),
         }),
       ]),
-    [picked, removeOptimistic],
+    [dict, locale, picked, removeOptimistic],
   );
 
   const table = useTable({
@@ -477,7 +473,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   const to = Math.min(filteredCount, (pageIndex + 1) * pageSize);
   const searching = searchDebouncer.state.isPending || query !== debouncedQuery;
   const activeFilters = [
-    query.trim() ? `search “${query.trim()}”` : "",
+    query.trim() ? fill(dict.extra.searchFilter, { query: query.trim() }) : "",
     verdict !== "all" ? verdictFilters.find((filter) => filter.id === verdict)?.label ?? verdict : "",
     status !== "all" ? statusFilters.find((filter) => filter.id === status)?.label ?? status : "",
   ].filter(Boolean);
@@ -494,13 +490,13 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         {...stylex.props(styles.empty)}
         data-tour="analyses-main"
       >
-        <p {...stylex.props(styles.emptyTitle)}>No openings checked yet</p>
+        <p {...stylex.props(styles.emptyTitle)}>{dict.extra.noOpenings}</p>
         <p {...stylex.props(styles.emptyCopy)}>
-          Save a resume PDF and check the first job opening. Scores and diffs stay here.
+          {dict.extra.noOpeningsCopy}
         </p>
         <Button asChild xstyle={styles.emptyCta}>
           <Link href="/dashboard" prefetch={true}>
-            Check an opening
+            {dict.nav.dashboardTitle}
           </Link>
         </Button>
       </div>
@@ -516,9 +512,9 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
               ref={searchRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search role, company, or headline"
+              placeholder={dict.analyses.search}
               xstyle={styles.search}
-              aria-label="Search analyses"
+              aria-label={dict.analyses.searchAria}
             />
             <span {...stylex.props(styles.hotkey)}>
               <HotkeyLabel hotkey="Mod+K" />
@@ -563,13 +559,11 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
       {picked.length > 0 ? (
         <div {...stylex.props(styles.picked)}>
           <p {...stylex.props(styles.pickedCopy)}>
-            {picked.length === 1
-              ? "Pick one more opening to compare."
-              : "Two openings selected."}
+            {picked.length === 1 ? dict.analyses.pickMore : dict.analyses.twoSelected}
           </p>
           <div {...stylex.props(styles.pickedActions)}>
             <Button type="button" variant="outline" xstyle={styles.tall} onClick={() => setPicked([])}>
-              Clear
+              {dict.extra.clear}
             </Button>
             {picked.length === 2 ? (
               <Button asChild xstyle={styles.tall}>
@@ -577,12 +571,12 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                   href={`/analyses/compare?left=${picked[0]}&right=${picked[1]}`}
                   prefetch={true}
                 >
-                  Compare selected
+                  {dict.extra.compareSelected}
                 </Link>
               </Button>
             ) : (
               <Button type="button" xstyle={styles.tall} disabled>
-                Compare selected
+                {dict.extra.compareSelected}
               </Button>
             )}
           </div>
@@ -598,16 +592,16 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
             <span />
           </div>
           <EmptyHeader>
-            <EmptyTitle className="miss-rise miss-rise-2">Nothing matches</EmptyTitle>
+            <EmptyTitle className="miss-rise miss-rise-2">{dict.extra.nothingMatches}</EmptyTitle>
             <EmptyDescription className="miss-rise miss-rise-3">
               {activeFilters.length
-                ? `Active filters: ${activeFilters.join(" · ")}.`
-                : "Try another search, verdict, or status."}
+                ? fill(dict.extra.activeFilters, { filters: activeFilters.join(" · ") })
+                : dict.analyses.noMatch}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="miss-rise miss-rise-4">
             <Button type="button" variant="outline" xstyle={styles.tall} onClick={clearFilters}>
-              Clear filters
+              {dict.extra.clearFilters}
             </Button>
           </EmptyContent>
         </Empty>
@@ -657,7 +651,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         from={from}
         to={to}
         total={filteredCount}
-        extra={filteredCount !== items.length ? `${items.length} saved` : undefined}
+        extra={filteredCount !== items.length ? fill(dict.extra.savedCount, { count: items.length }) : undefined}
         pageIndex={pageIndex}
         pageCount={table.getPageCount()}
         pageSize={pageSize}

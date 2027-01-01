@@ -1,6 +1,7 @@
 "use client";
 
 import { RouteError } from "@/components/app/route-error";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function AppError({
   error,
@@ -9,15 +10,16 @@ export default function AppError({
   error: unknown;
   retry: () => void;
 }) {
+  const { dict } = useI18n();
   return (
     <RouteError
       error={error}
       retry={retry}
       layout="panel"
-      title="The workspace hit a snag"
-      description="A request timed out or the data did not arrive. Try again. Your saved resume and analyses stay in place."
+      title={dict.extra.errWorkspaceTitle}
+      description={dict.extra.errWorkspaceCopy}
       homeHref="/dashboard"
-      homeLabel="Back to dashboard"
+      homeLabel={dict.tourUi.backDashboard}
     />
   );
 }

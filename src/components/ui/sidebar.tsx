@@ -8,6 +8,7 @@ import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useI18n } from "@/lib/i18n/provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -388,6 +389,7 @@ function Sidebar({
   xstyle?: XStyle
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { dict } = useI18n()
 
   if (collapsible === "none") {
     return (
@@ -409,8 +411,8 @@ function Sidebar({
           style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{dict.extra.sidebar}</SheetTitle>
+            <SheetDescription>{dict.extra.sidebarMobile}</SheetDescription>
           </SheetHeader>
           <div {...stylex.props(styles.mobileInner)}>{children}</div>
         </SheetContent>
@@ -449,7 +451,9 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar, state } = useSidebar()
+  const { dict } = useI18n()
   const collapsed = state === "collapsed"
+  const label = collapsed ? dict.nav.expand : dict.nav.collapse
   return (
     <Button
       data-sidebar="trigger"
@@ -458,7 +462,7 @@ function SidebarTrigger({
       size="icon-sm"
       className={className}
       xstyle={xstyle}
-      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      aria-label={label}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -466,23 +470,25 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span {...stylex.props(styles.srOnly)}>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
+      <span {...stylex.props(styles.srOnly)}>{label}</span>
     </Button>
   )
 }
 
 function SidebarRail({ className, xstyle, ...props }: React.ComponentProps<"button"> & { xstyle?: XStyle }) {
   const { toggleSidebar, state } = useSidebar()
+  const { dict } = useI18n()
   const collapsed = state === "collapsed"
+  const label = collapsed ? dict.nav.expand : dict.nav.collapse
   return (
     <button
       type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      aria-label={label}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      title={label}
       {...sx(className, styles.rail, xstyle)}
       {...props}
     />

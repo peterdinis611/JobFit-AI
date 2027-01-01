@@ -1,6 +1,9 @@
+"use client"
+
 import * as React from "react"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
+import { useI18n } from "@/lib/i18n/provider"
 import { sx, type XStyle } from "@/lib/sx"
 import { Button } from "@/components/ui/button"
 
@@ -64,35 +67,38 @@ function PaginationLink({ className, xstyle, isActive, size = "icon", ...props }
 
 function PaginationPrevious({
   className,
-  text = "Previous",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const { dict } = useI18n()
   return (
-    <PaginationLink aria-label="Go to previous page" size="default" className={className} {...props}>
+    <PaginationLink aria-label={dict.extra.prevPage} size="default" className={className} {...props}>
       <ChevronLeftIcon data-icon="inline-start" />
-      <span {...stylex.props(styles.hideSm)}>{text}</span>
+      <span {...stylex.props(styles.hideSm)}>{text ?? dict.common.previous}</span>
     </PaginationLink>
   )
 }
 
 function PaginationNext({
   className,
-  text = "Next",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const { dict } = useI18n()
   return (
-    <PaginationLink aria-label="Go to next page" size="default" className={className} {...props}>
-      <span {...stylex.props(styles.hideSm)}>{text}</span>
+    <PaginationLink aria-label={dict.extra.nextPage} size="default" className={className} {...props}>
+      <span {...stylex.props(styles.hideSm)}>{text ?? dict.common.next}</span>
       <ChevronRightIcon data-icon="inline-end" />
     </PaginationLink>
   )
 }
 
 function PaginationEllipsis({ className, xstyle, ...props }: React.ComponentProps<"span"> & { xstyle?: XStyle }) {
+  const { dict } = useI18n()
   return (
     <span aria-hidden data-slot="pagination-ellipsis" {...sx(className, styles.ellipsis, xstyle)} {...props}>
       <MoreHorizontalIcon />
-      <span {...stylex.props(styles.srOnly)}>More pages</span>
+      <span {...stylex.props(styles.srOnly)}>{dict.extra.morePages}</span>
     </span>
   )
 }

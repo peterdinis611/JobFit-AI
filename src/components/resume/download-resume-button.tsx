@@ -2,6 +2,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   tall: {
@@ -16,6 +17,7 @@ export function DownloadResumeButton({
   filename: string;
   text: string;
 }) {
+  const { dict } = useI18n();
   return (
     <Button
       type="button"
@@ -32,7 +34,7 @@ export function DownloadResumeButton({
         URL.revokeObjectURL(url);
       }}
     >
-      Download text
+      {dict.extra.downloadText}
     </Button>
   );
 }

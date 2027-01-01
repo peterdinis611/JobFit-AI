@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 import * as stylex from "@stylexjs/stylex";
 
 const styles = stylex.create({
@@ -90,6 +91,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     }
   }
 
+  const { dict } = useI18n();
+
   return (
     <Button
       type="button"
@@ -97,7 +100,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon"
       className={className}
       xstyle={styles.toggle}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={dark ? dict.common.themeLight : dict.common.themeDark}
       onClick={toggle}
     >
       <AnimatePresence mode="wait" initial={false}>

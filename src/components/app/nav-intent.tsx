@@ -28,13 +28,22 @@ function pathOnly(href: string) {
 export function NavIntentProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [pending, setPending] = useState<string | null>(null);
-  const activePending = pending && pending !== pathname ? pending : null;
+  const [origin, setOrigin] = useState<string | null>(null);
+  const activePending =
+    pending &&
+    pending !== pathname &&
+    (pathname === origin || isWorkspacePendingHref(pathname))
+      ? pending
+      : null;
 
   const begin = useCallback(
     (href: string) => {
       const next = pathOnly(href);
       if (!isWorkspacePendingHref(next) || next === pathname) return;
-      flushSync(() => setPending(next));
+      flushSync(() => {
+        setOrigin(pathname);
+        setPending(next);
+      });
     },
     [pathname],
   );
@@ -42,6 +51,7 @@ export function NavIntentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     function onPopState() {
       setPending(null);
+      setOrigin(null);
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -49,7 +59,10 @@ export function NavIntentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!activePending) return;
-    const timer = window.setTimeout(() => setPending(null), 10_000);
+    const timer = window.setTimeout(() => {
+      setPending(null);
+      setOrigin(null);
+    }, 10_000);
     return () => window.clearTimeout(timer);
   }, [activePending]);
 

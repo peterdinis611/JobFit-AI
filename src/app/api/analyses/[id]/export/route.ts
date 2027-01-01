@@ -1,11 +1,11 @@
 import { getUser } from "@/lib/auth";
-import { applicationStatusLabel } from "@/lib/application-status";
 import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-response";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { statusCopy, verdictCopy } from "@/lib/i18n/labels";
 import { analysisTextExport } from "@/lib/pdf/documents";
 import { apiRateLimitChecks, assertRateLimits } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
 import { getAnalysis } from "@/lib/workspace";
-import { verdictLabel } from "@/lib/match/score";
 
 export async function GET(
   request: Request,
@@ -22,14 +22,15 @@ export async function GET(
     const { id } = await params;
     const analysis = await getAnalysis(user.id, id);
     if (!analysis) return textResponse("Analysis not found.", 404);
+    const { dict } = await getRequestI18n();
 
     const text = analysisTextExport({
       jobTitle: analysis.jobTitle,
       company: analysis.company,
       jobUrl: analysis.jobUrl,
       score: analysis.score,
-      verdict: verdictLabel(analysis.verdict),
-      status: applicationStatusLabel(analysis.status),
+      verdict: verdictCopy(dict, analysis.verdict),
+      status: statusCopy(dict, analysis.status),
       notes: analysis.notes,
       result: analysis.result,
     });

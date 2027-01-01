@@ -2,7 +2,9 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import * as stylex from "@stylexjs/stylex";
-import { verdictLabel, type Verdict } from "@/lib/match/score";
+import { verdictCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Verdict } from "@/lib/match/score";
 
 const styles = stylex.create({
   label: {
@@ -21,6 +23,7 @@ export function ScoreStamp({
   verdict: Verdict;
 }) {
   const reduce = useReducedMotion();
+  const { dict } = useI18n();
   return (
     <motion.div
       className="match-stamp"
@@ -31,7 +34,7 @@ export function ScoreStamp({
     >
       <span className="num">{score}</span>
       <span {...stylex.props(styles.label)}>
-        {verdictLabel(verdict)}
+        {verdictCopy(dict, verdict)}
       </span>
     </motion.div>
   );

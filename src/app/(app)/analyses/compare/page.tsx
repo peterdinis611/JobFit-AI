@@ -11,12 +11,16 @@ import { Button } from "@/components/ui/button";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { CompareFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { color, radius } from "@/styles/tokens.stylex";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Compare openings",
-  description: "Compare two saved openings side by side.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.nav.compareTitle,
+    description: dict.nav.compareDescription,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -57,23 +61,26 @@ export default function CompareAnalysesPage({
   searchParams: Promise<{ left?: string; right?: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div {...stylex.props(styles.stack)}>
-          <PageHeader
-            title="Compare openings"
-            description="Read the score, keyword, letter, and text differences between two saved comparisons."
-            crumbs={[
-              { href: "/analyses", label: "Analyses" },
-              { label: "Compare" },
-            ]}
-          />
-          <CompareFallback />
-        </div>
-      }
-    >
+    <Suspense fallback={<ComparePageFallback />}>
       <AuthenticatedCompare searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+async function ComparePageFallback() {
+  const { dict } = await getRequestI18n();
+  return (
+    <div {...stylex.props(styles.stack)}>
+      <PageHeader
+        title={dict.nav.compareTitle}
+        description={dict.nav.compareDescription}
+        crumbs={[
+          { href: "/analyses", label: dict.nav.analyses },
+          { label: dict.extra.compareCrumb },
+        ]}
+      />
+      <CompareFallback />
+    </div>
   );
 }
 
@@ -83,19 +90,20 @@ async function AuthenticatedCompare({
   searchParams: Promise<{ left?: string; right?: string }>;
 }) {
   await requireUser();
+  const { dict } = await getRequestI18n();
   return (
     <div {...stylex.props(styles.stack)}>
       <PageHeader
-        title="Compare openings"
-        description="Read the score, keyword, letter, and text differences between two saved comparisons."
+        title={dict.nav.compareTitle}
+        description={dict.nav.compareDescription}
         crumbs={[
-          { href: "/analyses", label: "Analyses" },
-          { label: "Compare" },
+          { href: "/analyses", label: dict.nav.analyses },
+          { label: dict.extra.compareCrumb },
         ]}
         action={
           <Button asChild variant="outline" xstyle={styles.btnH10}>
             <Link href="/analyses" prefetch={true}>
-              Back to history
+              {dict.extra.backHistory}
             </Link>
           </Button>
         }
@@ -113,6 +121,7 @@ async function CompareContent({
   searchParams: Promise<{ left?: string; right?: string }>;
 }) {
   const user = await requireUser();
+  const { dict } = await getRequestI18n();
   const [{ left, right }, analyses] = await Promise.all([
     searchParams,
     listAnalyses(user.id),
@@ -121,13 +130,13 @@ async function CompareContent({
   if (analyses.length < 2) {
     return (
       <div {...stylex.props(styles.empty)} data-tour="compare-main">
-        <p {...stylex.props(styles.medium)}>Need two openings</p>
+        <p {...stylex.props(styles.medium)}>{dict.extra.needTwo}</p>
         <p {...stylex.props(styles.emptyCopy)}>
-          Check another job opening first. Then this page can place the two results next to each other.
+          {dict.extra.needTwoCopy}
         </p>
         <Button asChild xstyle={styles.emptyCta}>
           <Link href="/dashboard" prefetch={true}>
-            Check an opening
+            {dict.nav.dashboardTitle}
           </Link>
         </Button>
       </div>

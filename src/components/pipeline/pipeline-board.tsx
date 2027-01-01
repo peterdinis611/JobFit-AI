@@ -15,9 +15,10 @@ import {
 import { updateAnalysisStatusAction } from "@/server/actions/match";
 import {
   applicationStatuses,
-  applicationStatusLabel,
   type ApplicationStatus,
 } from "@/lib/application-status";
+import { statusCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
 import type { PipelineItem } from "@/lib/week-queue";
 import { toast } from "@/lib/toast";
 
@@ -106,6 +107,7 @@ function PipelineColumn({
     }),
     [onMove, status],
   );
+  const { dict } = useI18n();
 
   return (
     <section
@@ -116,7 +118,7 @@ function PipelineColumn({
       className={`pipeline-column${over && canDrop ? " is-over" : ""}${canDrop ? " is-ready" : ""}`}
     >
       <header>
-        <p>{applicationStatusLabel(status)}</p>
+        <p>{statusCopy(dict, status)}</p>
         <span>{items.length}</span>
       </header>
       <ul>
@@ -125,7 +127,7 @@ function PipelineColumn({
         ))}
       </ul>
       {items.length === 0 ? (
-        <p className="pipeline-column-empty">{canDrop ? "Drop here" : "Nothing here"}</p>
+        <p className="pipeline-column-empty">{canDrop ? dict.pipeline.dropHere : dict.pipeline.nothingHere}</p>
       ) : null}
     </section>
   );
@@ -146,6 +148,7 @@ function PipelineCard({
     }),
     [item.id, item.status],
   );
+  const { dict } = useI18n();
 
   return (
     <li
@@ -159,9 +162,9 @@ function PipelineCard({
           <GripVertical />
         </span>
         <Link href={`/analyses/${item.id}`} prefetch={true} draggable={false}>
-          <strong>{item.jobTitle || "Opening"}</strong>
+          <strong>{item.jobTitle || dict.pipeline.opening}</strong>
           <span>
-            {item.company || "No company"} · {item.score}
+            {item.company || dict.pipeline.noCompany} · {item.score}
           </span>
         </Link>
       </div>
@@ -181,14 +184,14 @@ function PipelineCard({
           >
             <SelectValue>
               <span className={`pipeline-status-dot is-${item.status}`} />
-              {applicationStatusLabel(item.status)}
+              {statusCopy(dict, item.status)}
             </SelectValue>
           </SelectTrigger>
           <SelectContent position="popper" align="start" className="pipeline-status-menu">
             {applicationStatuses.map((value) => (
               <SelectItem key={value} value={value}>
                 <span className={`pipeline-status-dot is-${value}`} />
-                {applicationStatusLabel(value)}
+                {statusCopy(dict, value)}
               </SelectItem>
             ))}
           </SelectContent>

@@ -18,25 +18,24 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScoreMeter } from "@/components/analysis/score-meter";
 import { inspectResume } from "@/lib/resume/inspect";
-import { verdictLabel } from "@/lib/match/score";
-import {
-  getAnalysisPage,
-  getProfile,
-  listAnalyses,
-  listResumeRevisions,
-} from "@/server/db/queries";
+import { fill } from "@/lib/i18n/config";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { localizedRoute, verdictCopy } from "@/lib/i18n/labels";
+import { getResumeWorkspace } from "@/server/db/queries";
 import { ResumeFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { sx } from "@/lib/sx";
-import { appRouteFor } from "@/lib/app-routes";
 import { EveCoach } from "@/components/eve/eve-coach";
 import { color, radius } from "@/styles/tokens.stylex";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Resume",
-  description: "Upload a PDF or paste the resume text, keep more than one version, and restore an earlier save.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.nav.resumeTitle,
+    description: dict.nav.resumeDescription,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -173,17 +172,19 @@ export default function ResumePage() {
 
 async function AuthenticatedResume() {
   await requireUser();
+  const { dict } = await getRequestI18n();
+  const route = localizedRoute(dict, "/resume")!;
   return (
-    <PdfDropScope hint="Drop a PDF onto the last resume form you used">
+    <PdfDropScope hint={dict.resume.dropHint}>
       <div {...stylex.props(styles.stack)}>
         <PageHeader
-          title={appRouteFor("/resume")!.title}
-          description={appRouteFor("/resume")!.description}
-          crumbs={[...appRouteFor("/resume")!.crumbs]}
+          title={route.title}
+          description={route.description}
+          crumbs={route.crumbs}
           action={
             <Button asChild variant="outline" xstyle={styles.btnH10}>
               <Link href="/dashboard" prefetch={true}>
-                Check an opening
+                {dict.nav.dashboardTitle}
               </Link>
             </Button>
           }
@@ -198,17 +199,11 @@ async function AuthenticatedResume() {
 
 async function ResumeContent() {
   const user = await requireUser();
-  const [profile, analyses] = await Promise.all([
-    getProfile(user.id),
-    listAnalyses(user.id),
-  ]);
+  const { dict } = await getRequestI18n();
+  const { profile, analyses, revisions, latestDetail } = await getResumeWorkspace(user.id);
   const resume = profile.resume;
   const insight = resume ? inspectResume(resume.text) : null;
   const latest = analyses[0] ?? null;
-  const [revisions, latestDetail] = await Promise.all([
-    resume ? listResumeRevisions(user.id, resume.id) : Promise.resolve([]),
-    latest ? getAnalysisPage(user.id, latest.id) : Promise.resolve(null),
-  ]);
   const stillMissing =
     resume && latestDetail
       ? latestDetail.result.keywordsMissing.filter(
@@ -222,15 +217,15 @@ async function ResumeContent() {
       {resume && insight ? (
         <>
           <div {...stylex.props(styles.stats)} data-tour="resume-stats">
-            <StatCard label="Words" value={String(insight.words)} />
-            <StatCard label="Skills found" value={String(insight.skills.length)} />
+            <StatCard label={dict.resume.words} value={String(insight.words)} />
+            <StatCard label={dict.resume.skills} value={String(insight.skills.length)} />
             <StatCard
-              label="Resume checks"
+              label={dict.resume.checks}
               value={`${insight.readyCount} / ${insight.checks.length}`}
             />
             <StatCard
-              label="Latest fit"
-              value={latest ? `${latest.score} · ${verdictLabel(latest.verdict)}` : "—"}
+              label={dict.resume.latestFit}
+              value={latest ? `${latest.score} · ${verdictCopy(dict, latest.verdict)}` : dict.common.empty}
               href={latest ? `/analyses/${latest.id}` : undefined}
             />
           </div>
@@ -238,20 +233,20 @@ async function ResumeContent() {
           {latest ? (
             <section {...stylex.props(styles.fitPanel)}>
               <div {...stylex.props(styles.fitHead)}>
-                <p {...stylex.props(styles.mutedSm)}>Latest fit</p>
+                <p {...stylex.props(styles.mutedSm)}>{dict.resume.latestFit}</p>
                 <p {...sx("num", styles.numSm)}>{latest.score} / 100</p>
               </div>
               <ScoreMeter
                 score={latest.score}
                 showValue={false}
-                label={`Latest fit ${latest.score}`}
+                label={fill(dict.resume.latestFitScore, { score: latest.score })}
               />
             </section>
           ) : null}
 
           {resume.hasFile ? (
             <div data-tour="resume-pdf">
-              <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title="Resume PDF" />
+              <EmbeddedPdf src={`/api/resumes/${resume.id}/pdf`} title={dict.resume.pdfTitle} />
             </div>
           ) : null}
 
@@ -265,10 +260,8 @@ async function ResumeContent() {
 
           <section {...stylex.props(styles.deletePanel)} data-tour="resume-delete">
             <div>
-              <h2 {...stylex.props(styles.sectionTitle)}>Your resume data</h2>
-              <p {...stylex.props(styles.sectionCopy)}>
-                Remove this resume if you want an empty page, then upload a PDF or paste the text.
-              </p>
+              <h2 {...stylex.props(styles.sectionTitle)}>{dict.resume.dataTitle}</h2>
+              <p {...stylex.props(styles.sectionCopy)}>{dict.resume.dataCopy}</p>
             </div>
             <DeleteResumeButton resumeId={resume.id} />
           </section>
@@ -307,17 +300,17 @@ async function ResumeContent() {
             <Card>
               <CardHeader xstyle={styles.cardHeader}>
                 <div>
-                  <CardTitle>Last opening</CardTitle>
+                  <CardTitle>{dict.resume.lastOpening}</CardTitle>
                   <CardDescription>
-                    {latest.jobTitle || "Job opening"}
+                    {latest.jobTitle || dict.resume.jobOpening}
                     {latest.company ? ` · ${latest.company}` : ""} · {latest.score} ·{" "}
-                    {verdictLabel(latest.verdict)}
+                    {verdictCopy(dict, latest.verdict)}
                   </CardDescription>
                 </div>
                 <div {...stylex.props(styles.wrapGap2)}>
                   <Button asChild variant="outline" xstyle={styles.btnH10}>
                     <Link href={`/analyses/${latest.id}`} prefetch={true}>
-                      Open result
+                      {dict.resume.openResult}
                     </Link>
                   </Button>
                   {compareTarget ? (
@@ -326,7 +319,7 @@ async function ResumeContent() {
                         href={`/analyses/compare?left=${latest.id}&right=${compareTarget.id}`}
                         prefetch={true}
                       >
-                        Diff openings
+                        {dict.resume.diffOpenings}
                       </Link>
                     </Button>
                   ) : null}
@@ -336,7 +329,7 @@ async function ResumeContent() {
                 {stillMissing.length > 0 ? (
                   <>
                     <p {...stylex.props(styles.mutedSm)}>
-                      These terms from the last opening are still missing on the resume.
+                      {dict.resume.missingTerms}
                     </p>
                     <ul {...stylex.props(styles.keywordList)}>
                       {stillMissing.slice(0, 8).map((keyword) => (
@@ -348,7 +341,7 @@ async function ResumeContent() {
                   </>
                 ) : (
                   <p {...stylex.props(styles.mutedSm)}>
-                    The last comparison did not leave missing keywords on this resume.
+                    {dict.resume.noMissing}
                   </p>
                 )}
               </CardContent>
@@ -360,19 +353,17 @@ async function ResumeContent() {
       <article {...stylex.props(styles.article)} data-tour="resume-upload">
         <header {...stylex.props(styles.articleHead)}>
           <h2 {...stylex.props(styles.sectionTitle)}>
-            {resume ? "Replace this resume" : "Add your resume"}
+            {resume ? dict.resume.replace : dict.resume.add}
           </h2>
           <p {...stylex.props(styles.sectionCopy)}>
-            {resume
-              ? "Drag a PDF onto the sheet, or paste the resume text. The original file stays available when a PDF was saved."
-              : "This page starts empty. Upload a PDF or paste the resume text."}
+            {resume ? dict.resume.replaceCopy : dict.resume.emptyCopy}
           </p>
         </header>
         <div {...stylex.props(styles.pad5)}>
           <ResumeForm
             filename={resume?.filename}
             resumeId={resume?.id}
-            dropLabel="Drop a PDF to replace the resume in use"
+            dropLabel={dict.resume.dropReplace}
           />
         </div>
       </article>
@@ -380,16 +371,14 @@ async function ResumeContent() {
       {resume ? (
         <article {...stylex.props(styles.article)} data-tour="resume-new">
           <header {...stylex.props(styles.articleHead)}>
-            <h2 {...stylex.props(styles.sectionTitle)}>Add another version</h2>
-            <p {...stylex.props(styles.sectionCopy)}>
-              Upload a second PDF or paste another version without replacing the one in use.
-            </p>
+            <h2 {...stylex.props(styles.sectionTitle)}>{dict.resume.another}</h2>
+            <p {...stylex.props(styles.sectionCopy)}>{dict.resume.anotherCopy}</p>
           </header>
           <div {...stylex.props(styles.pad5)}>
             <ResumeForm
               asNew
-              label="Product resume"
-              dropLabel="Drop a PDF to save another resume version"
+              label={dict.resume.product}
+              dropLabel={dict.resume.dropAnother}
             />
           </div>
         </article>

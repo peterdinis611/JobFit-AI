@@ -12,13 +12,18 @@ import { SettingsFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { getDisplayName } from "@/server/db/queries";
-import { appRouteFor } from "@/lib/app-routes";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { localizedRoute } from "@/lib/i18n/labels";
 import { color, radius } from "@/styles/tokens.stylex";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Settings",
-  description: "Update the name on this workspace, the login email, or the password.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.nav.settingsTitle,
+    description: dict.nav.settingsDescription,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -59,12 +64,14 @@ export default function SettingsPage() {
 
 async function AuthenticatedSettings() {
   await requireUser();
+  const { dict } = await getRequestI18n();
+  const route = localizedRoute(dict, "/settings")!;
   return (
     <div {...stylex.props(styles.stack)}>
       <PageHeader
-        title={appRouteFor("/settings")!.title}
-        description={appRouteFor("/settings")!.description}
-        crumbs={[...appRouteFor("/settings")!.crumbs]}
+        title={route.title}
+        description={route.description}
+        crumbs={route.crumbs}
       />
       <Suspense fallback={<SettingsFallback />}>
         <SettingsContent />
@@ -75,12 +82,20 @@ async function AuthenticatedSettings() {
 
 async function SettingsContent() {
   const user = await requireUser();
+  const { dict } = await getRequestI18n();
   const displayName = await getDisplayName(user.id);
 
   return (
     <div {...stylex.props(styles.stack)}>
+      <section {...stylex.props(styles.panel)}>
+        <h2 {...stylex.props(styles.title)}>{dict.settings.language}</h2>
+        <p {...stylex.props(styles.copy)}>{dict.settings.languageCopy}</p>
+        <div {...stylex.props(styles.formWrap)}>
+          <LanguageSwitcher />
+        </div>
+      </section>
       <section {...stylex.props(styles.panel)} data-tour="settings-account">
-        <h2 {...stylex.props(styles.title)}>Account</h2>
+        <h2 {...stylex.props(styles.title)}>{dict.settings.account}</h2>
         <div {...stylex.props(styles.formWrap)}>
           <AccountSettingsForm
             displayName={displayName}
@@ -89,16 +104,14 @@ async function SettingsContent() {
         </div>
       </section>
       <section {...stylex.props(styles.panel)} data-tour="settings-password">
-        <h2 {...stylex.props(styles.title)}>Password</h2>
+        <h2 {...stylex.props(styles.title)}>{dict.settings.password}</h2>
         <div {...stylex.props(styles.formWrap)}>
           <PasswordSettingsForm />
         </div>
       </section>
       <section {...stylex.props(styles.panel)} data-tour="settings-delete">
-        <h2 {...stylex.props(styles.title)}>Delete workspace</h2>
-        <p {...stylex.props(styles.copy)}>
-          This removes saved resumes, analyses, and the signed-in session from this app.
-        </p>
+        <h2 {...stylex.props(styles.title)}>{dict.settings.delete}</h2>
+        <p {...stylex.props(styles.copy)}>{dict.settings.deleteCopy}</p>
         <div {...stylex.props(styles.formWrap)}>
           <DeleteAccountForm />
         </div>

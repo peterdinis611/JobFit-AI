@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AnalysisSummary } from "@/lib/workspace";
+import { useI18n } from "@/lib/i18n/provider";
 import { color } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -68,11 +69,12 @@ const features = tableFeatures({
 const helper = createColumnHelper<typeof features, AnalysisSummary>();
 
 export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
+  const { dict } = useI18n();
   const columns = useMemo(
     () =>
       helper.columns([
         helper.accessor("jobTitle", {
-          header: "Opening",
+          header: dict.analyses.opening,
           cell: ({ row }) => (
             <div {...stylex.props(styles.opening)}>
               <Link
@@ -80,7 +82,7 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
                 prefetch={true}
                 {...stylex.props(styles.link)}
               >
-                {row.original.jobTitle || "Job opening"}
+                {row.original.jobTitle || dict.analyses.jobOpening}
               </Link>
               {row.original.jobUrl ? (
                 <a
@@ -89,23 +91,23 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
                   rel="noreferrer"
                   {...stylex.props(styles.posting)}
                 >
-                  Original posting
+                  {dict.extra.originalPosting}
                 </a>
               ) : null}
             </div>
           ),
         }),
         helper.accessor("company", {
-          header: "Company",
-          cell: ({ getValue }) => getValue() || "—",
+          header: dict.analyses.company,
+          cell: ({ getValue }) => getValue() || dict.common.empty,
         }),
         helper.accessor("score", {
-          header: "Score",
+          header: dict.extra.score,
           sortFn: "basic",
           cell: ({ row }) => <ScoreMeter score={row.original.score} />,
         }),
         helper.accessor("verdict", {
-          header: "Verdict",
+          header: dict.analyses.verdict,
           cell: ({ getValue }) => (
             <VerdictBadge verdict={getValue()} />
           ),
@@ -117,7 +119,7 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
           cell: ({ row }) => <DeleteAnalysisButton id={row.original.id} />,
         }),
       ]),
-    [],
+    [dict],
   );
 
   const table = useTable({

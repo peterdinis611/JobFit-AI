@@ -14,31 +14,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  CONNECTION_TIMEOUT_MESSAGE,
-  isConnectionError,
-} from "@/lib/connection-error";
-import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
+import { isConnectionError } from "@/lib/connection-error";
 import { publicErrorMessage } from "@/lib/public-error";
 import { parseJsonSafe } from "@/lib/safe-json";
-import { INVALID_JOB_LINK } from "@/lib/job-board";
 import { parseRateLimitWait, rateLimitMessage, retryAfterFromResponse } from "@/lib/rate-limit-copy";
 import {
-  coverLanguageLabel,
   coverLanguages,
-  coverLengthLabel,
   coverLengths,
-  coverToneLabel,
   coverTones,
   type CoverLanguage,
   type CoverLength,
   type CoverTone,
 } from "@/lib/cover-letter";
+import { fill } from "@/lib/i18n/config";
+import { coverLanguageCopy, coverLengthCopy, coverToneCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
 import { color } from "@/styles/tokens.stylex";
 import { layout } from "@/styles/layout";
 import { sx } from "@/lib/sx";
-
-const MATCH_FAILED = "The comparison could not finish. Retry when you are ready.";
 
 const styles = stylex.create({
   stack: {
@@ -133,7 +126,9 @@ export function MatchForm({
   resumes?: Array<{ id: string; label: string }>;
   activeResumeId?: string;
 }) {
+  const { dict } = useI18n();
   const router = useRouter();
+  const MATCH_FAILED = dict.common.matchFailed;
   const titleId = useId();
   const companyId = useId();
   const jobId = useId();
@@ -165,7 +160,7 @@ export function MatchForm({
   function importFromLink() {
     const url = jobLink.trim();
     if (!url) {
-      setImportError(INVALID_JOB_LINK);
+      setImportError(dict.match.invalidLink);
       return;
     }
 
@@ -178,14 +173,14 @@ export function MatchForm({
         if (result?.serverError || result?.validationErrors) {
           const message =
             result.serverError ??
-            INVALID_JOB_LINK;
+            dict.match.invalidLink;
           setImportError(message);
           setWaitSeconds(parseRateLimitWait(message));
           toast.error(message);
           return;
         }
         if (!result?.data?.jobText) {
-          const message = "That opening could not be read. Paste the opening instead.";
+          const message = dict.match.unreadable;
           setImportError(message);
           toast.error(message);
           return;
@@ -195,12 +190,12 @@ export function MatchForm({
         setCompany(result.data.company);
         setJobText(result.data.jobText);
         setJobUrl(result.data.sourceUrl);
-        setImportNotice("Opening imported. Check the text, then compare it with the resume.");
-        toast.success("Opening imported.");
+        setImportNotice(dict.match.imported);
+        toast.success(dict.match.importedToast);
       } catch (error) {
         const message = isConnectionError(error)
-          ? CONNECTION_TIMEOUT_MESSAGE
-          : "That job link could not be opened. Paste the opening instead.";
+          ? dict.common.connectionTimeout
+          : dict.match.unopened;
         setImportError(message);
         toast.error(message);
       }
@@ -209,11 +204,11 @@ export function MatchForm({
 
   async function runMatch() {
     if (!hasResume) {
-      setFormError("Save a resume first. Then this opening can be compared.");
+      setFormError(dict.match.saveFirst);
       return;
     }
     if (jobText.trim().length < 80) {
-      setFormError("Paste the job opening, at least a few paragraphs.");
+      setFormError(dict.match.pasteOpening);
       return;
     }
 
@@ -241,7 +236,7 @@ export function MatchForm({
       });
 
       if (response.status === 401) {
-        throw new Error("Sign in to continue.");
+        throw new Error(dict.common.signInContinue);
       }
       if (response.status === 429) {
         const body = await response.text();
@@ -252,7 +247,7 @@ export function MatchForm({
       if (!response.ok || !response.body) {
         const message = publicErrorMessage(
           await response.text(),
-          "The comparison could not start. Retry when you are ready.",
+          dict.common.matchStartFailed,
         );
         throw new Error(message);
       }
@@ -288,7 +283,7 @@ export function MatchForm({
       }
 
       if (!analysisId) {
-        throw new Error(MATCH_TIMEOUT_MESSAGE);
+        throw new Error(dict.common.matchTimeout);
       }
       router.push(`/analyses/${analysisId}`);
     } catch (error) {
@@ -296,9 +291,9 @@ export function MatchForm({
         error instanceof Error &&
         (error.name === "TimeoutError" || error.name === "AbortError");
       const message = timeout
-        ? MATCH_TIMEOUT_MESSAGE
+        ? dict.common.matchTimeout
         : isConnectionError(error)
-          ? CONNECTION_TIMEOUT_MESSAGE
+          ? dict.common.connectionTimeout
           : publicErrorMessage(
               error instanceof Error ? error.message : undefined,
               MATCH_FAILED,
@@ -321,7 +316,7 @@ export function MatchForm({
     >
       {resumes.length > 1 ? (
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={resumeFieldId}>Resume</Label>
+          <Label htmlFor={resumeFieldId}>{dict.match.resume}</Label>
           <FormSelect
             id={resumeFieldId}
             name="resumeId"
@@ -338,7 +333,7 @@ export function MatchForm({
         <input type="hidden" name="resumeId" value={activeResumeId} />
       ) : null}
       <div {...stylex.props(styles.field)} data-tour="job-link">
-        <Label htmlFor={jobLinkId}>Job link</Label>
+        <Label htmlFor={jobLinkId}>{dict.match.jobLink}</Label>
         <div {...stylex.props(styles.linkRow)}>
           <Input
             id={jobLinkId}
@@ -367,44 +362,44 @@ export function MatchForm({
             xstyle={styles.importButton}
           >
             {importing ? <Spinner /> : null}
-            {importing ? "Importing…" : "Import"}
+            {importing ? dict.match.importing : dict.match.import}
           </Button>
         </div>
         <p {...stylex.props(styles.hint)}>
-          Imports one public opening from LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle. If the page asks you to sign in, copy the text and paste it below.
+          {dict.match.importHint}
         </p>
         {jobUrl ? (
           <p {...stylex.props(styles.hint)}>
-            Saved posting:{" "}
+            {dict.match.savedPosting}{" "}
             <a href={jobUrl} target="_blank" rel="noreferrer" {...stylex.props(styles.underline)}>
               {jobUrl}
             </a>
           </p>
         ) : null}
-        {importError ? <FormError fallback={importError} title="The opening was not imported" /> : null}
+        {importError ? <FormError fallback={importError} title={dict.match.notImported} /> : null}
         {importNotice ? <p {...stylex.props(styles.notice)}>{importNotice}</p> : null}
       </div>
       <div {...stylex.props(styles.twoCol)}>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={titleId}>Role</Label>
+          <Label htmlFor={titleId}>{dict.match.role}</Label>
           <Input
             id={titleId}
             name="jobTitle"
             value={jobTitle}
             onChange={(event) => setJobTitle(event.target.value)}
-            placeholder="e.g. Frontend engineer"
+            placeholder={dict.match.rolePlaceholder}
             disabled={busy}
             xstyle={[layout.field, styles.fieldSurface]}
           />
         </div>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={companyId}>Company</Label>
+          <Label htmlFor={companyId}>{dict.match.company}</Label>
           <Input
             id={companyId}
             name="company"
             value={company}
             onChange={(event) => setCompany(event.target.value)}
-            placeholder="optional"
+            placeholder={dict.common.optional}
             disabled={busy}
             xstyle={[layout.field, styles.fieldSurface]}
           />
@@ -412,7 +407,7 @@ export function MatchForm({
       </div>
       <div {...stylex.props(styles.field)}>
         <div {...stylex.props(styles.countRow)}>
-          <Label htmlFor={jobId}>Job opening</Label>
+          <Label htmlFor={jobId}>{dict.match.jobOpening}</Label>
           <p
             {...sx(
               "num",
@@ -420,7 +415,9 @@ export function MatchForm({
               chars >= 80 ? styles.countReady : styles.countWait,
             )}
           >
-            {chars < 80 ? `${Math.max(0, 80 - chars)} more characters` : `${chars} characters · ready`}
+            {chars < 80
+              ? fill(dict.match.moreChars, { count: Math.max(0, 80 - chars) })
+              : fill(dict.match.readyChars, { count: chars })}
           </p>
         </div>
         <Textarea
@@ -433,35 +430,35 @@ export function MatchForm({
           maxLength={20000}
           rows={10}
           disabled={busy}
-          placeholder="Import a job link or paste the full opening: requirements, responsibilities, tools."
+          placeholder={dict.match.pastePlaceholder}
           xstyle={[styles.area, styles.fieldSurface]}
         />
       </div>
       <div {...stylex.props(styles.threeCol)}>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={toneId}>Cover letter tone</Label>
+          <Label htmlFor={toneId}>{dict.match.tone}</Label>
           <FormSelect
             id={toneId}
             name="tone"
             defaultValue={tone}
             onValueChange={(value) => setTone(value as CoverTone)}
             disabled={busy}
-            options={coverTones.map((value) => ({ value, label: coverToneLabel(value) }))}
+            options={coverTones.map((value) => ({ value, label: coverToneCopy(dict, value) }))}
           />
         </div>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={lengthId}>Length</Label>
+          <Label htmlFor={lengthId}>{dict.match.length}</Label>
           <FormSelect
             id={lengthId}
             name="length"
             defaultValue={length}
             onValueChange={(value) => setLength(value as CoverLength)}
             disabled={busy}
-            options={coverLengths.map((value) => ({ value, label: coverLengthLabel(value) }))}
+            options={coverLengths.map((value) => ({ value, label: coverLengthCopy(dict, value) }))}
           />
         </div>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={languageId}>Language</Label>
+          <Label htmlFor={languageId}>{dict.match.language}</Label>
           <FormSelect
             id={languageId}
             name="language"
@@ -470,24 +467,24 @@ export function MatchForm({
             disabled={busy}
             options={coverLanguages.map((value) => ({
               value,
-              label: coverLanguageLabel(value),
+              label: coverLanguageCopy(dict, value),
             }))}
           />
         </div>
       </div>
       {matching ? <MatchProgress stage={stage} /> : null}
-      <FormError fallback={formError} title="The comparison did not finish" />
+      <FormError fallback={formError} title={dict.match.didNotFinish} />
       <Button type="submit" disabled={!hasResume || busy} xstyle={styles.submit} data-tour="check-fit">
         {matching ? <Spinner /> : null}
         {matching
-          ? "Comparing this opening…"
+          ? dict.match.comparing
           : waitLeft > 0
-            ? `Wait ${waitLeft}s`
-            : "Check the fit"}
+            ? fill(dict.match.wait, { seconds: waitLeft })
+            : dict.match.checkFit}
       </Button>
       {!hasResume ? (
         <p {...stylex.props(styles.notice)}>
-          Paste or import the opening now. Save a PDF or pasted resume beside this form, then check the fit.
+          {dict.match.needResume}
         </p>
       ) : null}
     </form>

@@ -19,6 +19,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { currentDictionary, useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   tall: {
@@ -38,17 +40,19 @@ export function DeleteAnalysisButton({
   onDeleted?: () => void;
 }) {
   const router = useRouter();
+  const { dict } = useI18n();
   const [, formAction] = useActionState(
     guardFormAction(async () => {
       onDeleted?.();
       const result = await deleteAnalysisAction({ id });
       const state = toFormActionState(result);
+      const dict = currentDictionary();
       if (state.data?.ok) {
-        toast.success("Analysis deleted.");
+        toast.success(dict.analyses.deleted);
         if (redirectTo) router.push(redirectTo);
         else router.refresh();
       }
-      if (state.serverError) toast.error(state.serverError);
+      if (state.serverError) toast.error(localizeMessage(dict, state.serverError));
       return state;
     }),
     initialState,
@@ -58,23 +62,22 @@ export function DeleteAnalysisButton({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="destructive" xstyle={styles.tall}>
-          Delete
+          {dict.common.delete}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this analysis?</AlertDialogTitle>
+          <AlertDialogTitle>{dict.extra.deleteTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            The score, saved resume copy, job text, and cover letter for this opening will be removed
-            from your workspace.
+            {dict.extra.deleteCopy}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep</AlertDialogCancel>
+          <AlertDialogCancel>{dict.extra.cancelKeep}</AlertDialogCancel>
           <form action={formAction}>
             <SubmitButton
-              idle="Delete"
-              pendingLabel="Deleting…"
+              idle={dict.common.delete}
+              pendingLabel={dict.analyses.deleting}
               variant="destructive"
               className={stylex.props(styles.tall).className}
             />

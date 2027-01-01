@@ -1,6 +1,7 @@
 "use client";
 
 import { RouteError } from "@/components/app/route-error";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function AuthError({
   error,
@@ -9,14 +10,15 @@ export default function AuthError({
   error: unknown;
   retry: () => void;
 }) {
+  const { dict } = useI18n();
   return (
     <RouteError
       error={error}
       retry={retry}
-      title="Sign-in could not load"
-      description="The account page failed to open. Try again, or go back home and start over."
+      title={dict.extra.errAuthTitle}
+      description={dict.extra.errAuthCopy}
       homeHref="/sign-in"
-      homeLabel="Back to sign in"
+      homeLabel={dict.extra.errAuthHome}
     />
   );
 }

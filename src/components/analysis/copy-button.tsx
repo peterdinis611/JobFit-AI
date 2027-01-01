@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   tall: {
@@ -11,6 +12,7 @@ const styles = stylex.create({
 });
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
+  const { dict } = useI18n();
   const [copied, setCopied] = useState(false);
   const resetCopied = useEffectEvent(() => {
     setCopied(false);
@@ -45,7 +47,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         }
       }}
     >
-      {copied ? "Copied" : label}
+      {copied ? dict.common.copied : label}
     </Button>
   );
 }

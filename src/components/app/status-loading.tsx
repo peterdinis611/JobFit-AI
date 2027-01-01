@@ -1,5 +1,8 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
 import { color } from "@/styles/tokens.stylex";
 
@@ -36,8 +39,22 @@ export function StatusLoading({
   label,
 }: {
   code: string;
-  label: string;
+  label?: string;
 }) {
+  const { dict } = useI18n();
+  const resolved =
+    label ??
+    (code === "401"
+      ? dict.status.checkingAccess
+      : code === "429"
+        ? dict.status.checkingLimit
+        : code === "404"
+          ? dict.extra.lookingUp
+          : code === "500"
+            ? dict.extra.checkingWorkspace
+            : code === "502"
+              ? dict.extra.checkingConnection
+              : dict.extra.checkingAvailability);
   return (
     <div {...sx("miss-screen", styles.screen)} aria-busy="true">
       <div {...sx("miss-panel miss-card miss-stage", styles.panel)}>
@@ -60,7 +77,7 @@ export function StatusLoading({
           <div {...sx("miss-rise miss-rise-2", styles.statusRow)}>
             <StatusSpinner />
             <p {...stylex.props(styles.label)} role="status" aria-live="polite">
-              {label}
+              {resolved}
             </p>
           </div>
           <div {...sx("miss-rise miss-rise-3", styles.ghosts)} aria-hidden="true">

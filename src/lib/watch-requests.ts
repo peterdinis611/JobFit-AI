@@ -1,4 +1,5 @@
 import { isAbortError, isConnectionError } from "@/lib/connection-error";
+import { currentDictionary } from "@/lib/i18n/provider";
 import {
   getRequestRetryPrompt,
   hideRequestRetry,
@@ -88,29 +89,28 @@ function retryNavigation(url: string) {
 }
 
 function promptCopy(kind: RequestKind, stalled: boolean) {
+  const dict = currentDictionary();
   if (stalled) {
     return {
-      title: "This request is taking too long",
-      description:
-        "The workspace has not received a response yet. Retry the request if the connection timed out.",
+      title: dict.extra.watchStallTitle,
+      description: dict.extra.watchStallCopy,
     };
   }
   if (kind === "action") {
     return {
-      title: "The request timed out",
-      description:
-        "The last action did not reach the workspace. Retry to send it again.",
+      title: dict.extra.watchActionTitle,
+      description: dict.extra.watchActionCopy,
     };
   }
   if (kind === "api") {
     return {
-      title: "The file request timed out",
-      description: "The file did not arrive. Retry to load it again.",
+      title: dict.extra.watchFileTitle,
+      description: dict.extra.watchFileCopy,
     };
   }
   return {
-    title: "The connection timed out",
-    description: "This view did not load. Retry the request to fetch it again.",
+    title: dict.common.timedOut,
+    description: dict.extra.watchViewCopy,
   };
 }
 
@@ -124,11 +124,11 @@ function holdFailedRequest(
       const copy = promptCopy(kind, false);
       showRequestRetry({
         ...copy,
-        retryLabel: "Retry request",
+        retryLabel: currentDictionary().common.retry,
         pending: false,
         dismissible: true,
         retry: () => {
-          updateRequestRetry({ pending: true, retryLabel: "Retrying…" });
+          updateRequestRetry({ pending: true, retryLabel: currentDictionary().common.retrying });
           void run()
             .then((response) => {
               hideRequestRetry();
@@ -181,7 +181,7 @@ export function installRequestWatch() {
         showedStall = true;
         showRequestRetry({
           ...copy,
-          retryLabel: "Retry request",
+          retryLabel: currentDictionary().common.retry,
           pending: false,
           dismissible: true,
           retry: () => {
@@ -202,7 +202,7 @@ export function installRequestWatch() {
       return holdFailedRequest(() => originalFetch(input, init), kind, error);
     } finally {
       if (stallTimer) window.clearTimeout(stallTimer);
-      if (showedStall && getRequestRetryPrompt()?.title === "This request is taking too long") {
+      if (showedStall && getRequestRetryPrompt()?.title === currentDictionary().extra.watchStallTitle) {
         hideRequestRetry();
       }
     }
@@ -212,10 +212,11 @@ export function installRequestWatch() {
   window.fetch = watched;
 
   window.addEventListener("offline", () => {
+    const dict = currentDictionary();
     showRequestRetry({
-      title: "You are offline",
-      description: "Reconnect, then retry the request to load the latest workspace data.",
-      retryLabel: "Retry request",
+      title: dict.extra.watchOfflineTitle,
+      description: dict.extra.watchOfflineCopy,
+      retryLabel: dict.common.retry,
       pending: false,
       dismissible: true,
       retry: () => {
@@ -245,11 +246,11 @@ export function watchBusyFallback(timeoutMs = STALL_MS) {
     }
     if (offered || getRequestRetryPrompt() || Date.now() - seenAt < timeoutMs) return;
     offered = true;
+    const dict = currentDictionary();
     showRequestRetry({
-      title: "This view is taking too long",
-      description:
-        "The page is still waiting on a request. Retry if the connection timed out.",
-      retryLabel: "Retry request",
+      title: dict.extra.watchBusyTitle,
+      description: dict.extra.watchBusyCopy,
+      retryLabel: dict.common.retry,
       pending: false,
       dismissible: true,
       retry: () => {

@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
+import { LandingSkip } from "@/components/landing/landing-home-copy";
 import {
   LandingHeaderFallback,
   LandingSessionHeader,
@@ -25,9 +26,7 @@ export function LegalPage({
 }) {
   return (
     <div className="landing-home">
-      <a href="#content" className="landing-skip">
-        Skip to content
-      </a>
+      <LandingSkip />
       <div className="landing-shell">
         <Suspense fallback={<LandingHeaderFallback />}>
           <LandingSessionHeader />

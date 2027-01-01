@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useHotkey, useHotkeys } from "@tanstack/react-hotkeys";
 import * as stylex from "@stylexjs/stylex";
-import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { useNavIntent } from "@/components/app/nav-intent";
 import { Kbd } from "@/components/ui/kbd";
 import {
@@ -15,21 +14,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { appNavRoutes } from "@/lib/app-routes";
+import { useI18n } from "@/lib/i18n/provider";
 import { color, radius } from "@/styles/tokens.stylex";
-
-const shortcuts = [
-  { keys: "G then D", action: "Open dashboard" },
-  { keys: "G then P", action: "Open pipeline" },
-  { keys: "G then R", action: "Open resume" },
-  { keys: "G then A", action: "Open analyses" },
-  { keys: "G then S", action: "Open settings" },
-  { keys: "Mod+K", action: "Search analyses" },
-  { keys: "/", action: "Search analyses" },
-  { keys: "1–4", action: "Filter analyses by verdict" },
-  { keys: "[ ]", action: "Previous or next analyses page" },
-  { keys: "?", action: "Show this shortcut list" },
-  { keys: "Escape", action: "Clear analysis filters" },
-];
 
 const styles = stylex.create({
   sheet: {
@@ -61,6 +47,20 @@ const styles = stylex.create({
 });
 
 export function AppHotkeys() {
+  const { dict } = useI18n();
+  const shortcuts = [
+    { keys: "G then D", action: dict.shortcuts.openDashboard },
+    { keys: "G then P", action: dict.shortcuts.openPipeline },
+    { keys: "G then R", action: dict.shortcuts.openResume },
+    { keys: "G then A", action: dict.shortcuts.openAnalyses },
+    { keys: "G then S", action: dict.shortcuts.openSettings },
+    { keys: "Mod+K", action: dict.shortcuts.search },
+    { keys: "/", action: dict.shortcuts.search },
+    { keys: "1–4", action: dict.shortcuts.filter },
+    { keys: "[ ]", action: dict.shortcuts.page },
+    { keys: "?", action: dict.shortcuts.list },
+    { keys: "Escape", action: dict.shortcuts.clear },
+  ];
   const router = useRouter();
   const pathname = usePathname();
   const { begin } = useNavIntent();
@@ -124,9 +124,9 @@ export function AppHotkeys() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="right" xstyle={styles.sheet}>
         <SheetHeader>
-          <SheetTitle>Keyboard shortcuts</SheetTitle>
+          <SheetTitle>{dict.shortcuts.title}</SheetTitle>
           <SheetDescription>
-            Sequences ignore typing in fields. Press <HotkeyLabel hotkey="?" /> again to close.
+            {dict.extra.ignoreTyping}
           </SheetDescription>
         </SheetHeader>
         <ul {...stylex.props(styles.list)}>

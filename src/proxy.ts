@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
+import { negotiateLocale } from "@/lib/i18n/negotiate";
 import { requestRetryPath, statusForPath, tooManyRequestsPath } from "@/lib/http-status";
 import { isRouterPrefetch, limitIncomingRequest } from "@/lib/rate-limit";
 import { contentSecurityPolicy } from "@/lib/security-headers";
@@ -58,6 +60,7 @@ export async function proxy(request: NextRequest) {
   if (status === 429) {
     response.headers.set("Retry-After", "60");
   }
+  persistLocaleCookie(request, response);
   if (!isSupabaseConfigured() || !hasSupabaseAuthCookie(request)) return response;
 
   const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
@@ -90,13 +93,16 @@ function rateLimitedResponse(request: NextRequest, retryAfter: number) {
     );
     response.headers.set("Retry-After", String(retryAfter));
     response.headers.set("Cache-Control", "private, no-store");
+    persistLocaleCookie(request, response);
     return response;
   }
 
-  return new NextResponse(rateLimitMessage(retryAfter), {
+  const response = new NextResponse(rateLimitMessage(retryAfter), {
     status: 429,
     headers,
   });
+  persistLocaleCookie(request, response);
+  return response;
 }
 
 function clearSettledPkceCookies(
@@ -125,6 +131,15 @@ function supabaseCookiePrefix() {
   } catch {
     return "";
   }
+}
+
+function persistLocaleCookie(request: NextRequest, response: NextResponse) {
+  if (isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) return;
+  response.cookies.set(LOCALE_COOKIE, negotiateLocale(request.headers.get("accept-language")), {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  });
 }
 
 function hasSupabaseAuthCookie(request: NextRequest) {

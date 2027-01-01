@@ -1,4 +1,9 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n/provider";
+
 export function LandingHeroVisual() {
+  const { dict } = useI18n();
   return (
     <div className="landing-hero-visual">
       <div className="landing-hero-panel">
@@ -6,7 +11,7 @@ export function LandingHeroVisual() {
           className="landing-robot"
           viewBox="0 0 360 420"
           role="img"
-          aria-label="Illustrated robot celebrating a resume match"
+          aria-label={dict.landing.robot}
         >
           <ellipse cx="180" cy="398" rx="86" ry="12" fill="rgba(26, 24, 20, 0.12)" />
 
@@ -141,7 +146,7 @@ export function LandingHeroVisual() {
       <div className="landing-dots" aria-hidden="true" />
 
       <div className="landing-float landing-float-chat">
-        <p>Hi, I saved a frontend opening. Does my resume fit?</p>
+        <p>{dict.landing.floatAsk}</p>
       </div>
 
       <div className="landing-chat-icon" aria-hidden="true">
@@ -151,8 +156,8 @@ export function LandingHeroVisual() {
       </div>
 
       <div className="landing-float landing-float-match">
-        <p className="landing-float-kicker">congrats</p>
-        <p>Your resume fits this opening.</p>
+        <p className="landing-float-kicker">{dict.landing.floatKicker}</p>
+        <p>{dict.landing.floatFit}</p>
       </div>
     </div>
   );

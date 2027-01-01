@@ -1,3 +1,5 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AnalysisDetailFallback } from "@/components/app/page-fallback";
@@ -9,6 +11,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   stack: {
@@ -18,6 +21,7 @@ const styles = stylex.create({
 });
 
 export default function AnalysisDetailLoading() {
+  const { dict } = useI18n();
   return (
     <div {...stylex.props(styles.stack)}>
       <Breadcrumb>
@@ -25,13 +29,13 @@ export default function AnalysisDetailLoading() {
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link href="/analyses" prefetch={true}>
-                Analyses
+                {dict.nav.analyses}
               </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Opening</BreadcrumbPage>
+            <BreadcrumbPage>{dict.analyses.opening}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>

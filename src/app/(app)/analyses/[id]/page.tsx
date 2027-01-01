@@ -21,17 +21,22 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { ScoreMeter } from "@/components/analysis/score-meter";
-import { applicationStatusLabel } from "@/lib/application-status";
 import { getAnalysisPage } from "@/server/db/queries";
-import { AnalysisDetailFallback } from "@/components/app/page-fallback";
+import AnalysisDetailLoading from "./loading";
 import { EveCoach } from "@/components/eve/eve-coach";
 import { requireUser } from "@/lib/auth";
+import { fill } from "@/lib/i18n/config";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { statusCopy } from "@/lib/i18n/labels";
 import { color, radius } from "@/styles/tokens.stylex";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Analysis",
-  description: "Read the fit score, gaps, resume edits, and cover letter for this opening.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.extra.analysisTitle,
+    description: dict.extra.analysisMeta,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -136,28 +141,7 @@ export default function AnalysisDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div {...stylex.props(styles.stack)}>
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/analyses" prefetch={true}>
-                    Analyses
-                  </Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Opening</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-          <AnalysisDetailFallback />
-        </div>
-      }
-    >
+    <Suspense fallback={<AnalysisDetailLoading />}>
       <AuthenticatedAnalysisDetail params={params} />
     </Suspense>
   );
@@ -179,6 +163,7 @@ async function AnalysisDetailContent({
 }) {
   const user = await requireUser();
   const { id } = await params;
+  const { dict } = await getRequestI18n();
   const analysis = await getAnalysisPage(user.id, id);
   if (!analysis) notFound();
   const result = analysis.result;
@@ -194,19 +179,21 @@ async function AnalysisDetailContent({
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <Link href="/analyses" prefetch={true}>
-                    Analyses
+                    {dict.nav.analyses}
                   </Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>{analysis.jobTitle || result.roleTitle || "Opening"}</BreadcrumbPage>
+                <BreadcrumbPage>
+                  {analysis.jobTitle || result.roleTitle || dict.analyses.opening}
+                </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
           <p {...stylex.props(styles.meta)}>
-            {analysis.company || "Opening"} · {analysis.jobTitle || result.roleTitle} ·{" "}
-            {applicationStatusLabel(analysis.status)}
+            {analysis.company || dict.analyses.opening} · {analysis.jobTitle || result.roleTitle} ·{" "}
+            {statusCopy(dict, analysis.status)}
           </p>
           {analysis.jobUrl ? (
             <p {...stylex.props(styles.postingWrap)}>
@@ -216,7 +203,7 @@ async function AnalysisDetailContent({
                 rel="noreferrer"
                 {...stylex.props(styles.postingLink)}
               >
-                Open original posting
+                {dict.extra.openOriginal}
               </a>
             </p>
           ) : null}
@@ -228,7 +215,7 @@ async function AnalysisDetailContent({
             <ScoreMeter
               score={analysis.score}
               showValue={false}
-              label={`Score ${analysis.score}`}
+              label={fill(dict.extra.scoreLabel, { score: analysis.score })}
             />
           </div>
         </div>
@@ -266,33 +253,33 @@ async function AnalysisDetailContent({
 
       <DeferredPdf
         src={`/api/analyses/${analysis.id}/pdf`}
-        title="Analysis PDF"
-        openLabel="Show analysis PDF"
+        title={dict.extra.analysisPdf}
+        openLabel={dict.extra.showAnalysisPdf}
       />
 
       <div {...stylex.props(styles.actions)} data-tour="analysis-actions">
-        <CopyButton text={result.coverLetter} label="Copy cover letter" />
+        <CopyButton text={result.coverLetter} label={dict.extra.copyCover} />
         <CopyButton
           text={result.cvFixes.map((item, index) => `${index + 1}. ${item}`).join("\n")}
-          label="Copy fixes"
+          label={dict.analyses.copyFixes}
         />
         {analysis.jobUrl ? (
           <Button asChild variant="outline" xstyle={styles.btnH10}>
             <a href={analysis.jobUrl} target="_blank" rel="noreferrer">
-              Open original posting
+              {dict.extra.openOriginal}
             </a>
           </Button>
         ) : null}
         <Button asChild variant="outline" xstyle={styles.btnH10Fit}>
           <Link href="/dashboard" prefetch={true}>
-            Compare another opening
+            {dict.extra.compareAnother}
           </Link>
         </Button>
         <Button asChild variant="outline" xstyle={styles.btnH10}>
-          <a href={`/api/analyses/${analysis.id}/export`}>Export text</a>
+          <a href={`/api/analyses/${analysis.id}/export`}>{dict.extra.exportText}</a>
         </Button>
         <Button asChild variant="outline" xstyle={styles.btnH10}>
-          <a href={`/api/analyses/${analysis.id}/pdf`}>Open PDF</a>
+          <a href={`/api/analyses/${analysis.id}/pdf`}>{dict.extra.openPdf}</a>
         </Button>
         {otherId ? (
           <Button asChild variant="outline" xstyle={styles.btnH10}>
@@ -300,23 +287,22 @@ async function AnalysisDetailContent({
               href={`/analyses/compare?left=${analysis.id}&right=${otherId}`}
               prefetch={true}
             >
-              Compare with another opening
+              {dict.extra.compareWith}
             </Link>
           </Button>
         ) : null}
       </div>
 
       <section {...stylex.props(styles.data)} data-tour="analysis-data">
-        <h2 {...stylex.props(styles.dataTitle)}>Your analysis data</h2>
+        <h2 {...stylex.props(styles.dataTitle)}>{dict.extra.dataTitle}</h2>
         <p {...stylex.props(styles.dataCopy)}>
-          This opening is stored only in your workspace. Remove the saved resume and job text, or
-          delete the whole analysis.
+          {dict.extra.dataCopy}
         </p>
         <div {...stylex.props(styles.dataActions)}>
           {analysis.hasSources ? (
             <ClearAnalysisSourcesButton id={analysis.id} />
           ) : (
-            <p {...stylex.props(styles.mutedSm)}>Saved resume and job text are already removed.</p>
+            <p {...stylex.props(styles.mutedSm)}>{dict.extra.sourcesGone}</p>
           )}
           <DeleteAnalysisButton id={analysis.id} redirectTo="/analyses" />
         </div>

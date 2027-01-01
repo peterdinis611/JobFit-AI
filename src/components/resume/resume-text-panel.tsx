@@ -10,6 +10,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { formatWhen } from "@/lib/format-date";
+import { fill } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -95,6 +97,7 @@ export function ResumeTextPanel({
   resumeId: string;
   hasFile: boolean;
 }) {
+  const { dict, locale } = useI18n();
   return (
     <Collapsible defaultOpen={false} {...stylex.props(styles.panel)}>
       <header {...stylex.props(styles.head)}>
@@ -103,21 +106,23 @@ export function ResumeTextPanel({
             {label} · {filename}
           </h2>
           <p {...stylex.props(styles.lead)}>
-            Text read from the PDF · {characters} characters · {words} words
+            {fill(dict.extra.textLead, { characters, words })}
           </p>
         </div>
         <div {...stylex.props(styles.actions)}>
-          <p {...stylex.props(styles.updated)}>Updated {formatWhen(updatedAt)}</p>
-          <CopyButton text={text} label="Copy text" />
+          <p {...stylex.props(styles.updated)}>
+            {fill(dict.extra.updatedAt, { when: formatWhen(updatedAt, locale) })}
+          </p>
+          <CopyButton text={text} label={dict.resume.copyText} />
           <DownloadResumeButton filename={filename} text={text} />
           {hasFile ? (
             <Button asChild variant="outline" xstyle={styles.tall}>
-              <a href={`/api/resumes/${resumeId}/original`}>Download original</a>
+              <a href={`/api/resumes/${resumeId}/original`}>{dict.extra.downloadOriginal}</a>
             </Button>
           ) : null}
           <CollapsibleTrigger asChild>
             <Button type="button" variant="outline" xstyle={styles.tall}>
-              Show text
+              {dict.extra.showText}
             </Button>
           </CollapsibleTrigger>
         </div>

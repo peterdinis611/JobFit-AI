@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fill } from "@/lib/i18n/config";
+import { currentDictionary, useI18n } from "@/lib/i18n/provider";
 
 export function useRetryWait(seconds: number) {
   const total = Math.max(0, Math.ceil(seconds));
@@ -24,12 +26,17 @@ export function useRetryWait(seconds: number) {
   return Math.max(0, total - elapsed);
 }
 
-export function retryWaitLabel(left: number, ready = "Retry request") {
+export function retryWaitLabel(
+  left: number,
+  ready = currentDictionary().common.retry,
+  retryIn = currentDictionary().extra.retryIn,
+) {
   if (left <= 0) return ready;
-  return `Retry in ${left}s`;
+  return fill(retryIn, { seconds: left });
 }
 
 export function StatusWait({ seconds }: { seconds: number }) {
+  const { dict } = useI18n();
   const total = Math.max(0, Math.ceil(seconds));
   const left = useRetryWait(total);
   if (total <= 0) return null;
@@ -38,7 +45,7 @@ export function StatusWait({ seconds }: { seconds: number }) {
   return (
     <div className="miss-wait miss-rise miss-rise-4" role="timer" aria-live="polite">
       <span className="miss-wait-label">
-        {left > 0 ? `Retry in ${left}s` : "Ready to retry"}
+        {left > 0 ? fill(dict.extra.retryIn, { seconds: left }) : dict.extra.retryReady}
       </span>
       <span className="miss-wait-rail" aria-hidden="true">
         <span

@@ -1,5 +1,8 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/lib/i18n/provider";
 import { color } from "@/styles/tokens.stylex";
 import { layout } from "@/styles/layout";
 
@@ -20,10 +23,11 @@ const styles = stylex.create({
 });
 
 export function PreloadStatus({
-  label = "Loading",
+  label,
 }: {
   label?: string;
 }) {
+  const { dict } = useI18n();
   return (
     <div
       {...stylex.props(layout.row, layout.gap2, layout.sm, styles.status)}
@@ -31,13 +35,13 @@ export function PreloadStatus({
       aria-live="polite"
     >
       <Spinner xstyle={styles.spinner} aria-hidden="true" />
-      <span>{label}</span>
+      <span>{label ?? dict.common.loading}</span>
     </div>
   );
 }
 
 export function PreloadScreen({
-  label = "Loading",
+  label,
 }: {
   label?: string;
 }) {

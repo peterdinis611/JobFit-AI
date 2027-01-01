@@ -3,6 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import dynamic from "next/dynamic";
 import { PreloadStatus } from "@/components/app/preload-status";
+import { currentDictionary } from "@/lib/i18n/provider";
 import { PdfErrorBoundary } from "@/components/pdf/pdf-error-boundary";
 import { sx } from "@/lib/sx";
 import { color, radius } from "@/styles/tokens.stylex";
@@ -56,7 +57,7 @@ const PDFViewer = dynamic(
     ssr: false,
     loading: () => (
       <div {...stylex.props(styles.loading)}>
-        <PreloadStatus label="Opening PDF" />
+        <PreloadStatus label={currentDictionary().loading.pdf} />
       </div>
     ),
   },

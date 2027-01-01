@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/auth-form";
 import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { color } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -18,17 +19,20 @@ const styles = stylex.create({
   },
 });
 
-export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to jobfitAI and compare your saved resume with a job opening.",
-  alternates: {
-    canonical: "/sign-in",
-  },
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return {
+    title: dict.auth.signInTitle,
+    description: dict.auth.signInMeta,
+    alternates: {
+      canonical: "/sign-in",
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
+  };
+}
 
 export default function SignInPage({
   searchParams,
@@ -37,7 +41,7 @@ export default function SignInPage({
     <Suspense
       fallback={
         <span className="sr-only" role="status">
-          Checking session
+          …
         </span>
       }
     >
@@ -51,18 +55,19 @@ async function SignInContent({
 }: Pick<PageProps<"/sign-in">, "searchParams">) {
   const params = await searchParams;
   const nextPath = typeof params.next === "string" ? params.next : undefined;
+  const { dict } = await getRequestI18n();
 
   return (
     <>
       <SignedInRedirect nextPath={nextPath} />
       <AuthShell
-        title="Sign in"
-        description="Return to your resume and the next job opening."
+        title={dict.auth.signInTitle}
+        description={dict.auth.signInDescription}
         footer={
           <>
-            No account yet?{" "}
+            {dict.auth.noAccount}{" "}
             <Link href="/sign-up" prefetch={true} {...stylex.props(styles.underline)}>
-              Create one
+              {dict.auth.createOne}
             </Link>
           </>
         }
@@ -70,7 +75,7 @@ async function SignInContent({
         <SignInForm nextPath={nextPath} />
         <p {...stylex.props(styles.forgot)}>
           <Link href="/forgot-password" prefetch={true} {...stylex.props(styles.underline)}>
-            Forgot password
+            {dict.auth.forgot}
           </Link>
         </p>
       </AuthShell>

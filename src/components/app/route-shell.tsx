@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import * as stylex from "@stylexjs/stylex";
 import { PageHeader } from "@/components/app/page-header";
@@ -20,6 +22,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { appRouteFor, type AppNavHref } from "@/lib/app-routes";
+import { localizedRoute } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   stack: {
@@ -37,15 +41,17 @@ const styles = stylex.create({
 });
 
 export function RouteShell({ href }: { href: AppNavHref | string }) {
+  const { dict } = useI18n();
+
   if (href === "/analyses/compare") {
     return (
       <div {...stylex.props(styles.stack)}>
         <PageHeader
-          title="Compare openings"
-          description="Read the score, keyword, letter, and text differences between two saved comparisons."
+          title={dict.nav.compareTitle}
+          description={dict.nav.compareDescription}
           crumbs={[
-            { href: "/analyses", label: "Analyses" },
-            { label: "Compare" },
+            { href: "/analyses", label: dict.nav.analyses },
+            { label: dict.extra.compareCrumb },
           ]}
         />
         <CompareFallback />
@@ -61,13 +67,13 @@ export function RouteShell({ href }: { href: AppNavHref | string }) {
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
                 <Link href="/analyses" prefetch={true}>
-                  Analyses
+                  {dict.nav.analyses}
                 </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>Opening</BreadcrumbPage>
+              <BreadcrumbPage>{dict.analyses.opening}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -76,28 +82,31 @@ export function RouteShell({ href }: { href: AppNavHref | string }) {
     );
   }
 
-  const route = appRouteFor(href);
-  if (!route) return null;
+  const route = localizedRoute(dict, href);
+  const fallbackRoute = appRouteFor(href);
+  if (!route || !fallbackRoute) return null;
 
   return (
     <div {...stylex.props(styles.stack)}>
       <PageHeader
         title={route.title}
         description={route.description}
-        crumbs={[...route.crumbs]}
-        action={<RouteAction href={route.href} />}
+        crumbs={route.crumbs}
+        action={<RouteAction href={fallbackRoute.href} />}
       />
-      <RouteFallback href={route.href} />
+      <RouteFallback href={fallbackRoute.href} />
     </div>
   );
 }
 
 function RouteAction({ href }: { href: AppNavHref }) {
+  const { dict } = useI18n();
+
   if (href === "/dashboard") {
     return (
       <Button asChild variant="outline" xstyle={styles.action}>
         <Link href="/analyses" prefetch={true}>
-          Analysis history
+          {dict.dashboard.history}
         </Link>
       </Button>
     );
@@ -107,7 +116,7 @@ function RouteAction({ href }: { href: AppNavHref }) {
     return (
       <Button asChild variant="outline" xstyle={styles.action}>
         <Link href="/dashboard" prefetch={true}>
-          Check an opening
+          {dict.nav.dashboardTitle}
         </Link>
       </Button>
     );
@@ -118,12 +127,12 @@ function RouteAction({ href }: { href: AppNavHref }) {
       <div {...stylex.props(styles.actions)}>
         <Button asChild variant="outline" xstyle={styles.action}>
           <Link href="/analyses/compare" prefetch={true}>
-            Compare two
+            {dict.analyses.compareTwo}
           </Link>
         </Button>
         <Button asChild xstyle={styles.action}>
           <Link href="/dashboard" prefetch={true}>
-            New comparison
+            {dict.analyses.newComparison}
           </Link>
         </Button>
       </div>
@@ -134,7 +143,7 @@ function RouteAction({ href }: { href: AppNavHref }) {
     return (
       <Button asChild xstyle={styles.action}>
         <Link href="/dashboard" prefetch={true}>
-          New comparison
+          {dict.pipeline.newComparison}
         </Link>
       </Button>
     );

@@ -15,6 +15,8 @@ import {
   type DiffLine,
   type DiffToken,
 } from "@/lib/diff/text-diff";
+import { fill } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
 import { color } from "@/styles/tokens.stylex";
 
@@ -233,8 +235,11 @@ function SplitRow({
   );
 }
 
-function formatGap(count: number) {
-  return count === 1 ? "1 unchanged line" : `${count} unchanged lines`;
+function formatGap(
+  count: number,
+  dict: { extra: { unchangedLine: string; unchangedLines: string } },
+) {
+  return count === 1 ? dict.extra.unchangedLine : fill(dict.extra.unchangedLines, { count });
 }
 
 export function TextDiffView({
@@ -248,6 +253,7 @@ export function TextDiffView({
   leftText: string;
   rightText: string;
 }) {
+  const { dict } = useI18n();
   const uid = useId();
   const shellRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(true);
@@ -329,17 +335,21 @@ export function TextDiffView({
       className="diff-shell"
       tabIndex={0}
       onKeyDown={onKeyDown}
-      aria-label={`${leftLabel} compared with ${rightLabel}`}
+      aria-label={fill(dict.extra.comparedAria, { left: leftLabel, right: rightLabel })}
     >
       <div className="diff-toolbar">
         <div {...stylex.props(styles.row)}>
           <Badge variant="outline">{leftLabel}</Badge>
-          <span {...stylex.props(styles.compared)}>compared with</span>
+          <span {...stylex.props(styles.compared)}>{dict.extra.comparedWith}</span>
           <Badge>{rightLabel}</Badge>
           <span {...sx("num", styles.stats)}>
-            {diff.similarity}% similar · +{diff.added} / −{diff.removed}
-            {diff.moved ? ` / ${diff.moved} moved` : ""}
-            {diff.replaced ? ` / ${diff.replaced} rewritten` : ""}
+            {fill(dict.extra.similar, {
+              similarity: diff.similarity,
+              added: diff.added,
+              removed: diff.removed,
+            })}
+            {diff.moved ? fill(dict.extra.moved, { count: diff.moved }) : ""}
+            {diff.replaced ? fill(dict.extra.rewritten, { count: diff.replaced }) : ""}
           </span>
         </div>
         <div className="diff-stats" aria-hidden="true">
@@ -354,12 +364,12 @@ export function TextDiffView({
             }}
             variant="outline"
             size="sm"
-            aria-label="Diff layout"
+            aria-label={dict.extra.diffLayout}
           >
             <ToggleGroupItem value="split" disabled={narrow}>
-              Split
+              {dict.extra.split}
             </ToggleGroupItem>
-            <ToggleGroupItem value="unified">Unified</ToggleGroupItem>
+            <ToggleGroupItem value="unified">{dict.extra.unified}</ToggleGroupItem>
           </ToggleGroup>
           <div {...stylex.props(styles.nav)}>
             <Button
@@ -369,7 +379,7 @@ export function TextDiffView({
               onClick={() => jump(activeChange - 1)}
               disabled={changes === 0}
             >
-              Previous
+              {dict.common.previous}
             </Button>
             <Button
               type="button"
@@ -378,7 +388,7 @@ export function TextDiffView({
               onClick={() => jump(activeChange + 1)}
               disabled={changes === 0}
             >
-              Next
+              {dict.common.next}
             </Button>
             <span {...sx("num", styles.counter)}>
               {changes === 0 ? "0 / 0" : `${activeChange + 1} / ${changes}`}
@@ -393,7 +403,7 @@ export function TextDiffView({
               onCheckedChange={(value) => setShowUnchanged(value === true)}
             />
             <Label htmlFor={`${uid}-unchanged`} xstyle={styles.label}>
-              Show full texts
+              {dict.extra.showFull}
             </Label>
           </div>
           <div {...stylex.props(styles.check)}>
@@ -403,7 +413,7 @@ export function TextDiffView({
               onCheckedChange={(value) => setIgnoreWhitespace(value === true)}
             />
             <Label htmlFor={`${uid}-space`} xstyle={styles.label}>
-              Ignore spacing
+              {dict.extra.ignoreSpace}
             </Label>
           </div>
           <div {...stylex.props(styles.check)}>
@@ -413,17 +423,17 @@ export function TextDiffView({
               onCheckedChange={(value) => setIgnoreCase(value === true)}
             />
             <Label htmlFor={`${uid}-case`} xstyle={styles.label}>
-              Ignore case
+              {dict.extra.ignoreCase}
             </Label>
           </div>
           <p {...stylex.props(styles.hint)}>
-            {diff.wordsAdded} words added · {diff.wordsRemoved} words removed · n/p jumps
+            {fill(dict.extra.wordStats, { added: diff.wordsAdded, removed: diff.wordsRemoved })}
           </p>
         </div>
       </div>
       {identical ? (
         <p {...stylex.props(styles.identical)}>
-          The two texts match line for line.
+          {dict.extra.textsMatch}
         </p>
       ) : (
         <ScrollArea xstyle={styles.scroll}>
@@ -445,7 +455,7 @@ export function TextDiffView({
                         className="diff-gap"
                         onClick={() => setExpandedGaps((current) => [...current, block.id])}
                       >
-                        {formatGap(block.count)}
+                        {formatGap(block.count, dict)}
                       </button>
                     );
                   }

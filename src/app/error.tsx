@@ -1,6 +1,7 @@
 "use client";
 
 import { RouteError } from "@/components/app/route-error";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function ErrorPage({
   error,
@@ -9,12 +10,13 @@ export default function ErrorPage({
   error: unknown;
   retry: () => void;
 }) {
+  const { dict } = useI18n();
   return (
     <RouteError
       error={error}
       retry={retry}
-      title="Something went wrong"
-      description="The page could not load. Try again. If it keeps failing, wait a moment and reload."
+      title={dict.extra.errPageTitle}
+      description={dict.extra.errPageCopy}
     />
   );
 }

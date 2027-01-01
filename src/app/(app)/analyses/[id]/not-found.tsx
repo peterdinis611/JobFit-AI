@@ -1,14 +1,18 @@
+"use client";
+
 import { NotFoundPanel } from "@/components/app/not-found-panel";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function AnalysisNotFound() {
+  const { dict } = useI18n();
   return (
     <NotFoundPanel
-      title="This opening is not here"
-      description="The analysis may have been deleted, or the link is incomplete. Open the history or start a new comparison."
+      title={dict.extra.openingMissing}
+      description={dict.extra.openingMissingCopy}
       primaryHref="/analyses"
-      primaryLabel="Analysis history"
+      primaryLabel={dict.dashboard.history}
       secondaryHref="/dashboard"
-      secondaryLabel="Check an opening"
+      secondaryLabel={dict.nav.dashboardTitle}
     />
   );
 }

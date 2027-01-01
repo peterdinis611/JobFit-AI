@@ -1,6 +1,10 @@
+"use client";
+
 import { PreloadStatus } from "@/components/app/preload-status";
+import { useI18n } from "@/lib/i18n/provider";
 
 export function LandingSkeleton() {
+  const { dict } = useI18n();
   return (
     <div className="landing-home" aria-busy="true">
       <div className="landing-shell">
@@ -11,7 +15,7 @@ export function LandingSkeleton() {
         </div>
         <div className="landing-skeleton-hero">
           <div>
-            <PreloadStatus label="Loading jobfitAI" />
+            <PreloadStatus label={dict.loading.site} />
             <span className="landing-skeleton-block landing-skeleton-title" />
             <span className="landing-skeleton-block landing-skeleton-title landing-skeleton-title-short" />
             <span className="landing-skeleton-block landing-skeleton-line" />

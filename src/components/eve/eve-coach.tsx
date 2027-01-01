@@ -5,24 +5,16 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useEveAgent, type EveMessage } from "eve/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 
-const PROMPTS = [
-  {
-    id: "improve",
-    label: "What must I improve?",
-    message: "What must I improve on this resume for this opening? Rank the changes and give exact resume edits.",
-  },
-  {
-    id: "keywords",
-    label: "Which keywords still matter?",
-    message: "Which missing keywords still matter, and which should I add only if the resume can prove them?",
-  },
-  {
-    id: "keep",
-    label: "What should I keep?",
-    message: "What already fits this opening, and what should I keep on the resume?",
-  },
-] as const;
+function prompts(dict: Dictionary) {
+  return [
+    { id: "improve", label: dict.coach.improve, message: dict.coach.improveAsk },
+    { id: "keywords", label: dict.coach.keywords, message: dict.coach.keywordsAsk },
+    { id: "keep", label: dict.coach.keep, message: dict.coach.keepAsk },
+  ] as const;
+}
 
 type EveCoachProps = {
   analysisId?: string;
@@ -56,7 +48,7 @@ function messageText(message: EveMessage) {
     .trim();
 }
 
-function runningLabel(messages: readonly EveMessage[]) {
+function runningLabel(messages: readonly EveMessage[], fallback: string) {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
     if (message.role !== "assistant") continue;
@@ -64,7 +56,7 @@ function runningLabel(messages: readonly EveMessage[]) {
       const part = message.parts[partIndex];
       if (part.type !== "tool") continue;
       if (part.state === "running" || part.state === "requested" || part.state === "streaming") {
-        return part.label || part.name || "Reading your workspace";
+        return part.label || part.name || fallback;
       }
     }
   }
@@ -72,6 +64,7 @@ function runningLabel(messages: readonly EveMessage[]) {
 }
 
 export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachProps) {
+  const { dict } = useI18n();
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const agent = useEveAgent({
@@ -87,7 +80,7 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
   });
 
   const busy = agent.status === "busy" || agent.status === "resuming";
-  const activity = runningLabel(agent.messages);
+  const activity = runningLabel(agent.messages, dict.coach.reading);
   const canAsk = hasResume || hasAnalysis;
 
   useEffect(() => {
@@ -112,23 +105,23 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
     <section className="eve-coach" data-tour="eve-coach" aria-labelledby="eve-coach-title">
       <header className="eve-coach-head">
         <div>
-          <p className="eve-coach-kicker">Coach</p>
-          <h2 id="eve-coach-title">What to improve</h2>
+          <p className="eve-coach-kicker">{dict.extra.coachKicker}</p>
+          <h2 id="eve-coach-title">{dict.extra.coachTitle}</h2>
           <p>
             {hasAnalysis
-              ? "The coach reads this opening, the saved gaps, and your resume, then names the edits that matter."
+              ? dict.coach.analysisLead
               : hasResume
-                ? "The coach reads your resume first. Save an opening when you want a fit-specific plan."
-                : "Save a PDF or pasted resume before the coach can say what to improve."}
+                ? dict.coach.resumeLead
+                : dict.coach.emptyLead}
           </p>
         </div>
         <p className="eve-coach-mark" aria-hidden="true">
-          Ask
+          {dict.extra.coachAsk}
         </p>
       </header>
 
       <div className="eve-coach-prompts">
-        {PROMPTS.map((prompt) => (
+        {prompts(dict).map((prompt) => (
           <button
             key={prompt.id}
             type="button"
@@ -144,7 +137,7 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
       <div className="eve-coach-thread" ref={listRef} aria-live="polite">
         {agent.messages.length === 0 ? (
           <p className="eve-coach-empty">
-            Ask for a ranked plan. The answer stays with this signed-in workspace.
+            {dict.extra.coachEmpty}
           </p>
         ) : (
           agent.messages.map((message) => {
@@ -155,7 +148,7 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
                 key={message.id}
                 className={message.role === "user" ? "eve-coach-user" : "eve-coach-reply"}
               >
-                <p className="eve-coach-role">{message.role === "user" ? "You" : "Coach"}</p>
+                <p className="eve-coach-role">{message.role === "user" ? dict.common.you : dict.extra.coachKicker}</p>
                 <p>{text}</p>
               </article>
             );
@@ -169,29 +162,29 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
         ) : null}
         {agent.error ? (
           <p className="eve-coach-error" role="alert">
-            The coach could not finish that answer. Try again in a moment.
+            {dict.extra.coachError}
           </p>
         ) : null}
       </div>
 
       <form className="eve-coach-form" onSubmit={onSubmit}>
         <label {...stylex.props(styles.srOnly)} htmlFor={`eve-coach-${page}`}>
-          Ask what to improve
+          {dict.extra.coachAskLabel}
         </label>
         <Input
           id={`eve-coach-${page}`}
           value={draft}
           disabled={busy || !canAsk}
-          placeholder={canAsk ? "Ask what this resume still needs" : "Save a resume to start"}
+          placeholder={canAsk ? dict.coach.ask : dict.coach.needResume}
           onChange={(event) => setDraft(event.target.value)}
         />
         {busy ? (
           <Button type="button" variant="outline" xstyle={styles.btnH10} onClick={() => void agent.cancel()}>
-            Stop
+            {dict.extra.coachStop}
           </Button>
         ) : (
           <Button type="submit" xstyle={styles.btnH10} disabled={!canAsk || draft.trim().length === 0}>
-            Ask
+            {dict.extra.coachAsk}
           </Button>
         )}
       </form>

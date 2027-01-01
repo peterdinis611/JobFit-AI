@@ -1,6 +1,9 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import { PageHeader } from "@/components/app/page-header";
 import { CompareFallback } from "@/components/app/page-fallback";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   stack: {
@@ -10,14 +13,15 @@ const styles = stylex.create({
 });
 
 export default function CompareLoading() {
+  const { dict } = useI18n();
   return (
     <div {...stylex.props(styles.stack)}>
       <PageHeader
-        title="Compare openings"
-        description="Read the score, keyword, letter, and text differences between two saved comparisons."
+        title={dict.nav.compareTitle}
+        description={dict.nav.compareDescription}
         crumbs={[
-          { href: "/analyses", label: "Analyses" },
-          { label: "Compare" },
+          { href: "/analyses", label: dict.nav.analyses },
+          { label: dict.extra.compareCrumb },
         ]}
       />
       <CompareFallback />

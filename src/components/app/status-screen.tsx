@@ -1,8 +1,12 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { StatusWait } from "@/components/app/retry-wait";
+import { fill } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
 
 const styles = stylex.create({
@@ -26,7 +30,7 @@ export function StatusScreen({
   digest,
   action,
   homeHref = "/",
-  homeLabel = "Back to home",
+  homeLabel,
   showHomeLink = true,
   prefetchHome = true,
   waitSeconds = 0,
@@ -42,6 +46,7 @@ export function StatusScreen({
   prefetchHome?: boolean;
   waitSeconds?: number;
 }) {
+  const { dict } = useI18n();
   return (
     <div {...sx("miss-screen", styles.screen)}>
       <div {...sx("miss-panel miss-card miss-stage", styles.panel)}>
@@ -69,7 +74,7 @@ export function StatusScreen({
           <h1 className="miss-rise miss-rise-3">{title}</h1>
           <p className="miss-rise miss-rise-4">{description}</p>
           {digest ? (
-            <p className="miss-digest miss-rise miss-rise-4">Reference {digest}</p>
+            <p className="miss-digest miss-rise miss-rise-4">{fill(dict.extra.reference, { digest })}</p>
           ) : null}
         </div>
         {waitSeconds > 0 ? <StatusWait seconds={waitSeconds} /> : null}
@@ -81,7 +86,7 @@ export function StatusScreen({
               prefetch={prefetchHome}
               className="miss-home-link"
             >
-              {homeLabel}
+              {homeLabel ?? dict.common.backHome}
             </Link>
           ) : null}
         </div>

@@ -29,6 +29,9 @@ import {
 } from "@/lib/workspace-tour";
 import { Button } from "@/components/ui/button";
 import { Map } from "@/components/icons";
+import { applyTourCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import * as stylex from "@stylexjs/stylex";
 import { color, radius } from "@/styles/tokens.stylex";
 
@@ -69,6 +72,10 @@ function overlayColor() {
   return document.documentElement.classList.contains("dark") ? "#100e0c" : "#1a1814";
 }
 
+function localizedSteps(steps: TourStepDef[], dict: Dictionary) {
+  return applyTourCopy(steps, dict.tours) as TourStepDef[];
+}
+
 function toDriveSteps(steps: TourStepDef[]): DriveStep[] {
   return steps.map((step) => ({
     element: step.element,
@@ -93,7 +100,8 @@ async function startTour({
   steps,
   storageKey,
   driverRef,
-  doneBtnText = "Done",
+  dict,
+  doneBtnText,
   nextPath,
   nextChapter,
   router,
@@ -101,6 +109,7 @@ async function startTour({
   steps: TourStepDef[];
   storageKey: string;
   driverRef: { current: Driver | null };
+  dict: Dictionary;
   doneBtnText?: string;
   nextPath?: string;
   nextChapter?: FullTourChapter;
@@ -123,10 +132,10 @@ async function startTour({
     allowClose: true,
     skipMissingElement: true,
     showProgress: true,
-    progressText: "{{current}} of {{total}}",
-    nextBtnText: "Next",
-    prevBtnText: "Back",
-    doneBtnText: continues ? doneBtnText : "Done",
+    progressText: dict.tourUi.progress,
+    nextBtnText: dict.tourUi.next,
+    prevBtnText: dict.tourUi.prev,
+    doneBtnText: continues ? doneBtnText ?? dict.tourUi.continue : dict.tourUi.done,
     popoverClass: "jobfit-tour",
     disableActiveInteraction: true,
     steps: toDriveSteps(visible),
@@ -154,6 +163,7 @@ async function startTour({
 }
 
 export function WorkspaceTour() {
+  const { dict } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
   const driverRef = useRef<Driver | null>(null);
@@ -179,10 +189,11 @@ export function WorkspaceTour() {
       if (runningFull && chapter) {
         markFullTourChapter(chapter.id);
         await startTour({
-          steps: chapter.steps,
+          steps: localizedSteps(chapter.steps, dict),
           storageKey: chapter.key,
           driverRef,
-          doneBtnText: chapter.nextPath === "/dashboard" ? "Back to dashboard" : "Continue",
+          dict,
+          doneBtnText: chapter.nextPath === "/dashboard" ? dict.tourUi.backDashboard : dict.tourUi.continue,
           nextPath: chapter.nextPath,
           nextChapter: chapter.nextChapter,
           router,
@@ -191,9 +202,10 @@ export function WorkspaceTour() {
       }
 
       await startTour({
-        steps: spec.steps,
+        steps: localizedSteps(spec.steps, dict),
         storageKey: spec.key,
         driverRef,
+        dict,
       });
     }
 
@@ -224,12 +236,13 @@ export function WorkspaceTour() {
       driverRef.current?.destroy();
       driverRef.current = null;
     };
-  }, [pathname, router]);
+  }, [pathname, router, dict]);
 
   return null;
 }
 
 export function LandingTour() {
+  const { dict } = useI18n();
   const driverRef = useRef<Driver | null>(null);
 
   useEffect(() => {
@@ -240,9 +253,10 @@ export function LandingTour() {
       await waitForSelector("[data-tour='landing-hero']");
       if (cancelled) return;
       await startTour({
-        steps: landingTourSteps,
+        steps: localizedSteps(landingTourSteps, dict),
         storageKey: LANDING_TOUR_KEY,
         driverRef,
+        dict,
       });
     }
 
@@ -259,12 +273,13 @@ export function LandingTour() {
       driverRef.current?.destroy();
       driverRef.current = null;
     };
-  }, []);
+  }, [dict]);
 
   return null;
 }
 
 export function OnboardingTour() {
+  const { dict } = useI18n();
   const driverRef = useRef<Driver | null>(null);
 
   useEffect(() => {
@@ -275,9 +290,10 @@ export function OnboardingTour() {
       await waitForSelector("[data-tour='onboarding-panel']");
       if (cancelled) return;
       await startTour({
-        steps: onboardingTourSteps,
+        steps: localizedSteps(onboardingTourSteps, dict),
         storageKey: ONBOARDING_TOUR_KEY,
         driverRef,
+        dict,
       });
     }
 
@@ -294,12 +310,13 @@ export function OnboardingTour() {
       driverRef.current?.destroy();
       driverRef.current = null;
     };
-  }, []);
+  }, [dict]);
 
   return null;
 }
 
 export function TourButton({ className }: { className?: string }) {
+  const { dict } = useI18n();
   const pathname = usePathname();
   const onDashboard = pathname === "/dashboard";
 
@@ -312,15 +329,16 @@ export function TourButton({ className }: { className?: string }) {
       onClick={() => {
         window.dispatchEvent(new Event(onDashboard ? FULL_TOUR_EVENT : PAGE_TOUR_EVENT));
       }}
-      aria-label={onDashboard ? "Walk through the workspace" : "Describe this page"}
+      aria-label={onDashboard ? dict.tourUi.walkWorkspace : dict.tourUi.describePage}
     >
       <Map />
-      <span {...stylex.props(styles.tourLabel)}>Tour</span>
+      <span {...stylex.props(styles.tourLabel)}>{dict.common.tour}</span>
     </Button>
   );
 }
 
 export function LandingTourButton() {
+  const { dict } = useI18n();
   return (
     <Button
       type="button"
@@ -329,15 +347,16 @@ export function LandingTourButton() {
       onClick={() => {
         window.dispatchEvent(new Event(LANDING_TOUR_EVENT));
       }}
-      aria-label="Describe jobfitAI"
+      aria-label={dict.landing.describe}
     >
       <Map />
-      <span {...stylex.props(styles.tourLabel)}>Tour</span>
+      <span {...stylex.props(styles.tourLabel)}>{dict.common.tour}</span>
     </Button>
   );
 }
 
 export function OnboardingTourButton() {
+  const { dict } = useI18n();
   return (
     <Button
       type="button"
@@ -347,7 +366,7 @@ export function OnboardingTourButton() {
         window.dispatchEvent(new Event(ONBOARDING_TOUR_EVENT));
       }}
     >
-      Tour
+      {dict.common.tour}
     </Button>
   );
 }

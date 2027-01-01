@@ -3,6 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/lib/i18n/provider";
 
 const styles = stylex.create({
   button: {
@@ -13,7 +14,7 @@ const styles = stylex.create({
 export function RequestRetry({
   title,
   description,
-  retryLabel = "Retry request",
+  retryLabel,
   pending = false,
   dismissible = false,
   onRetry,
@@ -29,6 +30,7 @@ export function RequestRetry({
   onDismiss?: () => void;
   layout?: "overlay" | "panel";
 }) {
+  const { dict } = useI18n();
   const card = (
     <div
       role="alertdialog"
@@ -37,7 +39,7 @@ export function RequestRetry({
       aria-describedby="request-retry-copy"
       className="request-retry-card"
     >
-      <p className="request-retry-kicker">Timeout</p>
+      <p className="request-retry-kicker">{dict.extra.timeoutKicker}</p>
       <h2 id="request-retry-title">{title}</h2>
       <p id="request-retry-copy">{description}</p>
       <div className="request-retry-actions">
@@ -49,7 +51,7 @@ export function RequestRetry({
           onClick={onRetry}
         >
           {pending ? <Spinner /> : null}
-          {pending ? "Retrying…" : retryLabel}
+          {pending ? dict.common.retrying : (retryLabel ?? dict.common.retry)}
         </Button>
         {dismissible && onDismiss ? (
           <Button
@@ -59,7 +61,7 @@ export function RequestRetry({
             disabled={pending}
             onClick={onDismiss}
           >
-            Dismiss
+            {dict.extra.dismiss}
           </Button>
         ) : null}
       </div>

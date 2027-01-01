@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n/provider";
 import { color } from "@/styles/tokens.stylex";
 
 const SHOW_AFTER = 320;
@@ -57,6 +58,7 @@ function focusPageStart() {
 
 export function ScrollToTop() {
   const pathname = usePathname();
+  const { dict } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export function ScrollToTop() {
       type="button"
       variant="outline"
       size="icon-lg"
-      aria-label="Scroll to top"
+      aria-label={dict.common.scrollTop}
       onClick={goTop}
       xstyle={styles.button}
     >

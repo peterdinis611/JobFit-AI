@@ -15,7 +15,8 @@ import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
 import { FileText } from "@/components/icons";
 import { toast } from "@/lib/toast";
-import { RESUME_ERRORS } from "@/lib/resume/errors";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   firstNativeFile,
   inspectNativePdfDrop,
@@ -46,17 +47,19 @@ function filesFromDrop(event: DragEvent) {
 
 export function PdfDropScope({
   children,
-  hint = "Drop a PDF resume anywhere on this page",
+  hint,
 }: {
   children: ReactNode;
   hint?: string;
 }) {
+  const { dict } = useI18n();
+  const resolvedHint = hint ?? dict.resume.dropPage;
   const targetsRef = useRef(new Map<string, PdfDropTarget>());
   const orderRef = useRef<string[]>([]);
   const activeIdRef = useRef<string | null>(null);
   const pendingRef = useRef<File | null>(null);
   const incomingRef = useRef(new Set<() => void>());
-  const [activeLabel, setActiveLabel] = useState(hint);
+  const [activeLabel, setActiveLabel] = useState(resolvedHint);
   const [windowDrag, setWindowDrag] = useState(false);
   const [rejectReason, setRejectReason] = useState<string | null>(null);
 
@@ -64,8 +67,8 @@ export function PdfDropScope({
     const active = activeIdRef.current
       ? targetsRef.current.get(activeIdRef.current)
       : null;
-    setActiveLabel(active?.label ?? hint);
-  }, [hint]);
+    setActiveLabel(active?.label ?? resolvedHint);
+  }, [resolvedHint]);
 
   const notifyIncoming = useCallback(() => {
     incomingRef.current.forEach((listener) => listener());
@@ -149,9 +152,7 @@ export function PdfDropScope({
         if (monitor.didDrop()) return;
         const files = dragItem.files ?? [];
         if (files.length !== 1) {
-          const reason =
-            files.length > 1 ? "Drop one PDF at a time." : RESUME_ERRORS.missing;
-
+          const reason = files.length > 1 ? dict.resume.dropOne : dict.extra.errMissing;
           setRejectReason(reason);
           toast.error(reason);
           return;
@@ -168,7 +169,7 @@ export function PdfDropScope({
         item: monitor.getItem() as NativePdfDropItem | null,
       }),
     }),
-    [deliver],
+    [deliver, dict],
   );
 
   useEffect(() => {
@@ -207,7 +208,7 @@ export function PdfDropScope({
       const files = filesFromDrop(event);
       if (files.length !== 1) {
         const reason =
-          files.length > 1 ? "Drop one PDF at a time." : RESUME_ERRORS.missing;
+          files.length > 1 ? dict.resume.dropOne : dict.extra.errMissing;
         setRejectReason(reason);
         toast.error(reason);
         return;
@@ -225,13 +226,17 @@ export function PdfDropScope({
       window.removeEventListener("dragleave", onDragLeave);
       window.removeEventListener("drop", onDrop);
     };
-  }, [deliver]);
+  }, [deliver, dict]);
 
   const hoverItem = item ? inspectNativePdfDrop(item) : null;
   const blocked = Boolean((isOver && !canDrop) || (hoverItem && !hoverItem.ok));
   const overlayReason =
     rejectReason ??
-    (blocked ? (hoverItem && !hoverItem.ok ? hoverItem.reason : RESUME_ERRORS.notPdf) : null);
+    (blocked
+      ? hoverItem && !hoverItem.ok
+        ? localizeMessage(dict, hoverItem.reason)
+        : dict.extra.errNotPdf
+      : null);
   const showOverlay = windowDrag || isOver;
 
   return (
@@ -258,10 +263,10 @@ export function PdfDropScope({
                 {overlayReason
                   ? overlayReason
                   : canDrop || !isOver
-                    ? "Drop the PDF"
-                    : RESUME_ERRORS.notPdf}
+                    ? dict.resume.dropPdf
+                    : dict.extra.errNotPdf}
               </strong>
-              <small>{overlayReason ? "Try a single PDF up to 4 MB." : activeLabel}</small>
+              <small>{overlayReason ? dict.resume.singlePdf : activeLabel}</small>
             </div>
           </div>
         ) : null}
@@ -277,8 +282,10 @@ export function PdfDropScope({
 
 export function usePdfDropRegistration(
   assign: (file: File) => void,
-  label = "Drop a PDF resume anywhere on this page",
+  label?: string,
 ) {
+  const { dict } = useI18n();
+  const resolved = label ?? dict.resume.dropPage;
   const context = useContext(PdfDropContext);
   const id = useId();
   const assignRef = useRef(assign);
@@ -291,10 +298,10 @@ export function usePdfDropRegistration(
     if (!context) return;
     return context.register({
       id,
-      label,
+      label: resolved,
       assign: (file) => assignRef.current(file),
     });
-  }, [context, id, label]);
+  }, [context, id, resolved]);
 
   return {
     activate: () => context?.activate(id),

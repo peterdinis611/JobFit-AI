@@ -3,6 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { Check } from "@/components/icons";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/lib/i18n/provider";
 import { color } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -13,28 +14,19 @@ const styles = stylex.create({
   },
 });
 
-export const MATCH_STAGE_COPY = {
-  resume: {
-    title: "Reading the resume",
-    detail: "The saved PDF is opened and the text is prepared.",
-  },
-  compare: {
-    title: "Comparing the opening",
-    detail: "Skills, seniority, and missing terms are scored against the job.",
-  },
-  save: {
-    title: "Saving the result",
-    detail: "The fit, gaps, and next steps are stored in your workspace.",
-  },
-} as const;
-
-export type MatchProgressStage = keyof typeof MATCH_STAGE_COPY;
+export type MatchProgressStage = "resume" | "compare" | "save";
 
 const STAGE_ORDER = ["resume", "compare", "save"] as const;
 
 export function MatchProgress({ stage }: { stage: MatchProgressStage | null }) {
+  const { dict } = useI18n();
   const current = stage ?? "resume";
   const currentIndex = STAGE_ORDER.indexOf(current);
+  const copy = {
+    resume: { title: dict.match.reading, detail: dict.match.readingDetail },
+    compare: { title: dict.match.comparingStage, detail: dict.match.comparingDetail },
+    save: { title: dict.match.saving, detail: dict.match.savingDetail },
+  };
 
   return (
     <section
@@ -48,8 +40,8 @@ export function MatchProgress({ stage }: { stage: MatchProgressStage | null }) {
           <Spinner xstyle={styles.spinner} aria-hidden="true" />
         </span>
         <div>
-          <strong>Comparing this opening</strong>
-          <p>{MATCH_STAGE_COPY[current].detail}</p>
+          <strong>{dict.match.comparingOpening}</strong>
+          <p>{copy[current].detail}</p>
         </div>
       </header>
       <div className="match-progress-rail" aria-hidden="true">
@@ -65,9 +57,9 @@ export function MatchProgress({ stage }: { stage: MatchProgressStage | null }) {
                 {state === "done" ? <Check aria-hidden="true" /> : index + 1}
               </span>
               <span>
-                <strong>{MATCH_STAGE_COPY[item].title}</strong>
+                <strong>{copy[item].title}</strong>
                 <small>
-                  {state === "done" ? "Done" : state === "current" ? "Now" : "Next"}
+                  {state === "done" ? dict.match.done : state === "current" ? dict.match.now : dict.match.next}
                 </small>
               </span>
             </li>

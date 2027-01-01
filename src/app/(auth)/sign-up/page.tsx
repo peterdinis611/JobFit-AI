@@ -6,6 +6,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { SignUpForm } from "@/components/auth/auth-form";
 import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 import { JsonLd } from "@/components/seo/json-ld";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { publicPageMetadata, signUpJsonLd } from "@/lib/seo";
 
 const styles = stylex.create({
@@ -15,41 +16,59 @@ const styles = stylex.create({
   },
 });
 
-export const metadata: Metadata = publicPageMetadata({
-  title: "Create account",
-  description: "Create a jobfitAI account, save your resume, and check the next job opening.",
-  path: "/sign-up",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict, locale } = await getRequestI18n();
+  return publicPageMetadata({
+    title: dict.auth.signUpMetaTitle,
+    description: dict.auth.signUpMeta,
+    path: "/sign-up",
+    locale,
+  });
+}
 
 export default function SignUpPage() {
   return (
     <>
       <Suspense fallback={null}>
-        <JsonLd data={signUpJsonLd()} />
+        <SignUpJsonLd />
       </Suspense>
       <Suspense
         fallback={
           <span className="sr-only" role="status">
-            Checking session
+            …
           </span>
         }
       >
         <SignedInRedirect />
       </Suspense>
-      <AuthShell
-        title="New account"
-        description="Create the account, then save the first resume."
-        footer={
-          <>
-            Already have an account?{" "}
-            <Link href="/sign-in" prefetch={true} {...stylex.props(styles.underline)}>
-              Sign in
-            </Link>
-          </>
-        }
-      >
-        <SignUpForm />
-      </AuthShell>
+      <Suspense fallback={null}>
+        <SignUpContent />
+      </Suspense>
     </>
+  );
+}
+
+async function SignUpJsonLd() {
+  const { locale } = await getRequestI18n();
+  return <JsonLd data={signUpJsonLd(locale)} />;
+}
+
+async function SignUpContent() {
+  const { dict } = await getRequestI18n();
+  return (
+    <AuthShell
+      title={dict.auth.signUpTitle}
+      description={dict.auth.signUpDescription}
+      footer={
+        <>
+          {dict.auth.haveAccount}{" "}
+          <Link href="/sign-in" prefetch={true} {...stylex.props(styles.underline)}>
+            {dict.auth.signInTitle}
+          </Link>
+        </>
+      }
+    >
+      <SignUpForm />
+    </AuthShell>
   );
 }

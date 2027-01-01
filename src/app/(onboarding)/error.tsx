@@ -1,6 +1,7 @@
 "use client";
 
 import { RouteError } from "@/components/app/route-error";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function OnboardingError({
   error,
@@ -9,14 +10,15 @@ export default function OnboardingError({
   error: unknown;
   retry: () => void;
 }) {
+  const { dict } = useI18n();
   return (
     <RouteError
       error={error}
       retry={retry}
-      title="Onboarding could not load"
-      description="The resume or first opening did not arrive. Try again. Your saved work stays in place."
+      title={dict.extra.errOnboardTitle}
+      description={dict.extra.errOnboardCopy}
       homeHref="/dashboard"
-      homeLabel="Skip to dashboard"
+      homeLabel={dict.extra.skipDashboard}
     />
   );
 }

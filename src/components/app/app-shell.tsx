@@ -11,11 +11,15 @@ import { Spinner } from "@/components/ui/spinner";
 import { AppHotkeys } from "@/components/app/app-hotkeys";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { NavIntentProvider, useNavIntent } from "@/components/app/nav-intent";
+import { NavigationFeedback } from "@/components/app/navigation-feedback";
 import { RouteShell } from "@/components/app/route-shell";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { fill } from "@/lib/i18n/config";
+import { navTitle } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -34,7 +38,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { appNavRoutes, appNavTitle, isWorkspacePendingHref } from "@/lib/app-routes";
+import { appNavRoutes, isWorkspacePendingHref } from "@/lib/app-routes";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const icons = {
@@ -92,6 +96,13 @@ const styles = stylex.create({
     fontSize: "0.875rem",
     fontWeight: 500,
   },
+  headerLoading: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "0.4rem",
+    color: color.mutedForeground,
+    fontSize: "0.8125rem",
+  },
   headerActions: {
     marginLeft: "auto",
     display: "flex",
@@ -139,12 +150,6 @@ const styles = stylex.create({
   sidebarFooter: {
     gap: "0.75rem",
   },
-  avatarFallback: {
-    backgroundColor: color.sidebarPrimary,
-    fontSize: "0.75rem",
-    fontWeight: 700,
-    color: color.sidebarPrimaryForeground,
-  },
   inset: {
     backgroundColor: color.background,
   },
@@ -163,13 +168,6 @@ function NavHint() {
   );
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "Y";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
-
 function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>) {
   return (
     event.button === 0 &&
@@ -181,9 +179,17 @@ function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 function AppNav() {
+  const { dict } = useI18n();
   const router = useRouter();
   const { shownPath, begin } = useNavIntent();
   const { isMobile, setOpenMobile } = useSidebar();
+  const labels = {
+    "/dashboard": dict.nav.dashboard,
+    "/pipeline": dict.nav.pipeline,
+    "/resume": dict.nav.resume,
+    "/analyses": dict.nav.analyses,
+    "/settings": dict.nav.settings,
+  } as const;
 
   useEffect(() => {
     for (const route of appNavRoutes) {
@@ -195,13 +201,14 @@ function AppNav() {
     <SidebarMenu>
       {appNavRoutes.map((route) => {
         const Icon = icons[route.href];
+        const label = labels[route.href];
         const active = shownPath === route.href || shownPath.startsWith(`${route.href}/`);
         return (
           <SidebarMenuItem key={route.href}>
             <SidebarMenuButton
               asChild
               isActive={active}
-              tooltip={route.nav}
+              tooltip={label}
               xstyle={styles.navButton}
             >
               <Link
@@ -221,7 +228,7 @@ function AppNav() {
                 onNavigate={() => begin(route.href)}
               >
                 <Icon />
-                <span>{route.nav}</span>
+                <span>{label}</span>
                 <NavHint />
               </Link>
             </SidebarMenuButton>
@@ -233,13 +240,20 @@ function AppNav() {
 }
 
 function AppHeader() {
+  const { dict } = useI18n();
   const { shownPath, pending } = useNavIntent();
 
   return (
     <header {...stylex.props(styles.header)}>
-      <SidebarTrigger xstyle={styles.menuTrigger} aria-label="Open menu" data-tour="menu" />
-      <p {...stylex.props(styles.headerTitle)}>{appNavTitle(shownPath)}</p>
-      {pending ? <Spinner xstyle={styles.spinner} /> : null}
+      <SidebarTrigger xstyle={styles.menuTrigger} aria-label={dict.nav.openMenu} data-tour="menu" />
+      <p {...stylex.props(styles.headerTitle)}>{navTitle(dict, shownPath)}</p>
+      {pending ? (
+        <span {...stylex.props(styles.headerLoading)}>
+          <Spinner xstyle={styles.spinner} />
+          {fill(dict.nav.loading, { name: navTitle(dict, pending) })}
+        </span>
+      ) : null}
+      {pending ? <span className="nav-progress" aria-hidden="true" /> : null}
       <div {...stylex.props(styles.headerActions)}>
         <TourButton />
         <Button
@@ -250,11 +264,12 @@ function AppHeader() {
           onClick={() => {
             window.dispatchEvent(new Event("jobfit:shortcuts"));
           }}
-          aria-label="Keyboard shortcuts"
+          aria-label={dict.nav.shortcuts}
         >
           <Keyboard />
           <HotkeyLabel hotkey="?" />
         </Button>
+        <LanguageSwitcher />
         <ThemeToggle />
       </div>
     </header>
@@ -280,18 +295,19 @@ function AppMain({ children }: { children: ReactNode }) {
 }
 
 export function AppShell({
-  name,
+  account,
   children,
 }: {
-  name: string;
+  account: ReactNode;
   children: ReactNode;
 }) {
+  const { dict } = useI18n();
   return (
     <TooltipProvider>
       <NavIntentProvider>
         <SidebarProvider>
           <a href="#content" className="sr-only sr-only-focusable">
-            Skip to content
+            {dict.nav.skip}
           </a>
           <Sidebar collapsible="icon" xstyle={styles.sidebar} data-tour="nav">
             <SidebarHeader xstyle={styles.sidebarHeader}>
@@ -308,23 +324,14 @@ export function AppShell({
               </SidebarGroup>
             </SidebarContent>
             <SidebarFooter xstyle={styles.sidebarFooter}>
-              <div className="sidebar-account" data-tour="account">
-                <Avatar>
-                  <AvatarFallback xstyle={styles.avatarFallback}>
-                    {initials(name)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="sidebar-account-copy">
-                  <p>{name}</p>
-                  <small>Workspace</small>
-                </div>
-              </div>
+              {account}
               <SignOutButton />
             </SidebarFooter>
             <SidebarRail />
           </Sidebar>
           <SidebarInset xstyle={styles.inset}>
             <AppHotkeys />
+            <NavigationFeedback />
             <WorkspaceTour />
             <AppHeader />
             <AppMain>{children}</AppMain>

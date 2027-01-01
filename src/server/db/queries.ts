@@ -7,16 +7,15 @@ import {
   profileTag,
 } from "@/lib/cache-tags";
 import {
+  dashboardStatsFrom,
   getAnalysis as readAnalysis,
   getAnalysisPage as readAnalysisPage,
-  getDashboardProfile as readDashboardProfile,
-  getDashboardStats as readDashboardStats,
-  getDisplayName as readDisplayName,
   getProfile as readProfile,
   getResumeFile as readResumeFile,
-  listAnalyses as readAnalyses,
+  getResumeWorkspace as readResumeWorkspace,
   listResumeRevisions as readResumeRevisions,
   listResumes as readResumes,
+  readWorkspaceIndex,
 } from "@/lib/workspace";
 
 async function cachedProfile(userId: string) {
@@ -26,18 +25,45 @@ async function cachedProfile(userId: string) {
   return readProfile(userId);
 }
 
-async function cachedDashboardStats(userId: string) {
+async function cachedWorkspaceIndex(userId: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId), analysesTag(userId), dashboardTag(userId));
-  return readDashboardStats(userId);
+  return readWorkspaceIndex(userId);
+}
+
+async function cachedDisplayName(userId: string) {
+  const index = await cachedWorkspaceIndex(userId);
+  return index.displayName;
+}
+
+async function cachedDashboardProfile(userId: string) {
+  const index = await cachedWorkspaceIndex(userId);
+  return {
+    displayName: index.displayName,
+    resume: index.resume,
+    resumes: index.resumes,
+  };
 }
 
 async function cachedAnalyses(userId: string) {
+  const index = await cachedWorkspaceIndex(userId);
+  return index.analyses;
+}
+
+async function cachedDashboardStats(userId: string) {
+  const [profile, items] = await Promise.all([
+    cachedDashboardProfile(userId),
+    cachedAnalyses(userId),
+  ]);
+  return dashboardStatsFrom(profile, items);
+}
+
+async function cachedResumeWorkspace(userId: string) {
   "use cache";
   cacheLife("minutes");
-  cacheTag(analysesTag(userId), dashboardTag(userId));
-  return readAnalyses(userId);
+  cacheTag(profileTag(userId), analysesTag(userId), dashboardTag(userId));
+  return readResumeWorkspace(userId);
 }
 
 async function cachedAnalysis(userId: string, id: string) {
@@ -68,25 +94,12 @@ async function cachedResumeRevisions(userId: string, resumeId: string) {
   return readResumeRevisions(userId, resumeId);
 }
 
-async function cachedDisplayName(userId: string) {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(profileTag(userId));
-  return readDisplayName(userId);
-}
-
-async function cachedDashboardProfile(userId: string) {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(profileTag(userId), dashboardTag(userId));
-  return readDashboardProfile(userId);
-}
-
 export const getDisplayName = cache(cachedDisplayName);
 export const getDashboardProfile = cache(cachedDashboardProfile);
 export const getProfile = cache(cachedProfile);
 export const getDashboardStats = cache(cachedDashboardStats);
 export const listAnalyses = cache(cachedAnalyses);
+export const getResumeWorkspace = cache(cachedResumeWorkspace);
 export const getAnalysis = cache(cachedAnalysis);
 export const getAnalysisPage = cache(cachedAnalysisPage);
 export const listResumes = cache(cachedResumes);

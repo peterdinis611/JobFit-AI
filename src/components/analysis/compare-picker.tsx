@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { AnalysisSummary } from "@/lib/workspace";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -51,8 +53,8 @@ const styles = stylex.create({
   },
 });
 
-function openingLabel(item: AnalysisSummary) {
-  const title = item.jobTitle || "Job opening";
+function openingLabel(item: AnalysisSummary, dict: Dictionary) {
+  const title = item.jobTitle || dict.compare.jobOpening;
   return item.company ? `${title} · ${item.company}` : title;
 }
 
@@ -66,6 +68,7 @@ export function ComparePicker({
   rightId: string;
 }) {
   const router = useRouter();
+  const { dict } = useI18n();
 
   function go(nextLeft: string, nextRight: string) {
     const params = new URLSearchParams({ left: nextLeft, right: nextRight });
@@ -81,7 +84,7 @@ export function ComparePicker({
   return (
     <div {...stylex.props(styles.form)}>
       <div {...stylex.props(styles.field)}>
-        <Label htmlFor="compare-left">Left opening</Label>
+        <Label htmlFor="compare-left">{dict.extra.leftOpening}</Label>
         <Select value={leftId} onValueChange={(value) => go(value, rightId === value ? leftId : rightId)}>
           <SelectTrigger id="compare-left" xstyle={styles.trigger}>
             <SelectValue />
@@ -89,14 +92,14 @@ export function ComparePicker({
           <SelectContent position="popper" align="start" xstyle={styles.content}>
             {analyses.map((item) => (
               <SelectItem key={item.id} value={item.id} disabled={item.id === rightId}>
-                {openingLabel(item)}
+                {openingLabel(item, dict)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
       <div {...stylex.props(styles.field)}>
-        <Label htmlFor="compare-right">Right opening</Label>
+        <Label htmlFor="compare-right">{dict.extra.rightOpening}</Label>
         <Select value={rightId} onValueChange={(value) => go(leftId === value ? rightId : leftId, value)}>
           <SelectTrigger id="compare-right" xstyle={styles.trigger}>
             <SelectValue />
@@ -104,7 +107,7 @@ export function ComparePicker({
           <SelectContent position="popper" align="start" xstyle={styles.content}>
             {analyses.map((item) => (
               <SelectItem key={item.id} value={item.id} disabled={item.id === leftId}>
-                {openingLabel(item)}
+                {openingLabel(item, dict)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -112,7 +115,7 @@ export function ComparePicker({
       </div>
       <div {...stylex.props(styles.swapWrap)}>
         <Button type="button" variant="outline" xstyle={styles.swap} onClick={swap}>
-          Swap
+          {dict.extra.swap}
         </Button>
       </div>
     </div>

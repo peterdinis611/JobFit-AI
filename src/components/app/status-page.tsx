@@ -6,6 +6,7 @@ import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
 import { safeAuthNext, signInHref } from "@/lib/auth-email";
 import { safeRetryPath } from "@/lib/http-status";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { statusPages, type StatusPageCode, type StatusPageCopy } from "@/lib/status-pages";
 
 const styles = stylex.create({
@@ -14,11 +15,14 @@ const styles = stylex.create({
   },
 });
 
-export function statusMetadata(code: StatusPageCode): Metadata {
-  const page: StatusPageCopy = statusPages[code];
+export async function generateStatusMetadata(
+  code: StatusPageCode,
+): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  const copy = dict.status.pages[code];
   return {
-    title: page.title,
-    description: page.description,
+    title: copy.title,
+    description: copy.description,
     robots: {
       index: false,
       follow: false,
@@ -26,7 +30,7 @@ export function statusMetadata(code: StatusPageCode): Metadata {
   };
 }
 
-export function StatusPage({
+export async function StatusPage({
   code,
   nextPath,
   waitSeconds = 0,
@@ -35,7 +39,9 @@ export function StatusPage({
   nextPath?: string | null;
   waitSeconds?: number;
 }) {
+  const { dict } = await getRequestI18n();
   const page: StatusPageCopy = statusPages[code];
+  const copy = dict.status.pages[code];
   const retryHref = code === "429" ? safeRetryPath(nextPath, "/") : undefined;
   const primaryHref =
     code === "401"
@@ -48,10 +54,10 @@ export function StatusPage({
   return (
     <StatusScreen
       code={page.code}
-      title={page.title}
-      description={page.description}
+      title={copy.title}
+      description={copy.description}
       homeHref="/"
-      homeLabel="Back to home"
+      homeLabel={dict.common.backHome}
       showHomeLink={!page.retry}
       prefetchHome={prefetchLinks}
       waitSeconds={code === "429" ? waitSeconds : 0}
@@ -59,7 +65,7 @@ export function StatusPage({
         <>
           {page.retry ? <ReloadButton href={retryHref} waitSeconds={code === "429" ? waitSeconds : 0} /> : null}
           <Button asChild variant={page.retry ? "outline" : "default"} xstyle={styles.action}>
-            <Link href={primaryHref} prefetch={prefetchLinks}>{page.primaryLabel}</Link>
+            <Link href={primaryHref} prefetch={prefetchLinks}>{copy.primaryLabel}</Link>
           </Button>
         </>
       }

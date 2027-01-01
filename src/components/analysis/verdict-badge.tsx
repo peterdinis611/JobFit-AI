@@ -1,6 +1,10 @@
+"use client";
+
 import * as stylex from "@stylexjs/stylex";
 import { Badge } from "@/components/ui/badge";
-import { verdictLabel, type Verdict } from "@/lib/match/score";
+import { verdictCopy } from "@/lib/i18n/labels";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Verdict } from "@/lib/match/score";
 import { color } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -28,9 +32,10 @@ const tones = {
 } as const;
 
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
+  const { dict } = useI18n();
   return (
     <Badge variant="outline" xstyle={tones[verdict]}>
-      {verdictLabel(verdict)}
+      {verdictCopy(dict, verdict)}
     </Badge>
   );
 }

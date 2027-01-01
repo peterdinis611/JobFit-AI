@@ -1,9 +1,13 @@
+"use client";
+
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthAside } from "@/components/auth/auth-aside";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { useI18n } from "@/lib/i18n/provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 import { color } from "@/styles/tokens.stylex";
@@ -31,6 +35,9 @@ const styles = stylex.create({
     position: "absolute",
     top: "1.25rem",
     right: "1.25rem",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
   },
   card: {
     width: "100%",
@@ -84,11 +91,13 @@ export function AuthShell({
   footer: ReactNode;
   children: ReactNode;
 }) {
+  const { dict } = useI18n();
   return (
     <main {...stylex.props(styles.main)}>
       <AuthAside />
       <section {...stylex.props(styles.panel)}>
         <div {...stylex.props(styles.theme)}>
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
         <div {...stylex.props(styles.card)}>
@@ -100,10 +109,8 @@ export function AuthShell({
           <div {...stylex.props(styles.body)}>
             {!isSupabaseConfigured() ? (
               <Alert>
-                <AlertTitle>Account is not connected</AlertTitle>
-                <AlertDescription>
-                  Supabase is not connected yet. Add the project keys to continue.
-                </AlertDescription>
+                <AlertTitle>{dict.auth.disconnected}</AlertTitle>
+                <AlertDescription>{dict.auth.disconnectedDetail}</AlertDescription>
               </Alert>
             ) : (
               children
@@ -113,7 +120,7 @@ export function AuthShell({
         </div>
       </section>
       <Link href="/" prefetch={true} className="sr-only">
-        Back home
+        {dict.auth.backHome}
       </Link>
     </main>
   );

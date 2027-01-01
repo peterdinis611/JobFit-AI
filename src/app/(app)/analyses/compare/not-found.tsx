@@ -1,14 +1,18 @@
+"use client";
+
 import { NotFoundPanel } from "@/components/app/not-found-panel";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function CompareNotFound() {
+  const { dict } = useI18n();
   return (
     <NotFoundPanel
-      title="This comparison is not here"
-      description="One of the openings is missing, or the link is incomplete. Open the history and pick two saved results."
+      title={dict.extra.compareMissingTitle}
+      description={dict.extra.compareMissingCopy}
       primaryHref="/analyses"
-      primaryLabel="Analysis history"
+      primaryLabel={dict.dashboard.history}
       secondaryHref="/analyses/compare"
-      secondaryLabel="Compare openings"
+      secondaryLabel={dict.nav.compareTitle}
     />
   );
 }

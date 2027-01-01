@@ -1,6 +1,7 @@
 "use client";
 
 import { RouteError } from "@/components/app/route-error";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function AnalysesError({
   error,
@@ -9,15 +10,16 @@ export default function AnalysesError({
   error: unknown;
   retry: () => void;
 }) {
+  const { dict } = useI18n();
   return (
     <RouteError
       error={error}
       retry={retry}
       layout="panel"
-      title="This analysis view failed"
-      description="The opening or comparison did not load. Try again, or return to the history."
+      title={dict.extra.errAnalysesTitle}
+      description={dict.extra.errAnalysesCopy}
       homeHref="/analyses"
-      homeLabel="Back to history"
+      homeLabel={dict.extra.backHistory}
     />
   );
 }

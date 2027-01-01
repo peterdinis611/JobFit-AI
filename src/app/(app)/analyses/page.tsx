@@ -10,12 +10,16 @@ import { listAnalyses } from "@/server/db/queries";
 import { AnalysesFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
-import { appRouteFor } from "@/lib/app-routes";
+import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { localizedRoute } from "@/lib/i18n/labels";
 
-export const metadata: Metadata = privatePageMetadata({
-  title: "Analyses",
-  description: "Search, sort, and page through every saved opening.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getRequestI18n();
+  return privatePageMetadata({
+    title: dict.nav.analysesTitle,
+    description: dict.nav.analysesDescription,
+  });
+}
 
 const styles = stylex.create({
   stack: {
@@ -42,22 +46,24 @@ export default function AnalysesPage() {
 
 async function AuthenticatedAnalyses() {
   await requireUser();
+  const { dict } = await getRequestI18n();
+  const route = localizedRoute(dict, "/analyses")!;
   return (
     <div {...stylex.props(styles.stack)}>
       <PageHeader
-        title={appRouteFor("/analyses")!.title}
-        description={appRouteFor("/analyses")!.description}
-        crumbs={[...appRouteFor("/analyses")!.crumbs]}
+        title={route.title}
+        description={route.description}
+        crumbs={route.crumbs}
         action={
           <div {...stylex.props(styles.actions)} data-tour="analyses-actions">
             <Button asChild variant="outline" xstyle={styles.btnH10}>
               <Link href="/analyses/compare" prefetch={true}>
-                Compare two
+                {dict.analyses.compareTwo}
               </Link>
             </Button>
             <Button asChild xstyle={styles.btnH10}>
               <Link href="/dashboard" prefetch={true}>
-                New comparison
+                {dict.analyses.newComparison}
               </Link>
             </Button>
           </div>

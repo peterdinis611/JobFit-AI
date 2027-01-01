@@ -9,16 +9,16 @@ import { FormSelect } from "@/components/forms/form-select";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
-  coverLanguageLabel,
   coverLanguages,
-  coverLengthLabel,
   coverLengths,
-  coverToneLabel,
   coverTones,
   type CoverLanguage,
   type CoverLength,
   type CoverTone,
 } from "@/lib/cover-letter";
+import { coverLanguageCopy, coverLengthCopy, coverToneCopy } from "@/lib/i18n/labels";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { useI18n } from "@/lib/i18n/provider";
 import { toast } from "@/lib/toast";
 
 const styles = stylex.create({
@@ -61,6 +61,7 @@ export function CoverLetterForm({
   coverLetter: string;
 }) {
   const router = useRouter();
+  const { dict } = useI18n();
   const toneId = useId();
   const lengthId = useId();
   const languageId = useId();
@@ -79,11 +80,11 @@ export function CoverLetterForm({
         language,
       });
       if (result?.serverError || !result?.data?.coverLetter) {
-        toast.error(result?.serverError ?? "The cover letter could not be rewritten.");
+        toast.error(localizeMessage(dict, result?.serverError ?? dict.analyses.rewriteFailed));
         return;
       }
       setLetter(result.data.coverLetter);
-      toast.success("Cover letter updated.");
+      toast.success(dict.analyses.letterUpdated);
       router.refresh();
     });
   }
@@ -92,29 +93,29 @@ export function CoverLetterForm({
     <div {...stylex.props(styles.stack)}>
       <div {...stylex.props(styles.fields)}>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={toneId}>Tone</Label>
+          <Label htmlFor={toneId}>{dict.extra.tone}</Label>
           <FormSelect
             id={toneId}
             name="tone"
             defaultValue={tone}
             onValueChange={(value) => setTone(value as CoverTone)}
             disabled={pending}
-            options={coverTones.map((value) => ({ value, label: coverToneLabel(value) }))}
+            options={coverTones.map((value) => ({ value, label: coverToneCopy(dict, value) }))}
           />
         </div>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={lengthId}>Length</Label>
+          <Label htmlFor={lengthId}>{dict.extra.length}</Label>
           <FormSelect
             id={lengthId}
             name="length"
             defaultValue={length}
             onValueChange={(value) => setLength(value as CoverLength)}
             disabled={pending}
-            options={coverLengths.map((value) => ({ value, label: coverLengthLabel(value) }))}
+            options={coverLengths.map((value) => ({ value, label: coverLengthCopy(dict, value) }))}
           />
         </div>
         <div {...stylex.props(styles.field)}>
-          <Label htmlFor={languageId}>Language</Label>
+          <Label htmlFor={languageId}>{dict.extra.language}</Label>
           <FormSelect
             id={languageId}
             name="language"
@@ -123,16 +124,16 @@ export function CoverLetterForm({
             disabled={pending}
             options={coverLanguages.map((value) => ({
               value,
-              label: coverLanguageLabel(value),
+              label: coverLanguageCopy(dict, value),
             }))}
           />
         </div>
       </div>
       <div {...stylex.props(styles.actions)}>
         <Button type="button" xstyle={styles.rewrite} disabled={pending} onClick={rewrite}>
-          {pending ? "Rewriting…" : "Rewrite letter"}
+          {pending ? dict.analyses.rewriting : dict.analyses.rewrite}
         </Button>
-        <CopyButton text={letter} label="Copy letter" />
+        <CopyButton text={letter} label={dict.analyses.copyLetter} />
       </div>
       <p {...stylex.props(styles.letter)}>{letter}</p>
     </div>

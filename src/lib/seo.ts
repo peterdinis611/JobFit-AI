@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { defaultLocale, localeTags, ogLocales, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionary";
 import {
   absoluteUrl,
   getSiteUrl,
-  siteDescription,
   siteKeywords,
   siteName,
   siteTitle,
@@ -40,11 +41,13 @@ export function publicPageMetadata({
   description,
   path,
   absoluteTitle = false,
+  locale = defaultLocale,
 }: {
   title: string;
   description: string;
   path: string;
   absoluteTitle?: boolean;
+  locale?: Locale;
 }): Metadata {
   const url = absoluteUrl(path);
   const socialTitle = absoluteTitle ? title : `${title} · ${siteName}`;
@@ -64,7 +67,7 @@ export function publicPageMetadata({
     },
     openGraph: {
       type: "website",
-      locale: "en_US",
+      locale: ogLocales[locale],
       url,
       siteName,
       title: socialTitle,
@@ -108,8 +111,10 @@ export function siteVerification(): Metadata["verification"] | undefined {
   };
 }
 
-export function homeJsonLd() {
+export function homeJsonLd(locale: Locale = defaultLocale) {
   const siteUrl = getSiteUrl();
+  const dict = getDictionary(locale);
+  const language = localeTags[locale];
 
   return {
     "@context": "https://schema.org",
@@ -120,15 +125,15 @@ export function homeJsonLd() {
         name: siteName,
         url: siteUrl,
         logo: absoluteUrl("/apple-icon"),
-        description: siteDescription,
+        description: dict.meta.description,
       },
       {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         name: siteName,
         url: siteUrl,
-        description: siteDescription,
-        inLanguage: "en",
+        description: dict.meta.description,
+        inLanguage: language,
         publisher: { "@id": `${siteUrl}/#organization` },
       },
       {
@@ -138,39 +143,39 @@ export function homeJsonLd() {
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         url: siteUrl,
-        description: siteDescription,
+        description: dict.meta.description,
         image: absoluteUrl("/opengraph-image"),
         featureList: [
-          "Save a resume",
-          "Import or paste a job opening",
-          "Read a fit score and verdict",
-          "See gaps, resume edits, and a cover letter",
+          dict.onboarding.saveResume,
+          dict.match.pastePlaceholder,
+          dict.dashboard.average,
+          dict.onboarding.checkHint,
         ],
         publisher: { "@id": `${siteUrl}/#organization` },
       },
       {
         "@type": "HowTo",
         "@id": `${siteUrl}/#how`,
-        name: "Check if a resume fits a job opening",
-        description: siteDescription,
+        name: dict.meta.title,
+        description: dict.meta.description,
         step: [
           {
             "@type": "HowToStep",
             position: 1,
-            name: "Save the resume",
-            text: "Upload once. The next opening starts from the same file.",
+            name: dict.onboarding.saveResume,
+            text: dict.onboarding.saveHint,
           },
           {
             "@type": "HowToStep",
             position: 2,
-            name: "Import or paste the opening",
-            text: "Drop in a job link or the job text and run the comparison.",
+            name: dict.match.import,
+            text: dict.dashboard.jobReady,
           },
           {
             "@type": "HowToStep",
             position: 3,
-            name: "Read the fit",
-            text: "Get a verdict, gaps, resume edits, and a cover letter.",
+            name: dict.landing.sample,
+            text: dict.landing.sampleHint,
           },
         ],
       },
@@ -178,25 +183,26 @@ export function homeJsonLd() {
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
         url: siteUrl,
-        name: siteTitle,
-        description: siteDescription,
+        name: dict.meta.title,
+        description: dict.meta.description,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${siteUrl}/#app` },
-        inLanguage: "en",
+        inLanguage: language,
       },
     ],
   };
 }
 
-export function signUpJsonLd() {
+export function signUpJsonLd(locale: Locale = defaultLocale) {
   const siteUrl = getSiteUrl();
+  const dict = getDictionary(locale);
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: "Create a jobfitAI account",
-    description: "Create a jobfitAI account, save your resume, and check the next job opening.",
+    name: dict.auth.signUpMetaTitle,
+    description: dict.auth.signUpMeta,
     url: absoluteUrl("/sign-up"),
     isPartOf: { "@id": `${siteUrl}/#website` },
-    inLanguage: "en",
+    inLanguage: localeTags[locale],
   };
 }

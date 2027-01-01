@@ -4,7 +4,7 @@ import { sileo } from "sileo";
 
 const QUEUE_KEY = "jobfit.toast";
 
-type ToastKind = "success" | "error";
+type ToastKind = "success" | "error" | "info";
 
 type QueuedToast = {
   kind: ToastKind;
@@ -18,7 +18,7 @@ function readQueuedToast(): QueuedToast | null {
   sessionStorage.removeItem(QUEUE_KEY);
   try {
     const parsed = JSON.parse(raw) as Partial<QueuedToast>;
-    if ((parsed.kind === "success" || parsed.kind === "error") && typeof parsed.title === "string" && parsed.title) {
+    if ((parsed.kind === "success" || parsed.kind === "error" || parsed.kind === "info") && typeof parsed.title === "string" && parsed.title) {
       return { kind: parsed.kind, title: parsed.title };
     }
   } catch {
@@ -33,6 +33,21 @@ export const toast = {
   },
   error(title: string) {
     return sileo.error({ title });
+  },
+  info(title: string, description?: string) {
+    return sileo.info({ title, description });
+  },
+  loading(title: string, description?: string, id?: string) {
+    return sileo.show({
+      id,
+      title,
+      description,
+      type: "loading",
+      duration: 120_000,
+    });
+  },
+  dismiss(id: string) {
+    sileo.dismiss(id);
   },
 };
 
@@ -49,5 +64,9 @@ export function clearQueuedToast() {
 export function consumeQueuedToast() {
   const queued = readQueuedToast();
   if (!queued) return;
+  if (queued.kind === "info") {
+    toast.info(queued.title);
+    return;
+  }
   toast[queued.kind](queued.title);
 }

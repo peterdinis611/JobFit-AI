@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import { StatusLoading } from "@/components/app/status-loading";
-import { StatusPage, statusMetadata } from "@/components/app/status-page";
+import { StatusPage, generateStatusMetadata } from "@/components/app/status-page";
 
-export const metadata = statusMetadata("401");
+export function generateMetadata() {
+  return generateStatusMetadata("401");
+}
 
 export default function UnauthorizedStatusPage({
   searchParams,
 }: PageProps<"/401">) {
   return (
-    <Suspense fallback={<StatusLoading code="401" label="Checking access" />}>
+    <Suspense fallback={<StatusLoading code="401" />}>
       <UnauthorizedStatus searchParams={searchParams} />
     </Suspense>
   );

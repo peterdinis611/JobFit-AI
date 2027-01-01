@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { fill } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
 import { color } from "@/styles/tokens.stylex";
 
@@ -99,16 +101,17 @@ export function TablePager({
   onNext: () => void;
   onPageSize?: (size: number) => void;
 }) {
+  const { dict } = useI18n();
   return (
     <div {...stylex.props(styles.bar)}>
       <p {...sx("num", styles.range)}>
-        {from}–{to} of {total}
+        {fill(dict.extra.ofTotal, { from, to, total })}
         {extra ? ` · ${extra}` : ""}
       </p>
       <div {...stylex.props(styles.controls)}>
         {onPageSize ? (
           <label {...stylex.props(styles.rows)}>
-            Rows
+            {dict.extra.rows}
             <Select
               value={String(pageSize)}
               onValueChange={(value) => onPageSize(Number(value))}
@@ -131,7 +134,7 @@ export function TablePager({
             <PaginationItem>
               <PaginationPrevious
                 href="#"
-                text="Previous"
+                text={dict.common.previous}
                 aria-disabled={!canPrevious}
                 xstyle={!canPrevious ? styles.disabled : undefined}
                 onClick={(event) => {
@@ -150,7 +153,7 @@ export function TablePager({
             <PaginationItem>
               <PaginationNext
                 href="#"
-                text="Next"
+                text={dict.common.next}
                 aria-disabled={!canNext}
                 xstyle={!canNext ? styles.disabled : undefined}
                 onClick={(event) => {

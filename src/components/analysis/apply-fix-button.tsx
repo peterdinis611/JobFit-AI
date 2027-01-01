@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { localizeMessage } from "@/lib/i18n/messages";
+import { currentDictionary, useI18n } from "@/lib/i18n/provider";
 import { toast } from "@/lib/toast";
 
 const styles = stylex.create({
@@ -56,7 +58,7 @@ async function applyAction(
     asNew: String(formData.get("asNew") ?? "") === "true",
   });
   const state = { ...toFormActionState(result), attempt: (_prev.attempt ?? 0) + 1 };
-  if (state.serverError) toast.error(state.serverError);
+  if (state.serverError) toast.error(localizeMessage(currentDictionary(), state.serverError));
   return state;
 }
 
@@ -67,6 +69,7 @@ export function ApplyFixButton({
   analysisId: string;
   fix: string;
 }) {
+  const { dict } = useI18n();
   const [, formAction] = useActionState(guardFormAction(applyAction), initialState);
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<{ currentText: string; nextText: string } | null>(null);
@@ -77,7 +80,7 @@ export function ApplyFixButton({
     startPreview(async () => {
       const result = await previewResumeFixAction({ analysisId, fix });
       if (result?.serverError || !result?.data) {
-        toast.error(result?.serverError ?? "The resume preview could not be prepared.");
+        toast.error(localizeMessage(dict, result?.serverError ?? dict.analyses.previewFailed));
         return;
       }
       setPreview({
@@ -91,20 +94,20 @@ export function ApplyFixButton({
   return (
     <>
       <Button type="button" variant="outline" xstyle={styles.previewBtn} disabled={loading} onClick={openPreview}>
-        {loading ? "Preparing preview…" : "Preview this fix"}
+        {loading ? dict.analyses.preparing : dict.analyses.previewFix}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent xstyle={styles.dialog}>
           <DialogHeader>
-            <DialogTitle>Preview resume change</DialogTitle>
+            <DialogTitle>{dict.extra.previewTitle}</DialogTitle>
             <DialogDescription>
-              Review the diff before this sentence is saved. A new version keeps the current resume as it is.
+              {dict.extra.previewCopy}
             </DialogDescription>
           </DialogHeader>
           {preview ? (
             <TextDiffView
-              leftLabel="Current resume"
-              rightLabel="After this fix"
+              leftLabel={dict.analyses.currentResume}
+              rightLabel={dict.analyses.afterFix}
               leftText={preview.currentText}
               rightText={preview.nextText}
             />
@@ -116,19 +119,19 @@ export function ApplyFixButton({
               checked={asNew}
               onChange={(event) => setAsNew(event.target.checked)}
             />
-            <span>Save as a new resume version</span>
+            <span>{dict.extra.saveNewResume}</span>
           </label>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {dict.extra.applyCancel}
             </Button>
             <form action={formAction}>
               <input type="hidden" name="analysisId" value={analysisId} />
               <input type="hidden" name="fix" value={fix} />
               <input type="hidden" name="asNew" value={asNew ? "true" : "false"} />
               <SubmitButton
-                idle={asNew ? "Save as a new version" : "Apply this fix"}
-                pendingLabel="Applying and comparing…"
+                idle={asNew ? dict.analyses.saveNewVersion : dict.analyses.applyFix}
+                pendingLabel={dict.analyses.applying}
                 className={stylex.props(styles.submit).className}
               />
             </form>

@@ -5,6 +5,7 @@ import { useTransition } from "react";
 import { catchError, type ErrorInfo } from "next/error";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useI18n } from "@/lib/i18n/provider";
 import { color, radius } from "@/styles/tokens.stylex";
 
 const styles = stylex.create({
@@ -53,6 +54,7 @@ function PdfErrorFallback(
   { title }: { title: string },
   { retry }: ErrorInfo,
 ) {
+  const { dict } = useI18n();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -60,12 +62,12 @@ function PdfErrorFallback(
       <header {...stylex.props(styles.header)}>
         <h2 {...stylex.props(styles.title)}>{title}</h2>
         <p {...stylex.props(styles.copy)}>
-          The PDF viewer could not open this file.
+          {dict.extra.pdfFailed}
         </p>
       </header>
       <div {...stylex.props(styles.body)}>
         <p {...stylex.props(styles.muted)}>
-          Try again, or download the file and open it outside the workspace.
+          {dict.extra.pdfFailedCopy}
         </p>
         <Button
           type="button"
@@ -74,7 +76,7 @@ function PdfErrorFallback(
           onClick={() => startTransition(() => retry())}
         >
           {pending ? <Spinner /> : null}
-          {pending ? "Reloading viewer…" : "Reload viewer"}
+          {pending ? dict.analyses.reloading : dict.analyses.reloadViewer}
         </Button>
       </div>
     </section>
