@@ -1,26 +1,42 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 import { Progress as ProgressPrimitive } from "radix-ui"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "flex",
+    height: "0.25rem",
+    width: "100%",
+    alignItems: "center",
+    overflowX: "hidden",
+    borderRadius: 999,
+    backgroundColor: color.muted,
+  },
+  indicator: {
+    width: "100%",
+    height: "100%",
+    flex: 1,
+    backgroundColor: color.primary,
+    transitionProperty: "transform",
+  },
+})
 
 function Progress({
   className,
+  xstyle,
   value,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+}: React.ComponentProps<typeof ProgressPrimitive.Root> & { xstyle?: XStyle }) {
   return (
-    <ProgressPrimitive.Root
-      data-slot="progress"
-      className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
-        className
-      )}
-      {...props}
-    >
+    <ProgressPrimitive.Root data-slot="progress" {...sx(className, styles.root, xstyle)} {...props}>
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className="size-full flex-1 bg-primary transition-all"
+        {...stylex.props(styles.indicator)}
         ref={(node) => {
           node?.style.setProperty("transform", `translateX(-${100 - (value || 0)}%)`)
         }}

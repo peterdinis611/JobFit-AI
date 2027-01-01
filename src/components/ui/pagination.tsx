@@ -1,32 +1,48 @@
 import * as React from "react"
-import { cn } from "cn"
-
-import { Button } from "@/components/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import * as stylex from "@stylexjs/stylex"
+import { sx, type XStyle } from "@/lib/sx"
+import { Button } from "@/components/ui/button"
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+const styles = stylex.create({
+  nav: {
+    marginInline: "auto",
+    display: "flex",
+    width: "100%",
+    justifyContent: "center",
+  },
+  content: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.125rem",
+  },
+  ellipsis: {
+    display: "flex",
+    width: "2rem",
+    height: "2rem",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hideSm: {
+    display: { default: "none", "@media (min-width: 640px)": "block" },
+  },
+  srOnly: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+  },
+})
+
+function Pagination({ className, xstyle, ...props }: React.ComponentProps<"nav"> & { xstyle?: XStyle }) {
   return (
-    <nav
-      role="navigation"
-      aria-label="pagination"
-      data-slot="pagination"
-      className={cn("mx-auto flex w-full justify-center", className)}
-      {...props}
-    />
+    <nav role="navigation" aria-label="pagination" data-slot="pagination" {...sx(className, styles.nav, xstyle)} {...props} />
   )
 }
 
-function PaginationContent({
-  className,
-  ...props
-}: React.ComponentProps<"ul">) {
-  return (
-    <ul
-      data-slot="pagination-content"
-      className={cn("flex items-center gap-0.5", className)}
-      {...props}
-    />
-  )
+function PaginationContent({ className, xstyle, ...props }: React.ComponentProps<"ul"> & { xstyle?: XStyle }) {
+  return <ul data-slot="pagination-content" {...sx(className, styles.content, xstyle)} {...props} />
 }
 
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
@@ -36,27 +52,12 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 type PaginationLinkProps = {
   isActive?: boolean
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">
+  React.ComponentProps<"a"> & { xstyle?: XStyle }
 
-function PaginationLink({
-  className,
-  isActive,
-  size = "icon",
-  ...props
-}: PaginationLinkProps) {
+function PaginationLink({ className, xstyle, isActive, size = "icon", ...props }: PaginationLinkProps) {
   return (
-    <Button
-      asChild
-      variant={isActive ? "outline" : "ghost"}
-      size={size}
-      className={cn(className)}
-    >
-      <a
-        aria-current={isActive ? "page" : undefined}
-        data-slot="pagination-link"
-        data-active={isActive}
-        {...props}
-      />
+    <Button asChild variant={isActive ? "outline" : "ghost"} size={size} xstyle={xstyle}>
+      <a aria-current={isActive ? "page" : undefined} data-slot="pagination-link" data-active={isActive} className={className} {...props} />
     </Button>
   )
 }
@@ -67,14 +68,9 @@ function PaginationPrevious({
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
-    <PaginationLink
-      aria-label="Go to previous page"
-      size="default"
-      className={cn("pl-1.5!", className)}
-      {...props}
-    >
+    <PaginationLink aria-label="Go to previous page" size="default" className={className} {...props}>
       <ChevronLeftIcon data-icon="inline-start" />
-      <span className="hidden sm:block">{text}</span>
+      <span {...stylex.props(styles.hideSm)}>{text}</span>
     </PaginationLink>
   )
 }
@@ -85,35 +81,18 @@ function PaginationNext({
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
-    <PaginationLink
-      aria-label="Go to next page"
-      size="default"
-      className={cn("pr-1.5!", className)}
-      {...props}
-    >
-      <span className="hidden sm:block">{text}</span>
+    <PaginationLink aria-label="Go to next page" size="default" className={className} {...props}>
+      <span {...stylex.props(styles.hideSm)}>{text}</span>
       <ChevronRightIcon data-icon="inline-end" />
     </PaginationLink>
   )
 }
 
-function PaginationEllipsis({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function PaginationEllipsis({ className, xstyle, ...props }: React.ComponentProps<"span"> & { xstyle?: XStyle }) {
   return (
-    <span
-      aria-hidden
-      data-slot="pagination-ellipsis"
-      className={cn(
-        "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-      {...props}
-    >
-      <MoreHorizontalIcon
-      />
-      <span className="sr-only">More pages</span>
+    <span aria-hidden data-slot="pagination-ellipsis" {...sx(className, styles.ellipsis, xstyle)} {...props}>
+      <MoreHorizontalIcon />
+      <span {...stylex.props(styles.srOnly)}>More pages</span>
     </span>
   )
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { LogOut } from "lucide-react";
 import { signOutAction } from "@/server/actions/auth";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -10,6 +11,26 @@ import {
 } from "@/lib/connection-error";
 import { guardFormAction } from "@/lib/form/guard-action";
 import { clearQueuedToast, queueToast, toast } from "@/lib/toast";
+import { color } from "@/styles/tokens.stylex";
+import { type XStyle } from "@/lib/sx";
+
+const styles = stylex.create({
+  signOut: {
+    height: "2.25rem",
+    width: "100%",
+    justifyContent: "flex-start",
+    gap: "0.5rem",
+    paddingInline: "0.5rem",
+    color: {
+      default: color.sidebarForeground,
+      ":hover": color.sidebarAccentForeground,
+    },
+    backgroundColor: {
+      default: "transparent",
+      ":hover": color.sidebarAccent,
+    },
+  },
+});
 
 function leaveForHome() {
   window.location.replace("/");
@@ -37,7 +58,13 @@ async function signOutFormAction() {
 
 const guardedSignOut = guardFormAction(signOutFormAction);
 
-export function SignOutButton({ className }: { className?: string }) {
+export function SignOutButton({
+  className,
+  xstyle,
+}: {
+  className?: string;
+  xstyle?: XStyle;
+}) {
   return (
     <form action={guardedSignOut}>
       <SubmitButton
@@ -49,10 +76,8 @@ export function SignOutButton({ className }: { className?: string }) {
         }
         pendingLabel="Signing out…"
         variant="ghost"
-        className={
-          className ??
-          "h-9 w-full justify-start gap-2 px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-        }
+        className={className}
+        xstyle={xstyle ?? (className ? undefined : styles.signOut)}
       />
     </form>
   );

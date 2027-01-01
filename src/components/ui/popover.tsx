@@ -1,80 +1,74 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 import { Popover as PopoverPrimitive } from "radix-ui"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
 
-function Popover({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+const styles = stylex.create({
+  content: {
+    zIndex: 50,
+    display: "flex",
+    width: "18rem",
+    flexDirection: "column",
+    gap: "0.625rem",
+    borderRadius: "0.5rem",
+    backgroundColor: color.popover,
+    padding: "0.625rem",
+    fontSize: "0.875rem",
+    color: color.popoverForeground,
+    boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
+    outline: "none",
+  },
+  header: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.125rem",
+    fontSize: "0.875rem",
+  },
+  title: { fontWeight: 500 },
+  description: { color: color.mutedForeground },
+})
+
+function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
-
-function PopoverTrigger({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
+function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+}
+function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
+  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
 }
 
 function PopoverContent({
   className,
+  xstyle,
   align = "center",
   sideOffset = 4,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & { xstyle?: XStyle }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}
-        className={cn(
-          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
-        )}
+        {...sx(className, styles.content, xstyle)}
         {...props}
       />
     </PopoverPrimitive.Portal>
   )
 }
 
-function PopoverAnchor({
-  ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
-  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
+function PopoverHeader({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="popover-header" {...sx(className, styles.header, xstyle)} {...props} />
 }
-
-function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="popover-header"
-      className={cn("flex flex-col gap-0.5 text-sm", className)}
-      {...props}
-    />
-  )
+function PopoverTitle({ className, xstyle, ...props }: React.ComponentProps<"h2"> & { xstyle?: XStyle }) {
+  return <div data-slot="popover-title" {...sx(className, styles.title, xstyle)} {...props} />
 }
-
-function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
-  return (
-    <div
-      data-slot="popover-title"
-      className={cn("font-medium", className)}
-      {...props}
-    />
-  )
-}
-
-function PopoverDescription({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
-  return (
-    <p
-      data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
-      {...props}
-    />
-  )
+function PopoverDescription({ className, xstyle, ...props }: React.ComponentProps<"p"> & { xstyle?: XStyle }) {
+  return <p data-slot="popover-description" {...sx(className, styles.description, xstyle)} {...props} />
 }
 
 export {

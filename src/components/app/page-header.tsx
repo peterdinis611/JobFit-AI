@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,6 +9,44 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  root: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "1rem",
+    alignItems: {
+      default: "stretch",
+      "@media (min-width: 640px)": "flex-start",
+    },
+    justifyContent: {
+      default: "flex-start",
+      "@media (min-width: 640px)": "space-between",
+    },
+  },
+  crumbs: {
+    marginBottom: "0.75rem",
+  },
+  title: {
+    fontSize: {
+      default: "1.5rem",
+      "@media (min-width: 768px)": "1.75rem",
+    },
+    fontWeight: 600,
+    letterSpacing: "-0.04em",
+  },
+  description: {
+    marginTop: "0.5rem",
+    maxWidth: "42rem",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+});
 
 export function PageHeader({
   title,
@@ -21,13 +60,10 @@ export function PageHeader({
   crumbs?: Array<{ href?: string; label: string }>;
 }) {
   return (
-    <div
-      className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
-      data-tour="page-header"
-    >
+    <div {...stylex.props(styles.root)} data-tour="page-header">
       <div>
         {crumbs?.length ? (
-          <Breadcrumb className="mb-3">
+          <Breadcrumb {...stylex.props(styles.crumbs)}>
             <BreadcrumbList>
               {crumbs.map((crumb, index) => (
                 <Fragment key={`${crumb.label}-${index}`}>
@@ -48,8 +84,8 @@ export function PageHeader({
             </BreadcrumbList>
           </Breadcrumb>
         ) : null}
-        <h1 className="text-2xl font-semibold tracking-[-0.04em] md:text-[1.75rem]">{title}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <h1 {...stylex.props(styles.title)}>{title}</h1>
+        <p {...stylex.props(styles.description)}>{description}</p>
       </div>
       {action}
     </div>

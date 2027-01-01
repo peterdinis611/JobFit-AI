@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { CopyButton } from "@/components/analysis/copy-button";
 import { DownloadResumeButton } from "@/components/resume/download-resume-button";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,71 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { formatWhen } from "@/lib/format-date";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  panel: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  head: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "0.75rem",
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+    alignItems: {
+      default: "stretch",
+      "@media (min-width: 640px)": "flex-end",
+    },
+    justifyContent: {
+      default: "flex-start",
+      "@media (min-width: 640px)": "space-between",
+    },
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  lead: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  updated: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  tall: {
+    height: "2.5rem",
+  },
+  text: {
+    maxHeight: "28rem",
+    overflow: "auto",
+    whiteSpace: "pre-wrap",
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+  },
+});
 
 export function ResumeTextPanel({
   label,
@@ -30,34 +96,34 @@ export function ResumeTextPanel({
   hasFile: boolean;
 }) {
   return (
-    <Collapsible defaultOpen={false} className="overflow-hidden rounded-2xl border border-border bg-card">
-      <header className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+    <Collapsible defaultOpen={false} {...stylex.props(styles.panel)}>
+      <header {...stylex.props(styles.head)}>
         <div>
-          <h2 className="text-base font-semibold tracking-[-0.03em]">
+          <h2 {...stylex.props(styles.title)}>
             {label} · {filename}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p {...stylex.props(styles.lead)}>
             Text read from the PDF · {characters} characters · {words} words
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-muted-foreground">Updated {formatWhen(updatedAt)}</p>
+        <div {...stylex.props(styles.actions)}>
+          <p {...stylex.props(styles.updated)}>Updated {formatWhen(updatedAt)}</p>
           <CopyButton text={text} label="Copy text" />
           <DownloadResumeButton filename={filename} text={text} />
           {hasFile ? (
-            <Button asChild variant="outline" className="h-10">
+            <Button asChild variant="outline" xstyle={styles.tall}>
               <a href={`/api/resumes/${resumeId}/original`}>Download original</a>
             </Button>
           ) : null}
           <CollapsibleTrigger asChild>
-            <Button type="button" variant="outline" className="h-10">
+            <Button type="button" variant="outline" xstyle={styles.tall}>
               Show text
             </Button>
           </CollapsibleTrigger>
         </div>
       </header>
       <CollapsibleContent>
-        <pre className="max-h-[28rem] overflow-auto whitespace-pre-wrap px-5 py-4 text-sm leading-relaxed">
+        <pre {...stylex.props(styles.text)}>
           {text}
         </pre>
       </CollapsibleContent>

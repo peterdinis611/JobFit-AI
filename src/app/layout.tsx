@@ -84,9 +84,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${hanken.variable} h-full`} suppressHydrationWarning>
-      <body className="min-h-full font-sans antialiased">
-        <Suspense fallback={<div className="min-h-full bg-background" />}>
+    <html lang="en" className={hanken.variable} suppressHydrationWarning>
+      <body>
+        <Suspense fallback={<div className="app-fallback" />}>
           <NonceProviders>{children}</NonceProviders>
         </Suspense>
       </body>

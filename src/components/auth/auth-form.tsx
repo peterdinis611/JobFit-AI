@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { toast } from "@/lib/toast";
 import { resendConfirmationAction, signInAction, signUpAction } from "@/server/actions/auth";
 import { FormError } from "@/components/forms/form-error";
@@ -13,8 +14,32 @@ import { readFormString } from "@/lib/form/fields";
 import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { color } from "@/styles/tokens.stylex";
 
 const initialState: FormActionState = {};
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  resend: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  input: {
+    height: "2.75rem",
+    backgroundColor: color.background,
+  },
+  submit: {
+    height: "2.75rem",
+    width: "100%",
+  },
+});
 
 async function signInFormAction(
   _prev: FormActionState,
@@ -86,7 +111,7 @@ function ResendConfirmation({ email }: { email: string }) {
   const [state, formAction] = useActionState(guardFormAction(resendFormAction), initialState);
 
   return (
-    <form className="grid gap-3" action={formAction}>
+    <form {...stylex.props(styles.resend)} action={formAction}>
       <input type="hidden" name="email" value={email} />
       {state.data?.notice ? (
         <Alert>
@@ -98,7 +123,7 @@ function ResendConfirmation({ email }: { email: string }) {
         idle="Send the confirmation email again"
         pendingLabel="Sending email…"
         variant="outline"
-        className="h-11 w-full"
+        xstyle={styles.submit}
       />
     </form>
   );
@@ -111,10 +136,10 @@ export function SignInForm({ nextPath }: { nextPath?: string }) {
   const needsConfirm = Boolean(state.serverError?.toLowerCase().includes("confirm your email"));
 
   return (
-    <div className="grid gap-4">
-      <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
+    <div {...stylex.props(styles.stack)}>
+      <form key={state.attempt ?? 0} {...stylex.props(styles.stack)} action={formAction}>
         {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={emailId}>Email</Label>
           <Input
             id={emailId}
@@ -123,19 +148,19 @@ export function SignInForm({ nextPath }: { nextPath?: string }) {
             required
             autoComplete="email"
             defaultValue={state.fields?.email}
-            className="h-11 bg-background"
+            xstyle={styles.input}
             onInput={(event) => {
               const next = foldEmail(event.currentTarget.value);
               if (event.currentTarget.value !== next) event.currentTarget.value = next;
             }}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={passwordId}>Password</Label>
           <PasswordField id={passwordId} name="password" autoComplete="current-password" />
         </div>
         <FormError result={state} />
-        <SubmitButton idle="Sign in" pendingLabel="Signing in…" className="h-11 w-full" />
+        <SubmitButton idle="Sign in" pendingLabel="Signing in…" xstyle={styles.submit} />
       </form>
       {needsConfirm && state.fields?.email ? <ResendConfirmation email={state.fields.email} /> : null}
     </div>
@@ -149,19 +174,19 @@ export function SignUpForm() {
   const [state, formAction] = useActionState(guardFormAction(signUpFormAction), initialState);
 
   return (
-    <div className="grid gap-4">
-      <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
-        <div className="grid gap-2">
+    <div {...stylex.props(styles.stack)}>
+      <form key={state.attempt ?? 0} {...stylex.props(styles.stack)} action={formAction}>
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={nameId}>Name</Label>
           <Input
             id={nameId}
             name="displayName"
             autoComplete="name"
             defaultValue={state.fields?.displayName}
-            className="h-11 bg-background"
+            xstyle={styles.input}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={emailId}>Email</Label>
           <Input
             id={emailId}
@@ -170,14 +195,14 @@ export function SignUpForm() {
             required
             autoComplete="email"
             defaultValue={state.fields?.email}
-            className="h-11 bg-background"
+            xstyle={styles.input}
             onInput={(event) => {
               const next = foldEmail(event.currentTarget.value);
               if (event.currentTarget.value !== next) event.currentTarget.value = next;
             }}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={passwordId}>Password</Label>
           <PasswordField
             id={passwordId}
@@ -196,7 +221,7 @@ export function SignUpForm() {
         <SubmitButton
           idle="Create account"
           pendingLabel="Creating account…"
-          className="h-11 w-full"
+          xstyle={styles.submit}
         />
       </form>
       {state.data?.notice && state.fields?.email ? (

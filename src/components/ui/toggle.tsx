@@ -1,46 +1,82 @@
 "use client"
 
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
 import { Toggle as TogglePrimitive } from "radix-ui"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
 
-const toggleVariants = cva(
-  "group/toggle inline-flex items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted data-[state=on]:bg-muted dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        outline: "border border-input bg-transparent hover:bg-muted",
-      },
-      size: {
-        default:
-          "h-8 min-w-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        sm: "h-7 min-w-7 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-      },
+export type ToggleVariant = "default" | "outline"
+export type ToggleSize = "default" | "sm" | "lg"
+
+const styles = stylex.create({
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "0.25rem",
+    borderRadius: "0.5rem",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    whiteSpace: "nowrap",
+    outline: "none",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": color.muted,
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
+    color: color.foreground,
+    ":disabled": {
+      pointerEvents: "none",
+      opacity: 0.5,
     },
-  }
-)
+  },
+  outline: {
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.input,
+  },
+  sizeDefault: {
+    height: "2rem",
+    minWidth: "2rem",
+    paddingInline: "0.625rem",
+  },
+  sm: {
+    height: "1.75rem",
+    minWidth: "1.75rem",
+    paddingInline: "0.625rem",
+    fontSize: "0.8rem",
+  },
+  lg: {
+    height: "2.25rem",
+    minWidth: "2.25rem",
+    paddingInline: "0.625rem",
+  },
+})
 
 function Toggle({
   className,
+  xstyle,
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<typeof TogglePrimitive.Root> &
-  VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<typeof TogglePrimitive.Root> & {
+  variant?: ToggleVariant
+  size?: ToggleSize
+  xstyle?: XStyle
+}) {
   return (
     <TogglePrimitive.Root
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
+      {...sx(
+        className,
+        styles.base,
+        variant === "outline" && styles.outline,
+        size === "sm" ? styles.sm : size === "lg" ? styles.lg : styles.sizeDefault,
+        xstyle,
+      )}
       {...props}
     />
   )
 }
 
-export { Toggle, toggleVariants }
+export { Toggle }

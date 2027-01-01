@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -18,6 +19,16 @@ export const metadata: Metadata = privatePageMetadata({
   description: "See what to send this week, then move openings across saved, applied, interview, and rejected.",
 });
 
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1.5rem",
+  },
+  btnH10: {
+    height: "2.5rem",
+  },
+});
+
 export default function PipelinePage() {
   return (
     <Suspense fallback={<RouteShell href="/pipeline" />}>
@@ -29,13 +40,13 @@ export default function PipelinePage() {
 async function AuthenticatedPipeline() {
   await requireUser();
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <PageHeader
         title={appRouteFor("/pipeline")!.title}
         description={appRouteFor("/pipeline")!.description}
         crumbs={[...appRouteFor("/pipeline")!.crumbs]}
         action={
-          <Button asChild className="h-10">
+          <Button asChild xstyle={styles.btnH10}>
             <Link href="/dashboard" prefetch={true}>
               New comparison
             </Link>
@@ -55,7 +66,7 @@ async function PipelineContent() {
   const week = weekQueue(analyses);
 
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <section className="pipeline-week-panel" data-tour="pipeline-week">
         <header>
           <p>This week</p>

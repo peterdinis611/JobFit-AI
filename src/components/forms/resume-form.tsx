@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { saveResumeAction } from "@/server/actions/match";
@@ -13,8 +14,61 @@ import { readFormFile, readFormString } from "@/lib/form/fields";
 import { RESUME_ERRORS, RESUME_SAVE_FAILED } from "@/lib/resume/errors";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { color, radius } from "@/styles/tokens.stylex";
+import { layout } from "@/styles/layout";
+import { sx } from "@/lib/sx";
 
 const initialState: FormActionState = {};
+
+const styles = stylex.create({
+  form: {
+    display: "grid",
+    gap: "1.25rem",
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  countRow: {
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+  },
+  count: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  labelInput: {
+    height: "2.75rem",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.input,
+    backgroundColor: {
+      default: color.card,
+      [stylex.when.ancestor(":is(.dark)")]:
+        "color-mix(in srgb, var(--input) 30%, transparent)",
+    },
+    paddingInline: "0.75rem",
+    fontSize: "0.875rem",
+    color: color.foreground,
+  },
+  fieldSurface: {
+    backgroundColor: {
+      default: color.card,
+      [stylex.when.ancestor(":is(.dark)")]:
+        "color-mix(in srgb, var(--input) 30%, transparent)",
+    },
+  },
+  submit: {
+    height: "2.75rem",
+    width: {
+      default: "100%",
+      "@media (min-width: 640px)": "auto",
+    },
+  },
+});
 
 function selectedResume(formData: FormData, fallback: File | null) {
   return readFormFile(formData, "resume") ?? (fallback && fallback.size > 0 ? fallback : undefined);
@@ -75,17 +129,17 @@ export function ResumeForm({
   );
 
   return (
-    <form className="grid gap-5" action={formAction}>
+    <form {...stylex.props(styles.form)} action={formAction}>
       {resumeId ? <input type="hidden" name="resumeId" value={resumeId} /> : null}
       {asNew ? <input type="hidden" name="asNew" value="true" /> : null}
       {asNew ? (
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={labelId}>Version name</Label>
           <input
             id={labelId}
             name="label"
             defaultValue={label ?? "New resume"}
-            className="h-11 rounded-xl border border-input bg-card px-3 text-sm dark:bg-input/30"
+            {...stylex.props(styles.labelInput)}
           />
         </div>
       ) : null}
@@ -99,10 +153,10 @@ export function ResumeForm({
         }
         onFileChange={setSelectedFile}
       />
-      <div className="grid gap-2">
-        <div className="flex items-end justify-between gap-3">
+      <div {...stylex.props(styles.field)}>
+        <div {...stylex.props(styles.countRow)}>
           <Label htmlFor={pasteId}>Or paste the resume</Label>
-          <p className="num text-xs text-muted-foreground">
+          <p {...sx("num", styles.count)}>
             {pasted.length < 80
               ? `${Math.max(0, 80 - pasted.length)} more characters`
               : `${pasted.length} characters · ready`}
@@ -116,7 +170,7 @@ export function ResumeForm({
           rows={8}
           maxLength={40000}
           placeholder="Paste the resume text if you do not have a PDF handy."
-          className="min-h-40 bg-card dark:bg-input/30"
+          xstyle={[layout.area, styles.fieldSurface]}
         />
       </div>
       <FormError result={state} title={RESUME_SAVE_FAILED} />
@@ -143,7 +197,7 @@ export function ResumeForm({
                   : "Add a resume first"
           }
           pendingLabel="Saving resume…"
-          className="h-11 w-full sm:w-auto"
+          xstyle={styles.submit}
           disabled={!canSave}
         />
       </div>

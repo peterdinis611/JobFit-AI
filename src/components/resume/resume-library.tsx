@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useMemo } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { ResumeRevisionDiffButton } from "@/components/resume/resume-revision-diff";
 import { TablePager } from "@/components/table/table-pager";
 import { toast } from "@/lib/toast";
@@ -38,6 +39,109 @@ import { formatWhen } from "@/lib/format-date";
 import type { ResumeRevision, StoredResume } from "@/lib/workspace";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  panel: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  head: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  lead: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  tablePad: {
+    paddingInline: "0.5rem",
+    paddingBlock: "0.25rem",
+  },
+  name: {
+    fontWeight: 500,
+  },
+  filename: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  active: {
+    fontSize: "0.875rem",
+    color: color.primary,
+  },
+  tall: {
+    height: "2.5rem",
+  },
+  scoreCell: {
+    textAlign: "right",
+  },
+  rename: {
+    display: "grid",
+    gap: "0.75rem",
+    borderTopWidth: 1,
+    borderTopStyle: "solid",
+    borderTopColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "1fr auto",
+    },
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  label: {
+    fontSize: "0.875rem",
+  },
+  input: {
+    height: "2.75rem",
+    backgroundColor: color.card,
+  },
+  end: {
+    display: "flex",
+    alignItems: "flex-end",
+  },
+  save: {
+    height: "2.75rem",
+  },
+  empty: {
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  pager: {
+    borderTopWidth: 1,
+    borderTopStyle: "solid",
+    borderTopColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "0.75rem",
+  },
+});
 
 const initialState: FormActionState = {};
 
@@ -128,8 +232,8 @@ export function ResumeLibrary({
           header: "Version",
           cell: ({ row }) => (
             <div>
-              <p className="font-medium">{row.original.label}</p>
-              <p className="text-sm text-muted-foreground">{row.original.filename}</p>
+              <p {...stylex.props(styles.name)}>{row.original.label}</p>
+              <p {...stylex.props(styles.filename)}>{row.original.filename}</p>
             </div>
           ),
         }),
@@ -160,7 +264,7 @@ export function ResumeLibrary({
           enableSorting: false,
           cell: ({ row }) =>
             row.original.id === activeId ? (
-              <p className="text-sm text-primary">Active</p>
+              <p {...stylex.props(styles.active)}>Active</p>
             ) : (
               <form action={activate}>
                 <input type="hidden" name="resumeId" value={row.original.id} />
@@ -168,7 +272,7 @@ export function ResumeLibrary({
                   idle="Use this resume"
                   pendingLabel="Switching…"
                   variant="outline"
-                  className="h-10"
+                  className={stylex.props(styles.tall).className}
                 />
               </form>
             ),
@@ -199,14 +303,14 @@ export function ResumeLibrary({
           header: " ",
           enableSorting: false,
           cell: ({ row }) => (
-            <div className="flex flex-wrap gap-2">
+            <div {...stylex.props(styles.actions)}>
               <ResumeRevisionDiffButton
                 revision={row.original}
                 previous={previousRevision.get(row.original.id) ?? null}
               />
               <form action={restore}>
                 <input type="hidden" name="revisionId" value={row.original.id} />
-                <Button type="submit" variant="outline" className="h-10">
+                <Button type="submit" variant="outline" xstyle={styles.tall}>
                   Restore
                 </Button>
               </form>
@@ -240,15 +344,15 @@ export function ResumeLibrary({
   });
 
   return (
-    <div className="grid gap-4">
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
-        <header className="border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-[-0.03em]">Resume versions</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+    <div {...stylex.props(styles.stack)}>
+      <section {...stylex.props(styles.panel)}>
+        <header {...stylex.props(styles.head)}>
+          <h2 {...stylex.props(styles.title)}>Resume versions</h2>
+          <p {...stylex.props(styles.lead)}>
             Keep a frontend resume and a product resume, then pick one before a comparison.
           </p>
         </header>
-        <div className="px-2 py-1">
+        <div {...stylex.props(styles.tablePad)}>
           <Table>
             <TableHeader>
               {resumeTable.getHeaderGroups().map((group) => (
@@ -276,7 +380,8 @@ export function ResumeLibrary({
                   {row.getAllCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className={cell.column.id === "characters" ? "num text-right" : undefined}
+                      className={cell.column.id === "characters" ? "num" : undefined}
+                      xstyle={cell.column.id === "characters" ? styles.scoreCell : undefined}
                     >
                       <resumeTable.FlexRender cell={cell} />
                     </TableCell>
@@ -286,37 +391,41 @@ export function ResumeLibrary({
             </TableBody>
           </Table>
         </div>
-        <form action={rename} className="grid gap-3 border-t border-border px-5 py-4 sm:grid-cols-[1fr_auto]">
+        <form action={rename} {...stylex.props(styles.rename)}>
           <input type="hidden" name="resumeId" value={activeId} />
-          <div className="grid gap-2">
-            <label htmlFor={labelId} className="text-sm">
+          <div {...stylex.props(styles.field)}>
+            <label htmlFor={labelId} {...stylex.props(styles.label)}>
               Name this resume
             </label>
             <Input
               id={labelId}
               name="label"
               defaultValue={resumes.find((item) => item.id === activeId)?.label ?? "Resume"}
-              className="h-11 bg-card dark:bg-input/30"
+              xstyle={styles.input}
             />
           </div>
-          <div className="flex items-end">
-            <SubmitButton idle="Save name" pendingLabel="Saving…" className="h-11" />
+          <div {...stylex.props(styles.end)}>
+            <SubmitButton
+              idle="Save name"
+              pendingLabel="Saving…"
+              className={stylex.props(styles.save).className}
+            />
           </div>
         </form>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-card">
-        <header className="border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-[-0.03em]">Change history</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <section {...stylex.props(styles.panel)}>
+        <header {...stylex.props(styles.head)}>
+          <h2 {...stylex.props(styles.title)}>Change history</h2>
+          <p {...stylex.props(styles.lead)}>
             Every save, upload, and applied fix stays here.
           </p>
         </header>
         {revisions.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-muted-foreground">No earlier versions yet.</p>
+          <p {...stylex.props(styles.empty)}>No earlier versions yet.</p>
         ) : (
           <>
-            <div className="px-2 py-1">
+            <div {...stylex.props(styles.tablePad)}>
               <Table>
                 <TableHeader>
                   {revisionTable.getHeaderGroups().map((group) => (
@@ -345,8 +454,9 @@ export function ResumeLibrary({
                         <TableCell
                           key={cell.id}
                           className={
-                            cell.column.id === "characters" ? "num text-right" : undefined
+                            cell.column.id === "characters" ? "num" : undefined
                           }
+                          xstyle={cell.column.id === "characters" ? styles.scoreCell : undefined}
                         >
                           <revisionTable.FlexRender cell={cell} />
                         </TableCell>
@@ -357,7 +467,7 @@ export function ResumeLibrary({
               </Table>
             </div>
             {revisionTable.getPageCount() > 1 ? (
-              <div className="border-t border-border px-5 py-3">
+              <div {...stylex.props(styles.pager)}>
                 <TablePager
                   from={
                     revisions.length === 0

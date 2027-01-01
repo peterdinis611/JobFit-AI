@@ -1,15 +1,55 @@
 import * as React from "react"
-import { cn } from "cn"
+import * as stylex from "@stylexjs/stylex"
+import { color, radius } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+const styles = stylex.create({
+  input: {
+    height: "2rem",
+    width: "100%",
+    minWidth: 0,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: {
+      default: color.input,
+      ":focus-visible": color.ring,
+    },
+    backgroundColor: "transparent",
+    paddingInline: "0.625rem",
+    paddingBlock: "0.25rem",
+    fontSize: {
+      default: "1rem",
+      "@media (min-width: 768px)": "0.875rem",
+    },
+    color: color.foreground,
+    transitionProperty: "color, background-color, border-color, box-shadow",
+    outline: "none",
+    "::placeholder": {
+      color: color.mutedForeground,
+    },
+    ":focus-visible": {
+      boxShadow: "0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent)",
+    },
+    ":disabled": {
+      pointerEvents: "none",
+      cursor: "not-allowed",
+      opacity: 0.5,
+    },
+  },
+})
+
+function Input({
+  className,
+  xstyle,
+  type,
+  ...props
+}: React.ComponentProps<"input"> & { xstyle?: XStyle }) {
   return (
     <input
       type={type}
       data-slot="input"
-      className={cn(
-        "h-8 w-full min-w-0 rounded-xl border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className
-      )}
+      {...sx(className, styles.input, xstyle)}
       {...props}
     />
   )

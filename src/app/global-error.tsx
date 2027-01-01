@@ -1,7 +1,78 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { useEffect, useTransition } from "react";
 import "./globals.css";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  body: {
+    minHeight: "100%",
+    backgroundColor: color.background,
+    fontFamily: 'var(--font-sans)',
+    color: color.foreground,
+    WebkitFontSmoothing: "antialiased",
+    MozOsxFontSmoothing: "grayscale",
+  },
+  page: {
+    display: "grid",
+    minHeight: "100svh",
+    placeItems: "center",
+    paddingInline: "1rem",
+    paddingBlock: "2.5rem",
+  },
+  card: {
+    width: "100%",
+    maxWidth: "32rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: {
+      default: "1.5rem",
+      "@media (min-width: 768px)": "2rem",
+    },
+  },
+  kicker: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  title: {
+    marginTop: "0.5rem",
+    fontSize: "1.875rem",
+    fontWeight: 600,
+    letterSpacing: "-0.04em",
+  },
+  copy: {
+    marginTop: "0.75rem",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  digest: {
+    marginTop: "0.75rem",
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  button: {
+    marginTop: "1.5rem",
+    display: "inline-flex",
+    height: "2.75rem",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.xl,
+    backgroundColor: color.primary,
+    paddingInline: "1rem",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    color: color.primaryForeground,
+    borderWidth: 0,
+    ":disabled": {
+      opacity: 0.5,
+    },
+  },
+});
 
 export default function GlobalError({
   error,
@@ -30,23 +101,23 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-full bg-background font-sans text-foreground antialiased">
+      <body {...stylex.props(styles.body)}>
         <title>Something went wrong · jobfitAI</title>
-        <div className="grid min-h-svh place-items-center px-4 py-10">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 md:p-8">
-            <p className="text-sm text-muted-foreground">500</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">jobfitAI could not start</h1>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        <div {...stylex.props(styles.page)}>
+          <div {...stylex.props(styles.card)}>
+            <p {...stylex.props(styles.kicker)}>500</p>
+            <h1 {...stylex.props(styles.title)}>jobfitAI could not start</h1>
+            <p {...stylex.props(styles.copy)}>
               Reload the page. If the problem continues, try again in a moment.
             </p>
             {digest ? (
-              <p className="mt-3 text-xs text-muted-foreground">Reference {digest}</p>
+              <p {...stylex.props(styles.digest)}>Reference {digest}</p>
             ) : null}
             <button
               type="button"
               disabled={pending}
               onClick={() => startTransition(() => retry())}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              {...stylex.props(styles.button)}
             >
               {pending ? "Trying again…" : "Try again"}
             </button>

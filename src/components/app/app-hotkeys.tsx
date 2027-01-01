@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useHotkey, useHotkeys } from "@tanstack/react-hotkeys";
+import * as stylex from "@stylexjs/stylex";
 import { HotkeyLabel } from "@/components/app/hotkey-label";
 import { useNavIntent } from "@/components/app/nav-intent";
 import { Kbd } from "@/components/ui/kbd";
@@ -14,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { appNavRoutes } from "@/lib/app-routes";
+import { color, radius } from "@/styles/tokens.stylex";
 
 const shortcuts = [
   { keys: "G then D", action: "Open dashboard" },
@@ -28,6 +30,35 @@ const shortcuts = [
   { keys: "?", action: "Show this shortcut list" },
   { keys: "Escape", action: "Clear analysis filters" },
 ];
+
+const styles = stylex.create({
+  sheet: {
+    width: "100%",
+    maxWidth: {
+      default: "none",
+      "@media (min-width: 640px)": "28rem",
+    },
+  },
+  list: {
+    display: "grid",
+    gap: "0.5rem",
+    paddingInline: "1rem",
+    paddingBottom: "1.5rem",
+  },
+  item: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "1rem",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.5rem",
+    fontSize: "0.875rem",
+  },
+});
 
 export function AppHotkeys() {
   const router = useRouter();
@@ -91,19 +122,16 @@ export function AppHotkeys() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="right" className="w-full sm:max-w-md">
+      <SheetContent side="right" xstyle={styles.sheet}>
         <SheetHeader>
           <SheetTitle>Keyboard shortcuts</SheetTitle>
           <SheetDescription>
             Sequences ignore typing in fields. Press <HotkeyLabel hotkey="?" /> again to close.
           </SheetDescription>
         </SheetHeader>
-        <ul className="grid gap-2 px-4 pb-6">
+        <ul {...stylex.props(styles.list)}>
           {shortcuts.map((item) => (
-            <li
-              key={item.keys}
-              className="flex items-center justify-between gap-4 rounded-xl border border-border px-3 py-2 text-sm"
-            >
+            <li key={item.keys} {...stylex.props(styles.item)}>
               <span>{item.action}</span>
               <Kbd>{item.keys}</Kbd>
             </li>

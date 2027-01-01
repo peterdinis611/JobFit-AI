@@ -1,55 +1,180 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
 import { Slot } from "radix-ui"
+import * as stylex from "@stylexjs/stylex"
+import { color, radius } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
-      },
+export type ButtonVariant =
+  | "default"
+  | "outline"
+  | "secondary"
+  | "ghost"
+  | "destructive"
+  | "link"
+
+export type ButtonSize =
+  | "default"
+  | "xs"
+  | "sm"
+  | "lg"
+  | "icon"
+  | "icon-xs"
+  | "icon-sm"
+  | "icon-lg"
+
+const styles = stylex.create({
+  base: {
+    display: "inline-flex",
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: "transparent",
+    backgroundClip: "padding-box",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    whiteSpace: "nowrap",
+    transitionProperty: "all",
+    transitionDuration: "150ms",
+    outline: "none",
+    userSelect: "none",
+    ":focus-visible": {
+      borderColor: color.ring,
+      boxShadow: "0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent)",
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
+    ":disabled": {
+      pointerEvents: "none",
+      opacity: 0.5,
     },
-  }
-)
+  },
+  default: {
+    backgroundColor: {
+      default: color.primary,
+      ":hover": "color-mix(in srgb, var(--primary) 80%, transparent)",
+    },
+    color: color.primaryForeground,
+  },
+  outline: {
+    borderColor: color.border,
+    backgroundColor: {
+      default: color.background,
+      ":hover": color.muted,
+    },
+    color: color.foreground,
+  },
+  secondary: {
+    backgroundColor: {
+      default: color.secondary,
+      ":hover": "color-mix(in srgb, var(--secondary) 92%, var(--foreground))",
+    },
+    color: color.secondaryForeground,
+  },
+  ghost: {
+    backgroundColor: {
+      default: "transparent",
+      ":hover": color.muted,
+    },
+    color: color.foreground,
+  },
+  destructive: {
+    backgroundColor: {
+      default: "color-mix(in srgb, var(--destructive) 10%, transparent)",
+      ":hover": "color-mix(in srgb, var(--destructive) 20%, transparent)",
+    },
+    color: color.destructive,
+  },
+  link: {
+    backgroundColor: "transparent",
+    color: color.primary,
+    textUnderlineOffset: 4,
+    textDecoration: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+  sizeDefault: {
+    height: "2rem",
+    gap: "0.375rem",
+    paddingInline: "0.625rem",
+  },
+  xs: {
+    height: "1.5rem",
+    gap: "0.25rem",
+    borderRadius: "min(var(--radius-md), 10px)",
+    paddingInline: "0.5rem",
+    fontSize: "0.75rem",
+  },
+  sm: {
+    height: "1.75rem",
+    gap: "0.25rem",
+    borderRadius: "min(var(--radius-md), 12px)",
+    paddingInline: "0.625rem",
+    fontSize: "0.8rem",
+  },
+  lg: {
+    height: "2.25rem",
+    gap: "0.375rem",
+    paddingInline: "0.625rem",
+  },
+  icon: {
+    width: "2rem",
+    height: "2rem",
+    padding: 0,
+  },
+  iconXs: {
+    width: "1.5rem",
+    height: "1.5rem",
+    padding: 0,
+    borderRadius: "min(var(--radius-md), 10px)",
+  },
+  iconSm: {
+    width: "1.75rem",
+    height: "1.75rem",
+    padding: 0,
+    borderRadius: "min(var(--radius-md), 12px)",
+  },
+  iconLg: {
+    width: "2.25rem",
+    height: "2.25rem",
+    padding: 0,
+  },
+})
+
+const variantStyles = {
+  default: styles.default,
+  outline: styles.outline,
+  secondary: styles.secondary,
+  ghost: styles.ghost,
+  destructive: styles.destructive,
+  link: styles.link,
+} as const
+
+const sizeStyles = {
+  default: styles.sizeDefault,
+  xs: styles.xs,
+  sm: styles.sm,
+  lg: styles.lg,
+  icon: styles.icon,
+  "icon-xs": styles.iconXs,
+  "icon-sm": styles.iconSm,
+  "icon-lg": styles.iconLg,
+} as const
 
 function Button({
   className,
+  xstyle,
   variant = "default",
   size = "default",
   asChild = false,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
+}: React.ComponentProps<"button"> & {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  asChild?: boolean
+  xstyle?: XStyle
+}) {
   const Comp = asChild ? Slot.Root : "button"
 
   return (
@@ -57,10 +182,10 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      {...sx(className, styles.base, variantStyles[variant], sizeStyles[size], xstyle)}
       {...props}
     />
   )
 }
 
-export { Button, buttonVariants }
+export { Button }

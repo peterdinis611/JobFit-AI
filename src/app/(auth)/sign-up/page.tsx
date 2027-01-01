@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignUpForm } from "@/components/auth/auth-form";
 import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 import { JsonLd } from "@/components/seo/json-ld";
 import { publicPageMetadata, signUpJsonLd } from "@/lib/seo";
+
+const styles = stylex.create({
+  underline: {
+    textDecoration: "underline",
+    textUnderlineOffset: 4,
+  },
+});
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Create account",
@@ -34,7 +42,7 @@ export default function SignUpPage() {
         footer={
           <>
             Already have an account?{" "}
-            <Link href="/sign-in" prefetch={true} className="underline underline-offset-4">
+            <Link href="/sign-in" prefetch={true} {...stylex.props(styles.underline)}>
               Sign in
             </Link>
           </>

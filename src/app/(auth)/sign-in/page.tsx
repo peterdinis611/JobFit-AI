@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/auth-form";
 import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  underline: {
+    textDecoration: "underline",
+    textUnderlineOffset: 4,
+  },
+  forgot: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+});
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -48,15 +61,15 @@ async function SignInContent({
         footer={
           <>
             No account yet?{" "}
-            <Link href="/sign-up" prefetch={true} className="underline underline-offset-4">
+            <Link href="/sign-up" prefetch={true} {...stylex.props(styles.underline)}>
               Create one
             </Link>
           </>
         }
       >
         <SignInForm nextPath={nextPath} />
-        <p className="text-sm text-muted-foreground">
-          <Link href="/forgot-password" prefetch={true} className="underline underline-offset-4">
+        <p {...stylex.props(styles.forgot)}>
+          <Link href="/forgot-password" prefetch={true} {...stylex.props(styles.underline)}>
             Forgot password
           </Link>
         </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,6 +15,73 @@ import {
   type DiffLine,
   type DiffToken,
 } from "@/lib/diff/text-diff";
+import { sx } from "@/lib/sx";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  row: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  compared: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  stats: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  nav: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.25rem",
+  },
+  navBtn: {
+    height: "2rem",
+    paddingInline: "0.625rem",
+  },
+  counter: {
+    paddingInline: "0.25rem",
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  checks: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "1rem",
+  },
+  check: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  label: {
+    fontSize: "0.875rem",
+    fontWeight: 400,
+  },
+  hint: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  identical: {
+    paddingInline: "1rem",
+    paddingBlock: "1.5rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  scroll: {
+    height: "28rem",
+  },
+  toolbarMain: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "0.75rem",
+  },
+});
 
 function Tokens({ tokens, fallback }: { tokens?: DiffToken[]; fallback: string }) {
   if (!tokens?.length) return <span>{fallback || " "}</span>;
@@ -264,11 +332,11 @@ export function TextDiffView({
       aria-label={`${leftLabel} compared with ${rightLabel}`}
     >
       <div className="diff-toolbar">
-        <div className="flex flex-wrap items-center gap-2">
+        <div {...stylex.props(styles.row)}>
           <Badge variant="outline">{leftLabel}</Badge>
-          <span className="text-xs text-muted-foreground">compared with</span>
+          <span {...stylex.props(styles.compared)}>compared with</span>
           <Badge>{rightLabel}</Badge>
-          <span className="num text-sm text-muted-foreground">
+          <span {...sx("num", styles.stats)}>
             {diff.similarity}% similar · +{diff.added} / −{diff.removed}
             {diff.moved ? ` / ${diff.moved} moved` : ""}
             {diff.replaced ? ` / ${diff.replaced} rewritten` : ""}
@@ -277,7 +345,7 @@ export function TextDiffView({
         <div className="diff-stats" aria-hidden="true">
           <span className="diff-stats-fill" style={{ width: `${Math.max(diff.similarity, 2)}%` }} />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div {...stylex.props(styles.toolbarMain)}>
           <ToggleGroup
             type="single"
             value={splitView ? "split" : "unified"}
@@ -293,11 +361,11 @@ export function TextDiffView({
             </ToggleGroupItem>
             <ToggleGroupItem value="unified">Unified</ToggleGroupItem>
           </ToggleGroup>
-          <div className="flex items-center gap-1">
+          <div {...stylex.props(styles.nav)}>
             <Button
               type="button"
               variant="outline"
-              className="h-8 px-2.5"
+              xstyle={styles.navBtn}
               onClick={() => jump(activeChange - 1)}
               disabled={changes === 0}
             >
@@ -306,59 +374,59 @@ export function TextDiffView({
             <Button
               type="button"
               variant="outline"
-              className="h-8 px-2.5"
+              xstyle={styles.navBtn}
               onClick={() => jump(activeChange + 1)}
               disabled={changes === 0}
             >
               Next
             </Button>
-            <span className="num px-1 text-xs text-muted-foreground">
+            <span {...sx("num", styles.counter)}>
               {changes === 0 ? "0 / 0" : `${activeChange + 1} / ${changes}`}
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
+        <div {...stylex.props(styles.checks)}>
+          <div {...stylex.props(styles.check)}>
             <Checkbox
               id={`${uid}-unchanged`}
               checked={showUnchanged}
               onCheckedChange={(value) => setShowUnchanged(value === true)}
             />
-            <Label htmlFor={`${uid}-unchanged`} className="text-sm font-normal">
+            <Label htmlFor={`${uid}-unchanged`} xstyle={styles.label}>
               Show full texts
             </Label>
           </div>
-          <div className="flex items-center gap-2">
+          <div {...stylex.props(styles.check)}>
             <Checkbox
               id={`${uid}-space`}
               checked={ignoreWhitespace}
               onCheckedChange={(value) => setIgnoreWhitespace(value === true)}
             />
-            <Label htmlFor={`${uid}-space`} className="text-sm font-normal">
+            <Label htmlFor={`${uid}-space`} xstyle={styles.label}>
               Ignore spacing
             </Label>
           </div>
-          <div className="flex items-center gap-2">
+          <div {...stylex.props(styles.check)}>
             <Checkbox
               id={`${uid}-case`}
               checked={ignoreCase}
               onCheckedChange={(value) => setIgnoreCase(value === true)}
             />
-            <Label htmlFor={`${uid}-case`} className="text-sm font-normal">
+            <Label htmlFor={`${uid}-case`} xstyle={styles.label}>
               Ignore case
             </Label>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p {...stylex.props(styles.hint)}>
             {diff.wordsAdded} words added · {diff.wordsRemoved} words removed · n/p jumps
           </p>
         </div>
       </div>
       {identical ? (
-        <p className="px-4 py-6 text-sm text-muted-foreground">
+        <p {...stylex.props(styles.identical)}>
           The two texts match line for line.
         </p>
       ) : (
-        <ScrollArea className="h-[28rem]">
+        <ScrollArea xstyle={styles.scroll}>
           <div className="diff-body">
             {splitView ? (
               <div className="diff-split-head">

@@ -1,4 +1,100 @@
+import * as stylex from "@stylexjs/stylex";
 import type { ResumeInsight } from "@/lib/resume/inspect";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  panel: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  head: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  lead: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  body: {
+    display: "grid",
+    gap: "1.25rem",
+    padding: "1.25rem",
+  },
+  checks: {
+    display: "grid",
+    gap: "0.5rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
+    },
+  },
+  check: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.5rem",
+    fontSize: "0.875rem",
+  },
+  ok: {
+    color: color.primary,
+  },
+  missing: {
+    color: color.mutedForeground,
+  },
+  skillsLabel: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  skills: {
+    marginTop: "0.5rem",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  skill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.secondary,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.25rem",
+    fontSize: "0.875rem",
+  },
+  emptySkills: {
+    marginTop: "0.5rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  notes: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  note: {
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+});
 
 export function ResumeInsightPanel({
   insight,
@@ -8,22 +104,22 @@ export function ResumeInsightPanel({
   title?: string;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card">
-      <header className="border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <section {...stylex.props(styles.panel)}>
+      <header {...stylex.props(styles.head)}>
+        <h2 {...stylex.props(styles.title)}>{title}</h2>
+        <p {...stylex.props(styles.lead)}>
           {insight.readyCount} of {insight.checks.length} resume checks are visible in the text.
         </p>
       </header>
-      <div className="grid gap-5 p-5">
-        <ul className="grid gap-2 sm:grid-cols-2">
+      <div {...stylex.props(styles.body)}>
+        <ul {...stylex.props(styles.checks)}>
           {insight.checks.map((check) => (
             <li
               key={check.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm"
+              {...stylex.props(styles.check)}
             >
               <span>{check.label}</span>
-              <span className={check.ok ? "text-primary" : "text-muted-foreground"}>
+              <span {...stylex.props(check.ok ? styles.ok : styles.missing)}>
                 {check.ok ? "Visible" : "Missing"}
               </span>
             </li>
@@ -31,35 +127,35 @@ export function ResumeInsightPanel({
         </ul>
 
         <div>
-          <p className="text-sm text-muted-foreground">Skills found</p>
+          <p {...stylex.props(styles.skillsLabel)}>Skills found</p>
           {insight.skills.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap gap-2">
+            <ul {...stylex.props(styles.skills)}>
               {insight.skills.map((skill) => (
                 <li
                   key={skill}
-                  className="rounded-full border border-border bg-secondary px-3 py-1 text-sm"
+                  {...stylex.props(styles.skill)}
                 >
                   {skill}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p {...stylex.props(styles.emptySkills)}>
               No named tools yet. Add the stack this resume should prove.
             </p>
           )}
         </div>
 
         {insight.notes.length > 0 ? (
-          <ul className="grid gap-2">
+          <ul {...stylex.props(styles.notes)}>
             {insight.notes.map((note) => (
-              <li key={note} className="text-sm leading-relaxed text-muted-foreground">
+              <li key={note} {...stylex.props(styles.note)}>
                 {note}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p {...stylex.props(styles.lead)}>
             The saved text covers the checks this comparison looks for.
           </p>
         )}

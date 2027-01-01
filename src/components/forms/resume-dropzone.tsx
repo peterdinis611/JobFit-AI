@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
 import { Check, FileText, Upload, X } from "lucide-react";
@@ -22,6 +23,22 @@ import {
   validatePdfFile,
   type NativePdfDropItem,
 } from "@/lib/resume/pdf-file";
+
+const styles = stylex.create({
+  root: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: "0.5rem",
+  },
+  action: {
+    height: "2.25rem",
+  },
+});
 
 function attachFile(input: HTMLInputElement | null, next: File | null) {
   if (!input) return;
@@ -157,7 +174,7 @@ export function ResumeDropzone({
       ref={(node) => {
         drop(node);
       }}
-      className="grid gap-3"
+      {...stylex.props(styles.root)}
       onPointerDown={activate}
       onFocusCapture={activate}
     >
@@ -218,11 +235,11 @@ export function ResumeDropzone({
             <Badge variant="secondary">{used}% of 4 MB</Badge>
           </div>
           <Progress value={used} aria-label={`${file.name} uses ${used} percent of the 4 MB limit`} />
-          <div className="flex flex-wrap justify-end gap-2">
+          <div {...stylex.props(styles.actions)}>
             <Button
               type="button"
               variant="outline"
-              className="h-9"
+              xstyle={styles.action}
               onClick={() => inputRef.current?.click()}
             >
               Replace file
@@ -230,7 +247,7 @@ export function ResumeDropzone({
             <Button
               type="button"
               variant="ghost"
-              className="h-9"
+              xstyle={styles.action}
               onClick={() => void assign(null)}
             >
               <X />

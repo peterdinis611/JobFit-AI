@@ -1,5 +1,23 @@
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { StatusScreen } from "@/components/app/status-screen";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  action: {
+    display: "inline-flex",
+    height: "2.75rem",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.xl,
+    backgroundColor: color.primary,
+    paddingInline: "1rem",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    color: color.primaryForeground,
+    textDecoration: "none",
+  },
+});
 
 export default function AuthNotFound() {
   return (
@@ -13,7 +31,7 @@ export default function AuthNotFound() {
         <Link
           href="/sign-in"
           prefetch={true}
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+          {...stylex.props(styles.action)}
         >
           Open sign in
         </Link>

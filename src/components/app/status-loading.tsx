@@ -1,4 +1,35 @@
+import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { sx } from "@/lib/sx";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  screen: {
+    display: "grid",
+    minHeight: "100svh",
+    placeItems: "center",
+    paddingInline: "1rem",
+    paddingBlock: "2.5rem",
+  },
+  panel: {
+    width: "100%",
+    maxWidth: "36rem",
+  },
+  statusRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "1rem",
+  },
+  label: {
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  ghosts: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+});
 
 export function StatusLoading({
   code,
@@ -8,21 +39,21 @@ export function StatusLoading({
   label: string;
 }) {
   return (
-    <div className="miss-screen grid min-h-svh place-items-center px-4 py-10" aria-busy="true">
-      <div className="miss-panel miss-card miss-stage w-full max-w-xl">
+    <div {...sx("miss-screen", styles.screen)} aria-busy="true">
+      <div {...sx("miss-panel miss-card miss-stage", styles.panel)}>
         <span className="miss-scan" aria-hidden />
         <div className="miss-stage-top miss-rise">
           <BrandMark />
           <p className="miss-code miss-stamp">{code}</p>
         </div>
         <div className="miss-stage-body">
-          <div className="miss-rise miss-rise-2 flex items-center gap-4">
+          <div {...sx("miss-rise miss-rise-2", styles.statusRow)}>
             <StatusSpinner />
-            <p className="text-sm leading-relaxed text-muted-foreground" role="status" aria-live="polite">
+            <p {...stylex.props(styles.label)} role="status" aria-live="polite">
               {label}
             </p>
           </div>
-          <div className="miss-rise miss-rise-3 grid gap-3" aria-hidden="true">
+          <div {...sx("miss-rise miss-rise-3", styles.ghosts)} aria-hidden="true">
             <span className="status-ghost status-ghost-title" />
             <span className="status-ghost status-ghost-copy" />
             <span className="status-ghost status-ghost-copy-short" />

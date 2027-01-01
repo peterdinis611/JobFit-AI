@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { toast } from "@/lib/toast";
 import { deleteAnalysisAction } from "@/server/actions/match";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -18,6 +19,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+
+const styles = stylex.create({
+  tall: {
+    height: "2.5rem",
+  },
+});
 
 const initialState: FormActionState = {};
 
@@ -50,7 +57,7 @@ export function DeleteAnalysisButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="destructive" className="h-10">
+        <Button type="button" variant="destructive" xstyle={styles.tall}>
           Delete
         </Button>
       </AlertDialogTrigger>
@@ -69,7 +76,7 @@ export function DeleteAnalysisButton({
               idle="Delete"
               pendingLabel="Deleting…"
               variant="destructive"
-              className="h-10"
+              className={stylex.props(styles.tall).className}
             />
           </form>
         </AlertDialogFooter>

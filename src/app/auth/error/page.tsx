@@ -1,7 +1,29 @@
 import type { Metadata } from "next";
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  underline: {
+    textDecoration: "underline",
+    textUnderlineOffset: 4,
+  },
+  action: {
+    display: "inline-flex",
+    height: "2.75rem",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.xl,
+    backgroundColor: color.primary,
+    paddingInline: "1rem",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    color: color.primaryForeground,
+    textDecoration: "none",
+  },
+});
 
 export const metadata: Metadata = {
   title: "Confirmation failed",
@@ -20,7 +42,7 @@ export default function AuthErrorPage() {
       footer={
         <>
           Need a new account?{" "}
-          <Link href="/sign-up" prefetch={true} className="underline underline-offset-4">
+          <Link href="/sign-up" prefetch={true} {...stylex.props(styles.underline)}>
             Create one
           </Link>
         </>
@@ -34,7 +56,7 @@ export default function AuthErrorPage() {
       <Link
         href="/sign-in"
         prefetch={true}
-        className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+        {...stylex.props(styles.action)}
       >
         Back to sign in
       </Link>

@@ -1,8 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { TableHead } from "@/components/ui/table";
+
+const styles = stylex.create({
+  right: {
+    textAlign: "right",
+  },
+});
 
 export function SortHeader({
   label,
@@ -22,7 +29,7 @@ export function SortHeader({
 
   return (
     <TableHead
-      className={align === "right" ? "text-right" : undefined}
+      xstyle={align === "right" ? styles.right : undefined}
       aria-sort={canSort ? ariaSort : undefined}
     >
       {canSort ? (

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/app/page-header";
@@ -12,10 +13,40 @@ import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/server/db/queries";
 import { appRouteFor } from "@/lib/app-routes";
+import { color, radius } from "@/styles/tokens.stylex";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Settings",
   description: "Update the name on this workspace, the login email, or the password.",
+});
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1.5rem",
+  },
+  panel: {
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  formWrap: {
+    marginTop: "1rem",
+  },
+  copy: {
+    marginTop: "0.5rem",
+    maxWidth: "36rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
 });
 
 export default function SettingsPage() {
@@ -29,7 +60,7 @@ export default function SettingsPage() {
 async function AuthenticatedSettings() {
   await requireUser();
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <PageHeader
         title={appRouteFor("/settings")!.title}
         description={appRouteFor("/settings")!.description}
@@ -47,28 +78,28 @@ async function SettingsContent() {
   const profile = await getProfile(user.id);
 
   return (
-    <div className="grid gap-6">
-      <section className="rounded-2xl border border-border bg-card p-5" data-tour="settings-account">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">Account</h2>
-        <div className="mt-4">
+    <div {...stylex.props(styles.stack)}>
+      <section {...stylex.props(styles.panel)} data-tour="settings-account">
+        <h2 {...stylex.props(styles.title)}>Account</h2>
+        <div {...stylex.props(styles.formWrap)}>
           <AccountSettingsForm
             displayName={profile.displayName}
             email={user.email ?? ""}
           />
         </div>
       </section>
-      <section className="rounded-2xl border border-border bg-card p-5" data-tour="settings-password">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">Password</h2>
-        <div className="mt-4">
+      <section {...stylex.props(styles.panel)} data-tour="settings-password">
+        <h2 {...stylex.props(styles.title)}>Password</h2>
+        <div {...stylex.props(styles.formWrap)}>
           <PasswordSettingsForm />
         </div>
       </section>
-      <section className="rounded-2xl border border-border bg-card p-5" data-tour="settings-delete">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">Delete workspace</h2>
-        <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+      <section {...stylex.props(styles.panel)} data-tour="settings-delete">
+        <h2 {...stylex.props(styles.title)}>Delete workspace</h2>
+        <p {...stylex.props(styles.copy)}>
           This removes saved resumes, analyses, and the signed-in session from this app.
         </p>
-        <div className="mt-4">
+        <div {...stylex.props(styles.formWrap)}>
           <DeleteAccountForm />
         </div>
       </section>

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LandingHeroVisual } from "@/components/landing/landing-hero-visual";
@@ -22,6 +23,12 @@ export const metadata: Metadata = publicPageMetadata({
 
 const jsonLd = homeJsonLd();
 
+const styles = stylex.create({
+  outlineNone: {
+    outline: "none",
+  },
+});
+
 export default function HomePage() {
   return (
     <div className="landing-home">
@@ -36,7 +43,7 @@ export default function HomePage() {
           <LandingSessionHeader />
         </Suspense>
 
-        <main id="content" tabIndex={-1} className="outline-none">
+        <main id="content" tabIndex={-1} {...stylex.props(styles.outlineNone)}>
           <section className="landing-hero" data-tour="landing-hero">
             <div className="landing-hero-copy">
               <h1 className="landing-enter">

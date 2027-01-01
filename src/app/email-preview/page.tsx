@@ -1,8 +1,10 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PreloadScreen } from "@/components/app/preload-status";
 import { connection } from "next/server";
 import { renderEmailPreview } from "@/lib/email-preview";
+import { color, radius } from "@/styles/tokens.stylex";
 
 export const metadata: Metadata = {
   title: "Email preview",
@@ -12,32 +14,79 @@ export const metadata: Metadata = {
   },
 };
 
+const styles = stylex.create({
+  main: {
+    minHeight: "100svh",
+    backgroundColor: color.background,
+    paddingInline: "1rem",
+    paddingBlock: "2rem",
+    color: color.foreground,
+  },
+  wrap: {
+    marginInline: "auto",
+    display: "grid",
+    maxWidth: "64rem",
+    gap: "2rem",
+  },
+  kicker: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  title: {
+    marginTop: "0.25rem",
+    fontSize: "1.875rem",
+    letterSpacing: "-0.04em",
+  },
+  section: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  sectionTitle: {
+    fontSize: "1.125rem",
+    letterSpacing: "-0.03em",
+  },
+  iframe: {
+    width: "100%",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: "#fff",
+  },
+  confirm: {
+    height: "820px",
+  },
+  reset: {
+    height: "680px",
+  },
+});
+
 async function EmailPreviewContent() {
   await connection();
   const confirmHtml = await renderEmailPreview("confirm-signup.html");
   const resetHtml = await renderEmailPreview("reset-password.html");
 
   return (
-    <main className="min-h-svh bg-background px-4 py-8 text-foreground">
-      <div className="mx-auto grid max-w-5xl gap-8">
+    <main {...stylex.props(styles.main)}>
+      <div {...stylex.props(styles.wrap)}>
         <header>
-          <p className="text-sm text-muted-foreground">Local preview</p>
-          <h1 className="mt-1 text-3xl tracking-[-0.04em]">Auth email templates</h1>
+          <p {...stylex.props(styles.kicker)}>Local preview</p>
+          <h1 {...stylex.props(styles.title)}>Auth email templates</h1>
         </header>
-        <section className="grid gap-3">
-          <h2 className="text-lg tracking-[-0.03em]">Confirm signup</h2>
+        <section {...stylex.props(styles.section)}>
+          <h2 {...stylex.props(styles.sectionTitle)}>Confirm signup</h2>
           <iframe
             title="Confirm signup email"
             srcDoc={confirmHtml}
-            className="h-[820px] w-full rounded-2xl border border-border bg-white"
+            {...stylex.props(styles.iframe, styles.confirm)}
           />
         </section>
-        <section className="grid gap-3">
-          <h2 className="text-lg tracking-[-0.03em]">Reset password</h2>
+        <section {...stylex.props(styles.section)}>
+          <h2 {...stylex.props(styles.sectionTitle)}>Reset password</h2>
           <iframe
             title="Reset password email"
             srcDoc={resetHtml}
-            className="h-[680px] w-full rounded-2xl border border-border bg-white"
+            {...stylex.props(styles.iframe, styles.reset)}
           />
         </section>
       </div>

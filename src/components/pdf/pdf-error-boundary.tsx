@@ -1,9 +1,53 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { useTransition } from "react";
 import { catchError, type ErrorInfo } from "next/error";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  section: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  header: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  copy: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  body: {
+    display: "grid",
+    gap: "0.75rem",
+    paddingInline: "1.25rem",
+    paddingBlock: "1.5rem",
+  },
+  muted: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  btn: {
+    height: "2.5rem",
+    width: "fit-content",
+  },
+});
 
 function PdfErrorFallback(
   { title }: { title: string },
@@ -12,20 +56,20 @@ function PdfErrorFallback(
   const [pending, startTransition] = useTransition();
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card">
-      <header className="border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <section {...stylex.props(styles.section)}>
+      <header {...stylex.props(styles.header)}>
+        <h2 {...stylex.props(styles.title)}>{title}</h2>
+        <p {...stylex.props(styles.copy)}>
           The PDF viewer could not open this file.
         </p>
       </header>
-      <div className="grid gap-3 px-5 py-6">
-        <p className="text-sm text-muted-foreground">
+      <div {...stylex.props(styles.body)}>
+        <p {...stylex.props(styles.muted)}>
           Try again, or download the file and open it outside the workspace.
         </p>
         <Button
           type="button"
-          className="h-10 w-fit"
+          xstyle={styles.btn}
           disabled={pending}
           onClick={() => startTransition(() => retry())}
         >

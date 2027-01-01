@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { toast } from "@/lib/toast";
 import { updateAnalysisTrackingAction } from "@/server/actions/match";
 import { FormError } from "@/components/forms/form-error";
@@ -16,6 +17,53 @@ import {
 } from "@/lib/application-status";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  form: {
+    display: "grid",
+    gap: "1rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+  },
+  heading: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  lead: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  grid: {
+    display: "grid",
+    gap: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
+    },
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  input: {
+    height: "2.75rem",
+    backgroundColor: color.card,
+  },
+  notes: {
+    backgroundColor: color.card,
+  },
+  submit: {
+    height: "2.5rem",
+    width: "fit-content",
+  },
+});
 
 const initialState: FormActionState = {};
 
@@ -67,16 +115,16 @@ export function AnalysisTrackingForm({
   const [state, formAction] = useActionState(guardFormAction(trackingAction), initialState);
 
   return (
-    <form action={formAction} className="grid gap-4 rounded-2xl border border-border bg-card p-5">
+    <form action={formAction} {...stylex.props(styles.form)}>
       <input type="hidden" name="id" value={id} />
       <div>
-        <h2 className="text-base font-semibold tracking-[-0.03em]">Application</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h2 {...stylex.props(styles.heading)}>Application</h2>
+        <p {...stylex.props(styles.lead)}>
           Track whether this opening is saved, sent, in interview, or closed. Follow-up defaults to 7 days after you apply.
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
+      <div {...stylex.props(styles.grid)}>
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={`${id}-status`}>Status</Label>
           <FormSelect
             id={`${id}-status`}
@@ -88,48 +136,48 @@ export function AnalysisTrackingForm({
             }))}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={dateId}>Applied on</Label>
           <Input
             id={dateId}
             name="appliedAt"
             type="date"
             defaultValue={dateValue(appliedAt)}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={styles.input}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={followId}>Follow-up</Label>
           <Input
             id={followId}
             name="followUpAt"
             type="date"
             defaultValue={dateValue(followUpAt)}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={styles.input}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={interviewId}>Interview</Label>
           <Input
             id={interviewId}
             name="interviewAt"
             type="date"
             defaultValue={dateValue(interviewAt)}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={styles.input}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={deadlineId}>Deadline</Label>
           <Input
             id={deadlineId}
             name="deadlineAt"
             type="date"
             defaultValue={dateValue(deadlineAt)}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={styles.input}
           />
         </div>
       </div>
-      <div className="grid gap-2">
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor={notesId}>Notes</Label>
         <Textarea
           id={notesId}
@@ -137,11 +185,15 @@ export function AnalysisTrackingForm({
           rows={4}
           defaultValue={notes}
           placeholder="Recruiter name, next step, or why this opening is on hold."
-          className="bg-card dark:bg-input/30"
+          xstyle={styles.notes}
         />
       </div>
       <FormError result={state} />
-      <SubmitButton idle="Save application" pendingLabel="Saving…" className="h-10 w-fit" />
+      <SubmitButton
+        idle="Save application"
+        pendingLabel="Saving…"
+        className={stylex.props(styles.submit).className}
+      />
     </form>
   );
 }

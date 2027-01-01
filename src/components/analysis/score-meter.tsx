@@ -1,10 +1,27 @@
+import type { CSSProperties } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { Progress } from "@/components/ui/progress";
 import { scoreVerdict } from "@/lib/match/score";
+import { sx } from "@/lib/sx";
 
-const tones = {
-  fit: "[&_[data-slot=progress-indicator]]:bg-[var(--fit)]",
-  partial: "[&_[data-slot=progress-indicator]]:bg-[var(--partial)]",
-  miss: "[&_[data-slot=progress-indicator]]:bg-destructive",
+const styles = stylex.create({
+  wrap: {
+    display: "grid",
+    gap: "0.25rem",
+  },
+  value: {
+    textAlign: "right",
+    fontSize: "0.875rem",
+  },
+  bar: {
+    height: "0.25rem",
+  },
+});
+
+const fill = {
+  fit: "var(--fit)",
+  partial: "var(--partial)",
+  miss: "var(--destructive)",
 } as const;
 
 export function ScoreMeter({
@@ -18,13 +35,15 @@ export function ScoreMeter({
   showValue?: boolean;
   label?: string;
 }) {
+  const verdict = scoreVerdict(score);
   return (
-    <div className={`grid gap-1 ${className ?? ""}`}>
-      {showValue ? <span className="num text-right text-sm">{score}</span> : null}
+    <div {...sx(className, styles.wrap)}>
+      {showValue ? <span {...sx("num", styles.value)}>{score}</span> : null}
       <Progress
         value={score}
         aria-label={label ?? `Score ${score}`}
-        className={`h-1 ${tones[scoreVerdict(score)]}`}
+        xstyle={styles.bar}
+        style={{ "--primary": fill[verdict] } as CSSProperties}
       />
     </div>
   );

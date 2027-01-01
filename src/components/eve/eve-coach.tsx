@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useEveAgent, type EveMessage } from "eve/react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,23 @@ type EveCoachProps = {
   hasResume: boolean;
   hasAnalysis: boolean;
 };
+
+const styles = stylex.create({
+  srOnly: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+  },
+  btnH10: {
+    height: "2.5rem",
+  },
+});
 
 function messageText(message: EveMessage) {
   return message.parts
@@ -157,7 +175,7 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
       </div>
 
       <form className="eve-coach-form" onSubmit={onSubmit}>
-        <label className="sr-only" htmlFor={`eve-coach-${page}`}>
+        <label {...stylex.props(styles.srOnly)} htmlFor={`eve-coach-${page}`}>
           Ask what to improve
         </label>
         <Input
@@ -168,11 +186,11 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
           onChange={(event) => setDraft(event.target.value)}
         />
         {busy ? (
-          <Button type="button" variant="outline" className="h-10" onClick={() => void agent.cancel()}>
+          <Button type="button" variant="outline" xstyle={styles.btnH10} onClick={() => void agent.cancel()}>
             Stop
           </Button>
         ) : (
-          <Button type="submit" className="h-10" disabled={!canAsk || draft.trim().length === 0}>
+          <Button type="submit" xstyle={styles.btnH10} disabled={!canAsk || draft.trim().length === 0}>
             Ask
           </Button>
         )}

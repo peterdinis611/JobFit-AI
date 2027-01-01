@@ -1,15 +1,61 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import dynamic from "next/dynamic";
 import { PreloadStatus } from "@/components/app/preload-status";
 import { PdfErrorBoundary } from "@/components/pdf/pdf-error-boundary";
+import { sx } from "@/lib/sx";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  loading: {
+    display: "grid",
+    height: "100%",
+    minHeight: "20rem",
+    placeItems: "center",
+  },
+  section: {
+    overflow: "hidden",
+    backgroundColor: color.card,
+  },
+  sectionFull: {
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+  },
+  header: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  copy: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  frame: {
+    height: "640px",
+  },
+  viewer: {
+    height: "100%",
+    width: "100%",
+  },
+});
 
 const PDFViewer = dynamic(
   () => import("@embedpdf/viewer-react").then((mod) => mod.PDFViewer),
   {
     ssr: false,
     loading: () => (
-      <div className="grid h-full min-h-80 place-items-center">
+      <div {...stylex.props(styles.loading)}>
         <PreloadStatus label="Opening PDF" />
       </div>
     ),
@@ -30,22 +76,22 @@ export function EmbeddedPdf({
   return (
     <PdfErrorBoundary title={title}>
       <section
-        className={
-          compact
-            ? "embedded-pdf embedded-pdf-compact overflow-hidden bg-card"
-            : "embedded-pdf overflow-hidden rounded-2xl border border-border bg-card"
-        }
+        {...sx(
+          compact ? "embedded-pdf embedded-pdf-compact" : "embedded-pdf",
+          styles.section,
+          compact ? null : styles.sectionFull,
+        )}
       >
         {compact ? null : (
-          <header className="border-b border-border px-5 py-4">
-            <h2 className="text-base font-semibold tracking-[-0.03em]">{title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+          <header {...stylex.props(styles.header)}>
+            <h2 {...stylex.props(styles.title)}>{title}</h2>
+            <p {...stylex.props(styles.copy)}>
               Scroll, zoom, and search the PDF without leaving the workspace.
             </p>
           </header>
         )}
         <div
-          className="h-[640px]"
+          {...stylex.props(styles.frame)}
           ref={(node) => {
             node?.style.setProperty("height", `${height}px`);
           }}
@@ -56,7 +102,7 @@ export function EmbeddedPdf({
             readOnly
             features={{ forms: false }}
             fetch={(url) => fetch(url, { credentials: "include" })}
-            className="h-full w-full"
+            {...stylex.props(styles.viewer)}
           />
         </div>
       </section>

@@ -1,10 +1,77 @@
 import type { ReactNode } from "react";
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthAside } from "@/components/auth/auth-aside";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  main: {
+    position: "relative",
+    display: "grid",
+    minHeight: "100svh",
+    backgroundColor: color.background,
+    color: color.foreground,
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 1024px)": "minmax(0, 1.05fr) minmax(0, 0.95fr)",
+    },
+  },
+  panel: {
+    position: "relative",
+    display: "grid",
+    placeItems: "center",
+    paddingInline: "1.25rem",
+    paddingBlock: "2.5rem",
+  },
+  theme: {
+    position: "absolute",
+    top: "1.25rem",
+    right: "1.25rem",
+  },
+  card: {
+    width: "100%",
+    maxWidth: 420,
+    borderRadius: "1rem",
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.5rem",
+    boxShadow: "0 18px 40px color-mix(in srgb, var(--foreground) 8%, transparent)",
+  },
+  brand: {
+    display: {
+      default: "block",
+      "@media (min-width: 1024px)": "none",
+    },
+  },
+  title: {
+    marginTop: {
+      default: "1rem",
+      "@media (min-width: 1024px)": 0,
+    },
+    fontSize: "1.5rem",
+    letterSpacing: "-0.04em",
+  },
+  description: {
+    marginTop: "0.5rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  body: {
+    marginTop: "1.5rem",
+    display: "grid",
+    gap: "1rem",
+  },
+  footer: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+});
 
 export function AuthShell({
   title,
@@ -18,19 +85,19 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <main className="relative grid min-h-svh bg-background text-foreground lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+    <main {...stylex.props(styles.main)}>
       <AuthAside />
-      <section className="relative grid place-items-center px-5 py-10">
-        <div className="absolute top-5 right-5">
+      <section {...stylex.props(styles.panel)}>
+        <div {...stylex.props(styles.theme)}>
           <ThemeToggle />
         </div>
-        <div className="w-full max-w-[420px] rounded-2xl border border-border bg-card p-6 shadow-[0_18px_40px_color-mix(in_srgb,var(--foreground)_8%,transparent)]">
-          <div className="lg:hidden">
+        <div {...stylex.props(styles.card)}>
+          <div {...stylex.props(styles.brand)}>
             <BrandMark />
           </div>
-          <h1 className="mt-4 text-2xl tracking-[-0.04em] lg:mt-0">{title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-          <div className="mt-6 grid gap-4">
+          <h1 {...stylex.props(styles.title)}>{title}</h1>
+          <p {...stylex.props(styles.description)}>{description}</p>
+          <div {...stylex.props(styles.body)}>
             {!isSupabaseConfigured() ? (
               <Alert>
                 <AlertTitle>Account is not connected</AlertTitle>
@@ -41,7 +108,7 @@ export function AuthShell({
             ) : (
               children
             )}
-            <p className="text-sm text-muted-foreground">{footer}</p>
+            <p {...stylex.props(styles.footer)}>{footer}</p>
           </div>
         </div>
       </section>

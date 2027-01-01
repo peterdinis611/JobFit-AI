@@ -1,26 +1,40 @@
-import { cn } from "cn"
+import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
 
-function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
-  return (
-    <kbd
-      data-slot="kbd"
-      className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
-        className
-      )}
-      {...props}
-    />
-  )
+const styles = stylex.create({
+  kbd: {
+    pointerEvents: "none",
+    display: "inline-flex",
+    height: "1.25rem",
+    width: "fit-content",
+    minWidth: "1.25rem",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "0.25rem",
+    borderRadius: "0.125rem",
+    backgroundColor: color.muted,
+    paddingInline: "0.25rem",
+    fontFamily: "var(--font-sans)",
+    fontSize: "0.75rem",
+    fontWeight: 500,
+    color: color.mutedForeground,
+    userSelect: "none",
+  },
+  group: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "0.25rem",
+  },
+})
+
+function Kbd({ className, xstyle, ...props }: React.ComponentProps<"kbd"> & { xstyle?: XStyle }) {
+  return <kbd data-slot="kbd" {...sx(className, styles.kbd, xstyle)} {...props} />
 }
 
-function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <kbd
-      data-slot="kbd-group"
-      className={cn("inline-flex items-center gap-1", className)}
-      {...props}
-    />
-  )
+function KbdGroup({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <kbd data-slot="kbd-group" {...sx(className, styles.group, xstyle)} {...props} />
 }
 
 export { Kbd, KbdGroup }

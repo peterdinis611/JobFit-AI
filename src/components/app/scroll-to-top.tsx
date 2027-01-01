@@ -3,9 +3,43 @@
 import { ArrowUp } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
+import { color } from "@/styles/tokens.stylex";
 
 const SHOW_AFTER = 320;
+
+const styles = stylex.create({
+  button: {
+    position: "fixed",
+    right: {
+      default: "1rem",
+      "@media (min-width: 768px)": "1.5rem",
+    },
+    bottom: {
+      default: "1rem",
+      "@media (min-width: 768px)": "1.5rem",
+    },
+    zIndex: 40,
+    width: "2.75rem",
+    height: "2.75rem",
+    borderRadius: 9999,
+    borderColor: {
+      default: color.border,
+      ":hover": color.primary,
+    },
+    backgroundColor: {
+      default: "color-mix(in srgb, var(--card) 95%, transparent)",
+      ":hover": color.primary,
+    },
+    color: {
+      default: color.foreground,
+      ":hover": color.primaryForeground,
+    },
+    boxShadow: "0 12px 28px color-mix(in srgb, var(--foreground) 14%, transparent)",
+    backdropFilter: "blur(12px)",
+  },
+});
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,7 +83,7 @@ export function ScrollToTop() {
       size="icon-lg"
       aria-label="Scroll to top"
       onClick={goTop}
-      className="fixed right-4 bottom-4 z-40 size-11 rounded-full border-border bg-card/95 text-foreground shadow-[0_12px_28px_color-mix(in_srgb,var(--foreground)_14%,transparent)] backdrop-blur-md hover:border-primary hover:bg-primary hover:text-primary-foreground md:right-6 md:bottom-6"
+      xstyle={styles.button}
     >
       <ArrowUp />
     </Button>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useOptimistic, useRef, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import {
@@ -60,6 +61,159 @@ import {
 import { verdictLabel, type Verdict } from "@/lib/match/score";
 import { formatWhen } from "@/lib/format-date";
 import type { AnalysisSummary } from "@/lib/workspace";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  empty: {
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "2.5rem",
+    textAlign: "center",
+  },
+  emptyTitle: {
+    fontWeight: 500,
+  },
+  emptyCopy: {
+    marginInline: "auto",
+    marginTop: "0.5rem",
+    maxWidth: "28rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  emptyCta: {
+    marginTop: "1.25rem",
+    height: "2.5rem",
+  },
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  filters: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.75rem",
+  },
+  searchWrap: {
+    position: "relative",
+    maxWidth: "28rem",
+  },
+  search: {
+    height: "2.75rem",
+    backgroundColor: color.card,
+    paddingRight: "4rem",
+  },
+  hotkey: {
+    pointerEvents: "none",
+    position: "absolute",
+    top: "50%",
+    right: "0.75rem",
+    transform: "translateY(-50%)",
+  },
+  wrap: {
+    flexWrap: "wrap",
+  },
+  verdictItem: {
+    height: "2.5rem",
+    gap: "0.5rem",
+    paddingInline: "0.75rem",
+  },
+  statusItem: {
+    paddingInline: "0.75rem",
+  },
+  picked: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "0.75rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    paddingInline: "1rem",
+    paddingBlock: "0.75rem",
+    alignItems: {
+      default: "stretch",
+      "@media (min-width: 640px)": "center",
+    },
+    justifyContent: {
+      default: "flex-start",
+      "@media (min-width: 640px)": "space-between",
+    },
+  },
+  pickedCopy: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  pickedActions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  tall: {
+    height: "2.5rem",
+  },
+  missBorder: {
+    borderWidth: 1,
+    borderStyle: "dashed",
+  },
+  searching: {
+    opacity: 0.7,
+  },
+  rowHover: {
+    transitionProperty: "color, background-color, border-color",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": "color-mix(in srgb, var(--muted) 40%, transparent)",
+    },
+  },
+  scoreCell: {
+    textAlign: "right",
+  },
+  titleLink: {
+    textUnderlineOffset: 4,
+    textDecoration: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+  posting: {
+    marginTop: "0.25rem",
+    display: "block",
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+    textUnderlineOffset: 4,
+    textDecoration: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+  hoverCard: {
+    width: "18rem",
+  },
+  hoverTitle: {
+    fontWeight: 500,
+  },
+  hoverMeta: {
+    marginTop: "0.25rem",
+    color: color.mutedForeground,
+  },
+  hoverHeadline: {
+    marginTop: "0.5rem",
+  },
+  hoverLink: {
+    marginTop: "0.5rem",
+    display: "inline-block",
+    fontSize: "0.875rem",
+    textDecoration: "underline",
+    textUnderlineOffset: 4,
+  },
+});
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -165,7 +319,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                   <Link
                     href={`/analyses/${row.original.id}`}
                     prefetch={true}
-                    className="underline-offset-4 hover:underline"
+                    {...stylex.props(styles.titleLink)}
                   >
                     {row.original.jobTitle || "Job opening"}
                   </Link>
@@ -174,26 +328,26 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                       href={row.original.jobUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 block text-xs text-muted-foreground underline-offset-4 hover:underline"
+                      {...stylex.props(styles.posting)}
                     >
                       Original posting
                     </a>
                   ) : null}
                 </div>
               </HoverCardTrigger>
-              <HoverCardContent align="start" className="w-72">
-                <p className="font-medium">{row.original.jobTitle || "Job opening"}</p>
-                <p className="mt-1 text-muted-foreground">
+              <HoverCardContent align="start" xstyle={styles.hoverCard}>
+                <p {...stylex.props(styles.hoverTitle)}>{row.original.jobTitle || "Job opening"}</p>
+                <p {...stylex.props(styles.hoverMeta)}>
                   {row.original.company || "Opening"} · {row.original.score} ·{" "}
                   {verdictLabel(row.original.verdict)}
                 </p>
-                <p className="mt-2">{row.original.headline || "No headline saved."}</p>
+                <p {...stylex.props(styles.hoverHeadline)}>{row.original.headline || "No headline saved."}</p>
                 {row.original.jobUrl ? (
                   <a
                     href={row.original.jobUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-block text-sm underline underline-offset-4"
+                    {...stylex.props(styles.hoverLink)}
                   >
                     Open original posting
                   </a>
@@ -337,14 +491,14 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   if (items.length === 0) {
     return (
       <div
-        className="rounded-2xl border border-dashed border-border px-5 py-10 text-center"
+        {...stylex.props(styles.empty)}
         data-tour="analyses-main"
       >
-        <p className="font-medium">No openings checked yet</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+        <p {...stylex.props(styles.emptyTitle)}>No openings checked yet</p>
+        <p {...stylex.props(styles.emptyCopy)}>
           Save a resume PDF and check the first job opening. Scores and diffs stay here.
         </p>
-        <Button asChild className="mt-5 h-10">
+        <Button asChild xstyle={styles.emptyCta}>
           <Link href="/dashboard" prefetch={true}>
             Check an opening
           </Link>
@@ -354,19 +508,19 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   }
 
   return (
-    <div className="grid gap-4" data-tour="analyses-main">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3" data-tour="analyses-filters">
-          <div className="relative max-w-md" data-tour="analyses-search">
+    <div {...stylex.props(styles.stack)} data-tour="analyses-main">
+      <div {...stylex.props(styles.filters)}>
+        <div {...stylex.props(styles.filters)} data-tour="analyses-filters">
+          <div {...stylex.props(styles.searchWrap)} data-tour="analyses-search">
             <Input
               ref={searchRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search role, company, or headline"
-              className="h-11 bg-card pr-16 dark:bg-input/30"
+              xstyle={styles.search}
               aria-label="Search analyses"
             />
-            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2">
+            <span {...stylex.props(styles.hotkey)}>
               <HotkeyLabel hotkey="Mod+K" />
             </span>
           </div>
@@ -377,10 +531,10 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
               if (value) setVerdict(value as typeof verdict);
             }}
             variant="outline"
-            className="flex-wrap"
+            xstyle={styles.wrap}
           >
             {verdictFilters.map((filter) => (
-              <ToggleGroupItem key={filter.id} value={filter.id} className="h-10 gap-2 px-3">
+              <ToggleGroupItem key={filter.id} value={filter.id} xstyle={styles.verdictItem}>
                 {filter.label}
                 <HotkeyLabel hotkey={filter.hotkey} />
               </ToggleGroupItem>
@@ -396,10 +550,10 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           }}
           variant="outline"
           size="sm"
-          className="flex-wrap"
+          xstyle={styles.wrap}
         >
           {statusFilters.map((filter) => (
-            <ToggleGroupItem key={filter.id} value={filter.id} className="px-3">
+            <ToggleGroupItem key={filter.id} value={filter.id} xstyle={styles.statusItem}>
               {filter.label}
             </ToggleGroupItem>
           ))}
@@ -407,18 +561,18 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
       </div>
 
       {picked.length > 0 ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
+        <div {...stylex.props(styles.picked)}>
+          <p {...stylex.props(styles.pickedCopy)}>
             {picked.length === 1
               ? "Pick one more opening to compare."
               : "Two openings selected."}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" className="h-10" onClick={() => setPicked([])}>
+          <div {...stylex.props(styles.pickedActions)}>
+            <Button type="button" variant="outline" xstyle={styles.tall} onClick={() => setPicked([])}>
               Clear
             </Button>
             {picked.length === 2 ? (
-              <Button asChild className="h-10">
+              <Button asChild xstyle={styles.tall}>
                 <Link
                   href={`/analyses/compare?left=${picked[0]}&right=${picked[1]}`}
                   prefetch={true}
@@ -427,7 +581,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
                 </Link>
               </Button>
             ) : (
-              <Button type="button" className="h-10" disabled>
+              <Button type="button" xstyle={styles.tall} disabled>
                 Compare selected
               </Button>
             )}
@@ -436,7 +590,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
       ) : null}
 
       {rows.length === 0 ? (
-        <Empty className="miss-empty miss-card border border-dashed">
+        <Empty className="miss-empty miss-card" xstyle={styles.missBorder}>
           <span className="miss-scan" aria-hidden />
           <div className="miss-mark miss-rise" aria-hidden>
             <span />
@@ -452,13 +606,13 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="miss-rise miss-rise-4">
-            <Button type="button" variant="outline" className="h-10" onClick={clearFilters}>
+            <Button type="button" variant="outline" xstyle={styles.tall} onClick={clearFilters}>
               Clear filters
             </Button>
           </EmptyContent>
         </Empty>
       ) : (
-        <div className={searching ? "opacity-70" : undefined}>
+        <div {...stylex.props(searching && styles.searching)}>
           <Table>
             <TableHeader>
               {table.getHeaderGroups().map((group) => (
@@ -482,13 +636,12 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
             </TableHeader>
             <TableBody>
               {rows.map((row) => (
-                <TableRow key={row.id} className="transition-colors hover:bg-muted/40">
+                <TableRow key={row.id} xstyle={styles.rowHover}>
                   {row.getAllCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className={
-                        cell.column.id === "score" ? "num text-right" : undefined
-                      }
+                      className={cell.column.id === "score" ? "num" : undefined}
+                      xstyle={cell.column.id === "score" ? styles.scoreCell : undefined}
                     >
                       <table.FlexRender cell={cell} />
                     </TableCell>

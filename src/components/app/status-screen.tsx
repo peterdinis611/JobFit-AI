@@ -1,6 +1,22 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { sx } from "@/lib/sx";
+
+const styles = stylex.create({
+  screen: {
+    display: "grid",
+    minHeight: "100svh",
+    placeItems: "center",
+    paddingInline: "1rem",
+    paddingBlock: "2.5rem",
+  },
+  panel: {
+    width: "100%",
+    maxWidth: "36rem",
+  },
+});
 
 export function StatusScreen({
   code,
@@ -24,8 +40,8 @@ export function StatusScreen({
   prefetchHome?: boolean;
 }) {
   return (
-    <div className="miss-screen grid min-h-svh place-items-center px-4 py-10">
-      <div className="miss-panel miss-card miss-stage w-full max-w-xl">
+    <div {...sx("miss-screen", styles.screen)}>
+      <div {...sx("miss-panel miss-card miss-stage", styles.panel)}>
         <span className="miss-scan" aria-hidden />
         <div className="miss-stage-top miss-rise">
           <BrandMark />

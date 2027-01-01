@@ -1,10 +1,80 @@
 "use client";
 
 import { useId, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { color } from "@/styles/tokens.stylex";
+import { layout } from "@/styles/layout";
+import { sx } from "@/lib/sx";
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  wrap: {
+    position: "relative",
+  },
+  fieldSurface: {
+    paddingRight: "2.75rem",
+    backgroundColor: {
+      default: color.card,
+      [stylex.when.ancestor(":is(.dark)")]:
+        "color-mix(in srgb, var(--input) 30%, transparent)",
+    },
+  },
+  toggle: {
+    position: "absolute",
+    top: "50%",
+    right: "0.375rem",
+    transform: "translateY(-50%)",
+  },
+  meterHead: {
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+  },
+  meterHint: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  score: {
+    fontSize: "0.875rem",
+    letterSpacing: "-0.04em",
+    color: color.foreground,
+  },
+  scoreUnit: {
+    marginLeft: "0.25rem",
+    fontSize: 11,
+    textTransform: "uppercase",
+    letterSpacing: "0.14em",
+    color: color.mutedForeground,
+  },
+  checks: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    columnGap: "0.75rem",
+    rowGap: "0.375rem",
+  },
+  check: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.375rem",
+    fontSize: "0.75rem",
+    color: {
+      default: color.mutedForeground,
+      ':is([data-passed="true"])': color.foreground,
+    },
+  },
+  checkIcon: {
+    width: "0.75rem",
+    height: "0.75rem",
+  },
+});
 
 const checks = [
   { id: "length", label: "8+ characters", test: (value: string) => value.length >= 8 },
@@ -72,8 +142,8 @@ export function PasswordField({
   const meterVisible = showStrength && value.length > 0;
 
   return (
-    <div className="grid gap-2">
-      <div className="relative">
+    <div {...stylex.props(styles.stack)}>
+      <div {...stylex.props(styles.wrap)}>
         <Input
           id={id}
           name={name}
@@ -82,14 +152,14 @@ export function PasswordField({
           minLength={minLength}
           autoComplete={autoComplete}
           aria-describedby={showStrength ? strengthId : undefined}
-          className="h-11 bg-card pr-11 dark:bg-input/30"
+          xstyle={[layout.field, styles.fieldSurface]}
           onChange={(event) => setValue(event.target.value)}
         />
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="absolute top-1/2 right-1.5 -translate-y-1/2"
+          xstyle={styles.toggle}
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Hide password" : "Show password"}
         >
@@ -99,18 +169,18 @@ export function PasswordField({
       {showStrength ? (
         <div
           id={strengthId}
-          className="password-meter grid gap-2"
+          {...sx("password-meter", styles.stack)}
           data-level={strength.level}
           aria-live="polite"
         >
-          <div className="flex items-end justify-between gap-3">
-            <p className="text-xs text-muted-foreground">
+          <div {...stylex.props(styles.meterHead)}>
+            <p {...stylex.props(styles.meterHint)}>
               {meterVisible ? strength.label : "At least 8 characters."}
             </p>
             {meterVisible ? (
-              <p className="num text-sm tracking-[-0.04em] text-foreground">
+              <p {...sx("num", styles.score)}>
                 {strength.score}
-                <span className="ml-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                <span {...stylex.props(styles.scoreUnit)}>
                   / 100
                 </span>
               </p>
@@ -121,15 +191,15 @@ export function PasswordField({
             aria-label="Password strength"
             aria-valuetext={meterVisible ? `${strength.label}, ${strength.score} out of 100` : "Empty"}
           />
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+          <ul {...stylex.props(styles.checks)}>
             {strength.results.map((check) => (
               <li
                 key={check.id}
-                className="flex items-center gap-1.5 text-xs text-muted-foreground data-[passed=true]:text-foreground"
+                {...stylex.props(styles.check)}
                 data-passed={check.passed}
               >
                 <span className="password-meter-check" aria-hidden>
-                  {check.passed ? <Check className="size-3" /> : null}
+                  {check.passed ? <Check {...stylex.props(styles.checkIcon)} /> : null}
                 </span>
                 {check.label}
               </li>

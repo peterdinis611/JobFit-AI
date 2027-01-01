@@ -1,4 +1,6 @@
+import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { sx } from "@/lib/sx";
 
 const skills = [
   { label: "React and TypeScript", status: "Overlap", tone: "overlap" },
@@ -6,9 +8,18 @@ const skills = [
   { label: "Remote independent work", status: "Unused", tone: "unused" },
 ] as const;
 
+const styles = stylex.create({
+  aside: {
+    display: {
+      default: "none",
+      "@media (min-width: 1024px)": "flex",
+    },
+  },
+});
+
 export function AuthAside() {
   return (
-    <section className="auth-aside hidden lg:flex">
+    <section {...sx("auth-aside", styles.aside)}>
       <div className="auth-aside-grid" aria-hidden />
       <BrandMark tone="inverse" />
 

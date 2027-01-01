@@ -1,45 +1,142 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 import { Dialog as SheetPrimitive } from "radix-ui"
-
-import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
+import { Button } from "@/components/ui/button"
+
+const styles = stylex.create({
+  overlay: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 50,
+    backgroundColor: "rgb(0 0 0 / 0.1)",
+  },
+  content: {
+    position: "fixed",
+    zIndex: 50,
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+    backgroundColor: color.popover,
+    fontSize: "0.875rem",
+    color: color.popoverForeground,
+    boxShadow: "0 10px 30px rgb(0 0 0 / 0.12)",
+    transitionProperty: "transform, opacity",
+    transitionDuration: "200ms",
+  },
+  right: {
+    insetBlock: 0,
+    right: 0,
+    height: "100%",
+    width: "75%",
+    maxWidth: { default: null, "@media (min-width: 640px)": "24rem" },
+    borderLeftWidth: 1,
+    borderLeftStyle: "solid",
+    borderLeftColor: color.border,
+  },
+  left: {
+    insetBlock: 0,
+    left: 0,
+    height: "100%",
+    width: "75%",
+    maxWidth: { default: null, "@media (min-width: 640px)": "24rem" },
+    borderRightWidth: 1,
+    borderRightStyle: "solid",
+    borderRightColor: color.border,
+  },
+  top: {
+    insetInline: 0,
+    top: 0,
+    height: "auto",
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+  },
+  bottom: {
+    insetInline: 0,
+    bottom: 0,
+    height: "auto",
+    borderTopWidth: 1,
+    borderTopStyle: "solid",
+    borderTopColor: color.border,
+  },
+  close: {
+    position: "absolute",
+    top: "0.75rem",
+    right: "0.75rem",
+  },
+  header: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.125rem",
+    padding: "1rem",
+  },
+  footer: {
+    marginTop: "auto",
+    display: "flex",
+    flexDirection: "column",
+    gap: "0.5rem",
+    padding: "1rem",
+  },
+  title: {
+    fontFamily: "var(--font-heading)",
+    fontSize: "1rem",
+    fontWeight: 500,
+    color: color.foreground,
+  },
+  description: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  srOnly: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+  },
+})
+
+const sideStyles = {
+  top: styles.top,
+  right: styles.right,
+  bottom: styles.bottom,
+  left: styles.left,
+} as const
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
 
-function SheetTrigger({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
+function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
-function SheetClose({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Close>) {
+function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
-function SheetPortal({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
+function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
 function SheetOverlay({
   className,
+  xstyle,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+}: React.ComponentProps<typeof SheetPrimitive.Overlay> & { xstyle?: XStyle }) {
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
-      )}
+      {...sx(className, styles.overlay, xstyle)}
       {...props}
     />
   )
@@ -47,6 +144,7 @@ function SheetOverlay({
 
 function SheetContent({
   className,
+  xstyle,
   children,
   side = "right",
   showCloseButton = true,
@@ -56,6 +154,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
   overlayClassName?: string
+  xstyle?: XStyle
 }) {
   return (
     <SheetPortal>
@@ -63,23 +162,15 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
-        className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition duration-200 ease-in-out data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-[side=bottom]:data-open:slide-in-from-bottom-10 data-[side=left]:data-open:slide-in-from-left-10 data-[side=right]:data-open:slide-in-from-right-10 data-[side=top]:data-open:slide-in-from-top-10 data-closed:animate-out data-closed:fade-out-0 data-[side=bottom]:data-closed:slide-out-to-bottom-10 data-[side=left]:data-closed:slide-out-to-left-10 data-[side=right]:data-closed:slide-out-to-right-10 data-[side=top]:data-closed:slide-out-to-top-10",
-          className
-        )}
+        {...sx(className, styles.content, sideStyles[side], xstyle)}
         {...props}
       >
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-3 right-3"
-              size="icon-sm"
-            >
-              <XIcon
-              />
-              <span className="sr-only">Close</span>
+            <Button variant="ghost" size="icon-sm" xstyle={styles.close}>
+              <XIcon />
+              <span {...stylex.props(styles.srOnly)}>Close</span>
             </Button>
           </SheetPrimitive.Close>
         )}
@@ -88,50 +179,31 @@ function SheetContent({
   )
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn("flex flex-col gap-0.5 p-4", className)}
-      {...props}
-    />
-  )
+function SheetHeader({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="sheet-header" {...sx(className, styles.header, xstyle)} {...props} />
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
-      {...props}
-    />
-  )
+function SheetFooter({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="sheet-footer" {...sx(className, styles.footer, xstyle)} {...props} />
 }
 
 function SheetTitle({
   className,
+  xstyle,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
-  return (
-    <SheetPrimitive.Title
-      data-slot="sheet-title"
-      className={cn(
-        "font-heading text-base font-medium text-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+}: React.ComponentProps<typeof SheetPrimitive.Title> & { xstyle?: XStyle }) {
+  return <SheetPrimitive.Title data-slot="sheet-title" {...sx(className, styles.title, xstyle)} {...props} />
 }
 
 function SheetDescription({
   className,
+  xstyle,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
+}: React.ComponentProps<typeof SheetPrimitive.Description> & { xstyle?: XStyle }) {
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      {...sx(className, styles.description, xstyle)}
       {...props}
     />
   )

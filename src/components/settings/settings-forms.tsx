@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { clearQueuedToast, queueToast, toast } from "@/lib/toast";
 import {
   changePasswordAction,
@@ -18,8 +19,50 @@ import { readFormString } from "@/lib/form/fields";
 import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { color } from "@/styles/tokens.stylex";
+import { layout } from "@/styles/layout";
 
 const initialState: FormActionState = {};
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  deleteStack: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  fieldSurface: {
+    backgroundColor: {
+      default: color.card,
+      [stylex.when.ancestor(":is(.dark)")]:
+        "color-mix(in srgb, var(--input) 30%, transparent)",
+    },
+  },
+  submit: {
+    height: "2.5rem",
+    width: "fit-content",
+  },
+  confirmRow: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+    fontSize: "0.875rem",
+  },
+  checkbox: {
+    marginTop: "0.125rem",
+  },
+  confirmLabel: {
+    alignItems: "flex-start",
+    fontWeight: 400,
+    lineHeight: 1.625,
+  },
+});
 
 async function accountFormAction(
   _prev: FormActionState,
@@ -74,24 +117,24 @@ export function AccountSettingsForm({
   const [state, formAction] = useActionState(guardFormAction(accountFormAction), initialState);
 
   return (
-    <form key={state.attempt ?? 0} action={formAction} className="grid gap-4">
-      <div className="grid gap-2">
+    <form key={state.attempt ?? 0} action={formAction} {...stylex.props(styles.stack)}>
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor={nameId}>Name</Label>
         <Input
           id={nameId}
           name="displayName"
           defaultValue={state.fields?.displayName ?? displayName}
-          className="h-11 bg-card dark:bg-input/30"
+          xstyle={[layout.field, styles.fieldSurface]}
         />
       </div>
-      <div className="grid gap-2">
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor={emailId}>Email</Label>
         <Input
           id={emailId}
           name="email"
           type="email"
           defaultValue={state.fields?.email ?? email}
-          className="h-11 bg-card dark:bg-input/30"
+          xstyle={[layout.field, styles.fieldSurface]}
           onInput={(event) => {
             const next = foldEmail(event.currentTarget.value);
             if (event.currentTarget.value !== next) event.currentTarget.value = next;
@@ -99,7 +142,7 @@ export function AccountSettingsForm({
         />
       </div>
       <FormError result={state} />
-      <SubmitButton idle="Save account" pendingLabel="Saving…" className="h-10 w-fit" />
+      <SubmitButton idle="Save account" pendingLabel="Saving…" xstyle={styles.submit} />
     </form>
   );
 }
@@ -108,8 +151,8 @@ export function PasswordSettingsForm() {
   const passwordId = useId();
   const [state, formAction] = useActionState(guardFormAction(passwordFormAction), initialState);
   return (
-    <form key={state.attempt ?? 0} action={formAction} className="grid gap-4">
-      <div className="grid gap-2">
+    <form key={state.attempt ?? 0} action={formAction} {...stylex.props(styles.stack)}>
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor={passwordId}>New password</Label>
         <PasswordField
           id={passwordId}
@@ -120,7 +163,7 @@ export function PasswordSettingsForm() {
         />
       </div>
       <FormError result={state} />
-      <SubmitButton idle="Update password" pendingLabel="Updating…" className="h-10 w-fit" />
+      <SubmitButton idle="Update password" pendingLabel="Updating…" xstyle={styles.submit} />
     </form>
   );
 }
@@ -130,15 +173,15 @@ export function DeleteAccountForm() {
   const [confirmed, setConfirmed] = useState(false);
   const [, formAction] = useActionState(guardFormAction(deleteFormAction), initialState);
   return (
-    <form action={formAction} className="grid gap-3">
-      <div className="flex items-start gap-2 text-sm">
+    <form action={formAction} {...stylex.props(styles.deleteStack)}>
+      <div {...stylex.props(styles.confirmRow)}>
         <Checkbox
           id={confirmId}
           checked={confirmed}
           onCheckedChange={(value) => setConfirmed(value === true)}
-          className="mt-0.5"
+          xstyle={styles.checkbox}
         />
-        <Label htmlFor={confirmId} className="items-start font-normal leading-relaxed">
+        <Label htmlFor={confirmId} xstyle={styles.confirmLabel}>
           I understand this removes the saved resumes and analyses from this workspace.
         </Label>
       </div>
@@ -146,7 +189,7 @@ export function DeleteAccountForm() {
         idle="Delete workspace"
         pendingLabel="Deleting…"
         variant="destructive"
-        className="h-10 w-fit"
+        xstyle={styles.submit}
         disabled={!confirmed}
       />
     </form>

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { unauthorizedHref } from "@/lib/auth-email";
 import { getUser } from "@/lib/auth";
 import { countAnalyses, getProfile } from "@/lib/workspace";
+import { color, radius } from "@/styles/tokens.stylex";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -18,6 +20,82 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+const styles = stylex.create({
+  page: {
+    display: "grid",
+    minHeight: "100svh",
+    placeItems: "center",
+    backgroundColor: color.background,
+    paddingInline: "1rem",
+    paddingBlock: "2.5rem",
+  },
+  card: {
+    display: "grid",
+    width: "100%",
+    maxWidth: "42rem",
+    gap: "1.5rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: {
+      default: "1.5rem",
+      "@media (min-width: 768px)": "2rem",
+    },
+  },
+  kicker: {
+    marginTop: "2rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  title: {
+    marginTop: "0.5rem",
+    fontSize: "1.875rem",
+    fontWeight: 600,
+    letterSpacing: "-0.04em",
+  },
+  lead: {
+    marginTop: "0.75rem",
+    maxWidth: "36rem",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  stats: {
+    display: "grid",
+    gap: "0.75rem",
+    gridTemplateColumns: {
+      default: null,
+      "@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
+    },
+  },
+  stat: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    paddingInline: "1rem",
+    paddingBlock: "0.75rem",
+  },
+  statLabel: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  statValue: {
+    marginTop: "0.25rem",
+    fontWeight: 500,
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.75rem",
+  },
+  btnH11: {
+    height: "2.75rem",
+  },
+});
 
 export default function AdminPage() {
   return (
@@ -38,39 +116,39 @@ async function AdminContent() {
   ]);
 
   return (
-    <div className="grid min-h-svh place-items-center bg-background px-4 py-10">
-      <div className="grid w-full max-w-2xl gap-6 rounded-2xl border border-border bg-card p-6 md:p-8">
+    <div {...stylex.props(styles.page)}>
+      <div {...stylex.props(styles.card)}>
         <BrandMark />
         <div>
-          <p className="mt-8 text-sm text-muted-foreground">Admin</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em]">Workspace console</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          <p {...stylex.props(styles.kicker)}>Admin</p>
+          <h1 {...stylex.props(styles.title)}>Workspace console</h1>
+          <p {...stylex.props(styles.lead)}>
             This console shows the signed-in workspace only. Resume files and analyses stay private to this account.
           </p>
         </div>
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Name</dt>
-            <dd className="mt-1 font-medium">{profile.displayName}</dd>
+        <dl {...stylex.props(styles.stats)}>
+          <div {...stylex.props(styles.stat)}>
+            <dt {...stylex.props(styles.statLabel)}>Name</dt>
+            <dd {...stylex.props(styles.statValue)}>{profile.displayName}</dd>
           </div>
-          <div className="rounded-xl border border-border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Email</dt>
-            <dd className="mt-1 font-medium">{user.email || "Not set"}</dd>
+          <div {...stylex.props(styles.stat)}>
+            <dt {...stylex.props(styles.statLabel)}>Email</dt>
+            <dd {...stylex.props(styles.statValue)}>{user.email || "Not set"}</dd>
           </div>
-          <div className="rounded-xl border border-border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Resumes</dt>
-            <dd className="mt-1 font-medium">{profile.resumes.length}</dd>
+          <div {...stylex.props(styles.stat)}>
+            <dt {...stylex.props(styles.statLabel)}>Resumes</dt>
+            <dd {...stylex.props(styles.statValue)}>{profile.resumes.length}</dd>
           </div>
-          <div className="rounded-xl border border-border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Analyses</dt>
-            <dd className="mt-1 font-medium">{analysisCount}</dd>
+          <div {...stylex.props(styles.stat)}>
+            <dt {...stylex.props(styles.statLabel)}>Analyses</dt>
+            <dd {...stylex.props(styles.statValue)}>{analysisCount}</dd>
           </div>
         </dl>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild className="h-11">
+        <div {...stylex.props(styles.actions)}>
+          <Button asChild xstyle={styles.btnH11}>
             <Link href="/settings" prefetch={true}>Open settings</Link>
           </Button>
-          <Button asChild variant="outline" className="h-11">
+          <Button asChild variant="outline" xstyle={styles.btnH11}>
             <Link href="/dashboard" prefetch={true}>Open dashboard</Link>
           </Button>
         </div>

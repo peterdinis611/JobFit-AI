@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import {
   Pagination,
   PaginationContent,
@@ -15,6 +16,59 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { sx } from "@/lib/sx";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  bar: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "0.75rem",
+    alignItems: {
+      default: "stretch",
+      "@media (min-width: 640px)": "center",
+    },
+    justifyContent: {
+      default: "flex-start",
+      "@media (min-width: 640px)": "space-between",
+    },
+  },
+  range: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  controls: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  rows: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  trigger: {
+    minWidth: "4rem",
+  },
+  pager: {
+    marginInline: 0,
+    width: "auto",
+    justifyContent: "flex-end",
+  },
+  disabled: {
+    pointerEvents: "none",
+    opacity: 0.5,
+  },
+  pageBtn: {
+    height: "2.25rem",
+  },
+});
 
 export function TablePager({
   from,
@@ -46,20 +100,20 @@ export function TablePager({
   onPageSize?: (size: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="num text-sm text-muted-foreground">
+    <div {...stylex.props(styles.bar)}>
+      <p {...sx("num", styles.range)}>
         {from}–{to} of {total}
         {extra ? ` · ${extra}` : ""}
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div {...stylex.props(styles.controls)}>
         {onPageSize ? (
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <label {...stylex.props(styles.rows)}>
             Rows
             <Select
               value={String(pageSize)}
               onValueChange={(value) => onPageSize(Number(value))}
             >
-              <SelectTrigger size="sm" className="min-w-16">
+              <SelectTrigger size="sm" xstyle={styles.trigger}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -72,14 +126,14 @@ export function TablePager({
             </Select>
           </label>
         ) : null}
-        <Pagination className="mx-0 w-auto justify-end">
+        <Pagination xstyle={styles.pager}>
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
                 href="#"
                 text="Previous"
                 aria-disabled={!canPrevious}
-                className={!canPrevious ? "pointer-events-none opacity-50" : undefined}
+                xstyle={!canPrevious ? styles.disabled : undefined}
                 onClick={(event) => {
                   event.preventDefault();
                   if (canPrevious) onPrevious();
@@ -87,7 +141,7 @@ export function TablePager({
               />
             </PaginationItem>
             <PaginationItem>
-              <Button type="button" variant="outline" className="h-9" disabled>
+              <Button type="button" variant="outline" xstyle={styles.pageBtn} disabled>
                 <span className="num">
                   {pageCount === 0 ? 0 : pageIndex + 1} / {pageCount}
                 </span>
@@ -98,7 +152,7 @@ export function TablePager({
                 href="#"
                 text="Next"
                 aria-disabled={!canNext}
-                className={!canNext ? "pointer-events-none opacity-50" : undefined}
+                xstyle={!canNext ? styles.disabled : undefined}
                 onClick={(event) => {
                   event.preventDefault();
                   if (canNext) onNext();

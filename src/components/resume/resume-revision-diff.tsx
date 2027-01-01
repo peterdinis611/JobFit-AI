@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { TextDiffView } from "@/components/diff/text-diff-view";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +13,53 @@ import {
 } from "@/components/ui/dialog";
 import { formatWhen } from "@/lib/format-date";
 import type { ResumeRevision } from "@/lib/workspace";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  tall: {
+    height: "2.5rem",
+  },
+  dialog: {
+    maxHeight: "90vh",
+    overflow: "hidden",
+    maxWidth: {
+      default: "calc(100% - 2rem)",
+      "@media (min-width: 640px)": "64rem",
+    },
+  },
+  frame: {
+    overflow: "hidden",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+  },
+  article: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  head: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  lead: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+});
 
 export function ResumeRevisionDiffButton({
   revision,
@@ -26,11 +74,11 @@ export function ResumeRevisionDiffButton({
 
   return (
     <>
-      <Button type="button" variant="outline" className="h-10" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" xstyle={styles.tall} onClick={() => setOpen(true)}>
         Diff
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-5xl">
+        <DialogContent xstyle={styles.dialog}>
           <DialogHeader>
             <DialogTitle>Resume change</DialogTitle>
             <DialogDescription>
@@ -39,7 +87,7 @@ export function ResumeRevisionDiffButton({
                 : `First saved version from ${formatWhen(revision.createdAt)}.`}
             </DialogDescription>
           </DialogHeader>
-          <div className="overflow-hidden rounded-xl border border-border">
+          <div {...stylex.props(styles.frame)}>
             <TextDiffView
               leftLabel={leftLabel}
               rightLabel={rightLabel}
@@ -70,10 +118,10 @@ export function ResumeLatestDiff({
   if (!previous) return null;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card">
-      <header className="border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">Latest change</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <article {...stylex.props(styles.article)}>
+      <header {...stylex.props(styles.head)}>
+        <h2 {...stylex.props(styles.title)}>Latest change</h2>
+        <p {...stylex.props(styles.lead)}>
           {changed
             ? "Compare the resume in use with the save before it."
             : "The latest save matches the resume currently in use."}

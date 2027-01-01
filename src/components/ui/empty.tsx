@@ -1,103 +1,98 @@
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import * as React from "react"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty"
-      className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance",
-        className
-      )}
-      {...props}
-    />
-  )
+const styles = stylex.create({
+  empty: {
+    display: "flex",
+    width: "100%",
+    minWidth: 0,
+    flex: 1,
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "1rem",
+    borderRadius: "0.75rem",
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: color.border,
+    padding: "1.5rem",
+    textAlign: "center",
+  },
+  header: {
+    display: "flex",
+    maxWidth: "24rem",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  media: {
+    marginBottom: "0.5rem",
+    display: "flex",
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mediaIcon: {
+    width: "2rem",
+    height: "2rem",
+    borderRadius: "0.5rem",
+    backgroundColor: color.muted,
+    color: color.foreground,
+  },
+  title: {
+    fontFamily: "var(--font-heading)",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    letterSpacing: "-0.01em",
+  },
+  description: {
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  content: {
+    display: "flex",
+    width: "100%",
+    maxWidth: "24rem",
+    minWidth: 0,
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "0.625rem",
+    fontSize: "0.875rem",
+  },
+})
+
+function Empty({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="empty" {...sx(className, styles.empty, xstyle)} {...props} />
 }
-
-function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-header"
-      className={cn("flex max-w-sm flex-col items-center gap-2", className)}
-      {...props}
-    />
-  )
+function EmptyHeader({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="empty-header" {...sx(className, styles.header, xstyle)} {...props} />
 }
-
-const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-)
-
 function EmptyMedia({
   className,
+  xstyle,
   variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
+}: React.ComponentProps<"div"> & { variant?: "default" | "icon"; xstyle?: XStyle }) {
   return (
     <div
       data-slot="empty-icon"
       data-variant={variant}
-      className={cn(emptyMediaVariants({ variant, className }))}
+      {...sx(className, styles.media, variant === "icon" && styles.mediaIcon, xstyle)}
       {...props}
     />
   )
 }
-
-function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-title"
-      className={cn(
-        "font-heading text-sm font-medium tracking-tight",
-        className
-      )}
-      {...props}
-    />
-  )
+function EmptyTitle({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="empty-title" {...sx(className, styles.title, xstyle)} {...props} />
+}
+function EmptyDescription({ className, xstyle, ...props }: React.ComponentProps<"p"> & { xstyle?: XStyle }) {
+  return <div data-slot="empty-description" {...sx(className, styles.description, xstyle)} {...props} />
+}
+function EmptyContent({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="empty-content" {...sx(className, styles.content, xstyle)} {...props} />
 }
 
-function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return (
-    <div
-      data-slot="empty-description"
-      className={cn(
-        "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="empty-content"
-      className={cn(
-        "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-export {
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
-  EmptyContent,
-  EmptyMedia,
-}
+export { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia }

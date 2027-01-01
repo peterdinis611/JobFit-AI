@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import * as stylex from "@stylexjs/stylex";
 import {
   createColumnHelper,
   createSortedRowModel,
@@ -25,6 +26,33 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { AnalysisSummary } from "@/lib/workspace";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  opening: {
+    display: "grid",
+    gap: "0.25rem",
+  },
+  link: {
+    textUnderlineOffset: 4,
+    textDecoration: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+  posting: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+    textUnderlineOffset: 4,
+    textDecoration: {
+      default: "none",
+      ":hover": "underline",
+    },
+  },
+  scoreCell: {
+    textAlign: "right",
+  },
+});
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -46,11 +74,11 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("jobTitle", {
           header: "Opening",
           cell: ({ row }) => (
-            <div className="grid gap-1">
+            <div {...stylex.props(styles.opening)}>
               <Link
                 href={`/analyses/${row.original.id}`}
                 prefetch={true}
-                className="underline-offset-4 hover:underline"
+                {...stylex.props(styles.link)}
               >
                 {row.original.jobTitle || "Job opening"}
               </Link>
@@ -59,7 +87,7 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
                   href={row.original.jobUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+                  {...stylex.props(styles.posting)}
                 >
                   Original posting
                 </a>
@@ -128,7 +156,8 @@ export function RecentAnalysesTable({ items }: { items: AnalysisSummary[] }) {
             {row.getAllCells().map((cell) => (
               <TableCell
                 key={cell.id}
-                className={cell.column.id === "score" ? "num text-right" : undefined}
+                className={cell.column.id === "score" ? "num" : undefined}
+                xstyle={cell.column.id === "score" ? styles.scoreCell : undefined}
               >
                 <table.FlexRender cell={cell} />
               </TableCell>

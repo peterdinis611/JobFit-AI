@@ -46,7 +46,10 @@ describe("parameterized SQL", () => {
   it("keeps rate-limit keys in bound parameters", () => {
     const query = dialect.sqlToQuery(sql`
       insert into rate_limits (key, count, reset_at)
-      values (${INJECTION}, 1, ${"2027-01-01T00:00:00.000Z"})
+      values ${sql.join(
+        [sql`(${INJECTION}, 1, ${"2027-01-01T00:00:00.000Z"})`],
+        sql`, `,
+      )}
     `);
     assert.equal(query.sql.includes("drop table"), false);
     assert.equal(query.params.includes(INJECTION), true);

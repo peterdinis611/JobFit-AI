@@ -2,16 +2,55 @@
 
 import type { MouseEvent } from "react";
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import { useOptionalNavIntent } from "@/components/app/nav-intent";
-import { cn } from "cn";
+import { color } from "@/styles/tokens.stylex";
+import { sx, type XStyle } from "@/lib/sx";
+
+const styles = stylex.create({
+  mark: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.625rem",
+    fontWeight: 600,
+    letterSpacing: "-0.04em",
+    textDecoration: "none",
+    outline: "none",
+  },
+  app: {
+    color: color.primary,
+  },
+  inverse: {
+    color: "#fff",
+  },
+  badge: {
+    display: "grid",
+    width: "2rem",
+    height: "2rem",
+    placeItems: "center",
+    borderRadius: "0.75rem",
+    fontSize: 12,
+    fontWeight: 600,
+  },
+  badgeApp: {
+    backgroundColor: color.primary,
+    color: color.primaryForeground,
+  },
+  badgeInverse: {
+    backgroundColor: color.primaryForeground,
+    color: color.primary,
+  },
+});
 
 export function BrandMark({
   href = "/",
   className,
+  xstyle,
   tone = "app",
 }: {
   href?: string;
   className?: string;
+  xstyle?: XStyle;
   tone?: "app" | "landing" | "inverse";
 }) {
   const inverse = tone === "inverse";
@@ -39,23 +78,12 @@ export function BrandMark({
       prefetch={true}
       onClick={onClick}
       onNavigate={onNavigate}
-      className={cn(
-        "flex items-center gap-2.5 font-semibold tracking-[-0.04em] no-underline focus-visible:ring-3 focus-visible:outline-none",
-        inverse
-          ? "text-white focus-visible:ring-white/40"
-          : "text-primary focus-visible:ring-primary/40",
-        className,
-      )}
+      {...sx(className, styles.mark, inverse ? styles.inverse : styles.app, xstyle)}
     >
-      <span
-        className={cn(
-          "grid size-8 place-items-center rounded-xl text-[12px] font-semibold",
-          inverse ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground",
-        )}
-      >
+      <span {...stylex.props(styles.badge, inverse ? styles.badgeInverse : styles.badgeApp)}>
         jf
       </span>
-      <span className="group-data-[collapsible=icon]:hidden">jobfitAI</span>
+      <span className="brand-wordmark">jobfitAI</span>
     </Link>
   );
 }

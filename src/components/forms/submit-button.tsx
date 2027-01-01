@@ -4,18 +4,21 @@ import type { ComponentProps, ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { type XStyle } from "@/lib/sx";
 
 export function SubmitButton({
   idle,
   pendingLabel,
   disabled,
   className,
+  xstyle,
   variant,
 }: {
   idle: ReactNode;
   pendingLabel: string;
   disabled?: boolean;
   className?: string;
+  xstyle?: XStyle;
   variant?: ComponentProps<typeof Button>["variant"];
 }) {
   const { pending } = useFormStatus();
@@ -26,6 +29,7 @@ export function SubmitButton({
       variant={variant}
       disabled={disabled || pending}
       className={className}
+      xstyle={xstyle}
     >
       {pending ? <Spinner /> : null}
       {pending ? pendingLabel : idle}

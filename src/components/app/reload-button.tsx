@@ -1,9 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { retryWaitLabel, useRetryWait } from "@/components/app/retry-wait";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+const styles = stylex.create({
+  button: {
+    height: "2.75rem",
+  },
+});
 
 export function ReloadButton({
   label = "Retry request",
@@ -21,7 +28,7 @@ export function ReloadButton({
   return (
     <Button
       type="button"
-      className="h-11"
+      xstyle={styles.button}
       disabled={pending || waiting}
       onClick={() => {
         if (waiting) return;

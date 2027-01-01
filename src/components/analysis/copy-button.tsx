@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
+
+const styles = stylex.create({
+  tall: {
+    height: "2.5rem",
+  },
+});
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -19,7 +26,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
     <Button
       type="button"
       variant="outline"
-      className="h-10"
+      xstyle={styles.tall}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

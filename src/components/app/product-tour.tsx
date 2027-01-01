@@ -29,6 +29,37 @@ import {
 } from "@/lib/workspace-tour";
 import { Button } from "@/components/ui/button";
 import { Map } from "lucide-react";
+import * as stylex from "@stylexjs/stylex";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  tourButton: {
+    height: "2.25rem",
+    gap: "0.5rem",
+    paddingInline: "0.5rem",
+    color: color.mutedForeground,
+  },
+  tourLabel: {
+    display: {
+      default: "none",
+      "@media (min-width: 640px)": "inline",
+    },
+  },
+  landingTour: {
+    height: "2.75rem",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    paddingInline: "0.75rem",
+    color: color.foreground,
+  },
+  onboardingTour: {
+    height: "2.5rem",
+    paddingInline: "0.75rem",
+  },
+});
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -270,21 +301,21 @@ export function OnboardingTour() {
 
 export function TourButton({ className }: { className?: string }) {
   const pathname = usePathname();
-  const classes = className ?? "h-9 gap-2 px-2 text-muted-foreground";
   const onDashboard = pathname === "/dashboard";
 
   return (
     <Button
       type="button"
       variant="ghost"
-      className={classes}
+      className={className}
+      xstyle={className === undefined ? styles.tourButton : undefined}
       onClick={() => {
         window.dispatchEvent(new Event(onDashboard ? FULL_TOUR_EVENT : PAGE_TOUR_EVENT));
       }}
       aria-label={onDashboard ? "Walk through the workspace" : "Describe this page"}
     >
       <Map />
-      <span className="hidden sm:inline">Tour</span>
+      <span {...stylex.props(styles.tourLabel)}>Tour</span>
     </Button>
   );
 }
@@ -294,14 +325,14 @@ export function LandingTourButton() {
     <Button
       type="button"
       variant="ghost"
-      className="h-11 rounded-xl border border-border bg-card px-3 text-foreground"
+      xstyle={styles.landingTour}
       onClick={() => {
         window.dispatchEvent(new Event(LANDING_TOUR_EVENT));
       }}
       aria-label="Describe jobfitAI"
     >
       <Map />
-      <span className="hidden sm:inline">Tour</span>
+      <span {...stylex.props(styles.tourLabel)}>Tour</span>
     </Button>
   );
 }
@@ -311,7 +342,7 @@ export function OnboardingTourButton() {
     <Button
       type="button"
       variant="ghost"
-      className="h-10 px-3"
+      xstyle={styles.onboardingTour}
       onClick={() => {
         window.dispatchEvent(new Event(ONBOARDING_TOUR_EVENT));
       }}

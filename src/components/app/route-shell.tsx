@@ -1,4 +1,5 @@
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import { PageHeader } from "@/components/app/page-header";
 import {
   AnalysesFallback,
@@ -20,10 +21,25 @@ import {
 import { Button } from "@/components/ui/button";
 import { appRouteFor, type AppNavHref } from "@/lib/app-routes";
 
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1.5rem",
+  },
+  action: {
+    height: "2.5rem",
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+});
+
 export function RouteShell({ href }: { href: AppNavHref | string }) {
   if (href === "/analyses/compare") {
     return (
-      <div className="grid gap-6">
+      <div {...stylex.props(styles.stack)}>
         <PageHeader
           title="Compare openings"
           description="Read the score, keyword, letter, and text differences between two saved comparisons."
@@ -39,7 +55,7 @@ export function RouteShell({ href }: { href: AppNavHref | string }) {
 
   if (href.startsWith("/analyses/")) {
     return (
-      <div className="grid gap-6">
+      <div {...stylex.props(styles.stack)}>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -64,7 +80,7 @@ export function RouteShell({ href }: { href: AppNavHref | string }) {
   if (!route) return null;
 
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <PageHeader
         title={route.title}
         description={route.description}
@@ -79,7 +95,7 @@ export function RouteShell({ href }: { href: AppNavHref | string }) {
 function RouteAction({ href }: { href: AppNavHref }) {
   if (href === "/dashboard") {
     return (
-      <Button asChild variant="outline" className="h-10">
+      <Button asChild variant="outline" xstyle={styles.action}>
         <Link href="/analyses" prefetch={true}>
           Analysis history
         </Link>
@@ -89,7 +105,7 @@ function RouteAction({ href }: { href: AppNavHref }) {
 
   if (href === "/resume") {
     return (
-      <Button asChild variant="outline" className="h-10">
+      <Button asChild variant="outline" xstyle={styles.action}>
         <Link href="/dashboard" prefetch={true}>
           Check an opening
         </Link>
@@ -99,13 +115,13 @@ function RouteAction({ href }: { href: AppNavHref }) {
 
   if (href === "/analyses") {
     return (
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" className="h-10">
+      <div {...stylex.props(styles.actions)}>
+        <Button asChild variant="outline" xstyle={styles.action}>
           <Link href="/analyses/compare" prefetch={true}>
             Compare two
           </Link>
         </Button>
-        <Button asChild className="h-10">
+        <Button asChild xstyle={styles.action}>
           <Link href="/dashboard" prefetch={true}>
             New comparison
           </Link>
@@ -116,7 +132,7 @@ function RouteAction({ href }: { href: AppNavHref }) {
 
   if (href === "/pipeline") {
     return (
-      <Button asChild className="h-10">
+      <Button asChild xstyle={styles.action}>
         <Link href="/dashboard" prefetch={true}>
           New comparison
         </Link>

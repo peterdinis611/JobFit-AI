@@ -1,7 +1,17 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { Check } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { color } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  spinner: {
+    width: "1rem",
+    height: "1rem",
+    color: color.primary,
+  },
+});
 
 export const MATCH_STAGE_COPY = {
   resume: {
@@ -35,7 +45,7 @@ export function MatchProgress({ stage }: { stage: MatchProgressStage | null }) {
     >
       <header className="match-progress-head">
         <span className="match-progress-mark">
-          <Spinner className="size-4 text-primary" aria-hidden="true" />
+          <Spinner xstyle={styles.spinner} aria-hidden="true" />
         </span>
         <div>
           <strong>Comparing this opening</strong>

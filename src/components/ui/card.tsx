@@ -1,94 +1,99 @@
 import * as React from "react"
-import { cn } from "cn"
+import * as stylex from "@stylexjs/stylex"
+import { color, radius } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
+
+const styles = stylex.create({
+  card: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "1rem",
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    backgroundColor: color.card,
+    paddingBlock: "1rem",
+    fontSize: "0.875rem",
+    color: color.cardForeground,
+    boxShadow: "0 0 0 1px var(--border)",
+  },
+  cardSm: {
+    gap: "0.75rem",
+    paddingBlock: "0.75rem",
+  },
+  header: {
+    display: "grid",
+    alignItems: "start",
+    gap: "0.25rem",
+    paddingInline: "1rem",
+  },
+  title: {
+    fontFamily: "var(--font-heading)",
+    fontSize: "1rem",
+    lineHeight: 1.375,
+    fontWeight: 500,
+  },
+  description: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  action: {
+    gridColumnStart: "2",
+    gridRow: "span 2",
+    alignSelf: "start",
+    justifySelf: "end",
+  },
+  content: {
+    paddingInline: "1rem",
+  },
+  footer: {
+    display: "flex",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopStyle: "solid",
+    borderTopColor: color.border,
+    backgroundColor: "color-mix(in srgb, var(--muted) 50%, transparent)",
+    padding: "1rem",
+  },
+})
 
 function Card({
   className,
+  xstyle,
   size = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & { size?: "default" | "sm"; xstyle?: XStyle }) {
   return (
     <div
       data-slot="card"
       data-size={size}
-      className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-2xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-border [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl",
-        className
-      )}
+      {...sx(className, styles.card, size === "sm" && styles.cardSm, xstyle)}
       {...props}
     />
   )
 }
 
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-header"
-      className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-sm px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
-        className
-      )}
-      {...props}
-    />
-  )
+function CardHeader({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="card-header" {...sx(className, styles.header, xstyle)} {...props} />
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn(
-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
-        className
-      )}
-      {...props}
-    />
-  )
+function CardTitle({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="card-title" {...sx(className, styles.title, xstyle)} {...props} />
 }
 
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
+function CardDescription({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="card-description" {...sx(className, styles.description, xstyle)} {...props} />
 }
 
-function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
+function CardAction({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="card-action" {...sx(className, styles.action, xstyle)} {...props} />
 }
 
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-(--card-spacing)", className)}
-      {...props}
-    />
-  )
+function CardContent({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="card-content" {...sx(className, styles.content, xstyle)} {...props} />
 }
 
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn(
-        "flex items-center rounded-b-sm border-t bg-muted/50 p-(--card-spacing)",
-        className
-      )}
-      {...props}
-    />
-  )
+function CardFooter({ className, xstyle, ...props }: React.ComponentProps<"div"> & { xstyle?: XStyle }) {
+  return <div data-slot="card-footer" {...sx(className, styles.footer, xstyle)} {...props} />
 }
 
 export {

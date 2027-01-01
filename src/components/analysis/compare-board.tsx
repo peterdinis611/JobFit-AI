@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import { ScoreStamp } from "@/components/analysis/score-stamp";
 import { TextDiffView } from "@/components/diff/text-diff-view";
 import {
@@ -30,6 +31,280 @@ import { diffLists, keywordShift } from "@/lib/diff/sets";
 import { diffText } from "@/lib/diff/text-diff";
 import { resultImprovements, resultKeepAsIs, verdictLabel } from "@/lib/match/score";
 import type { StoredAnalysis } from "@/lib/workspace";
+import { sx } from "@/lib/sx";
+import { layout } from "@/styles/layout";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  stack3: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  scoreBoard: {
+    display: "grid",
+    gap: "1.25rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 1024px)": "1fr auto 1fr",
+    },
+    alignItems: {
+      default: "stretch",
+      "@media (min-width: 1024px)": "center",
+    },
+  },
+  railHead: {
+    display: "flex",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+  },
+  kicker: {
+    fontSize: "0.75rem",
+    fontWeight: 600,
+    letterSpacing: "0.16em",
+    color: color.mutedForeground,
+    textTransform: "uppercase",
+  },
+  railTitle: {
+    marginTop: "0.25rem",
+    textAlign: "left",
+    fontSize: "1.125rem",
+    fontWeight: 500,
+    letterSpacing: "-0.03em",
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    padding: 0,
+    color: "inherit",
+  },
+  hoverCard: {
+    width: "18rem",
+  },
+  hoverTitle: {
+    fontWeight: 500,
+  },
+  hoverMeta: {
+    marginTop: "0.25rem",
+    color: color.mutedForeground,
+  },
+  hoverHeadline: {
+    marginTop: "0.5rem",
+  },
+  mutedSm: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  deltaBox: {
+    justifySelf: "center",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.background,
+    paddingInline: "1rem",
+    paddingBlock: "0.75rem",
+    textAlign: "center",
+  },
+  deltaValue: {
+    marginTop: "0.25rem",
+    fontSize: "1.875rem",
+    letterSpacing: "-0.05em",
+    color: color.primary,
+  },
+  deltaCopy: {
+    marginTop: "0.25rem",
+    maxWidth: "12rem",
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  chips: {
+    display: "grid",
+    gap: "0.75rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "repeat(3, minmax(0, 1fr))",
+    },
+  },
+  chip: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.background,
+    paddingInline: "0.75rem",
+    paddingBlock: "0.5rem",
+  },
+  chipKicker: {
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: "0.14em",
+    color: color.mutedForeground,
+    textTransform: "uppercase",
+  },
+  chipValue: {
+    marginTop: "0.25rem",
+    fontSize: "1.125rem",
+    letterSpacing: "-0.04em",
+  },
+  chipMeta: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  tabsList: {
+    height: "auto",
+    minHeight: "2rem",
+    width: "100%",
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
+  },
+  tabPad: {
+    paddingTop: "1rem",
+  },
+  tabStack: {
+    display: "grid",
+    gap: "1rem",
+    paddingTop: "1rem",
+  },
+  adviceStack: {
+    display: "grid",
+    gap: "1.5rem",
+    paddingTop: "1rem",
+  },
+  panel: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  panelHead: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  heading: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  lead: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  keywordBar: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "0.75rem",
+  },
+  popover: {
+    width: "20rem",
+  },
+  popoverTitle: {
+    fontWeight: 500,
+  },
+  popoverCopy: {
+    marginTop: "0.5rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  cols3: {
+    marginTop: "0.75rem",
+    display: "grid",
+    gap: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 1024px)": "repeat(3, minmax(0, 1fr))",
+    },
+  },
+  cols2: {
+    marginTop: "0.75rem",
+    display: "grid",
+    gap: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 1024px)": "repeat(2, minmax(0, 1fr))",
+    },
+  },
+  wrapBadges: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  emptyTerms: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  accordion: {
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    paddingInline: "1.25rem",
+  },
+  accordionGrid: {
+    display: "grid",
+    gap: "1rem",
+    paddingBottom: "0.75rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 1024px)": "repeat(3, minmax(0, 1fr))",
+    },
+  },
+  pair: {
+    display: "grid",
+    gap: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 1280px)": "repeat(2, minmax(0, 1fr))",
+    },
+  },
+  resultCard: {
+    display: "grid",
+    gap: "1rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+  },
+  resultTitle: {
+    marginTop: "0.5rem",
+    fontSize: "1.5rem",
+    letterSpacing: "-0.04em",
+  },
+  resultHeadline: {
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  resultScore: {
+    fontSize: "0.875rem",
+  },
+  btnH9: {
+    height: "2.25rem",
+  },
+  btnH10Fit: {
+    height: "2.5rem",
+    width: "fit-content",
+  },
+});
 
 function openingTitle(analysis: StoredAnalysis) {
   return analysis.jobTitle || analysis.result.roleTitle || "Job opening";
@@ -54,9 +329,9 @@ function KeywordColumn({
           {items.length} {items.length === 1 ? "term" : "terms"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-wrap gap-2">
+      <CardContent xstyle={styles.wrapBadges}>
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{empty}</p>
+          <p {...stylex.props(styles.emptyTerms)}>{empty}</p>
         ) : (
           items.map((item) => (
             <Badge
@@ -80,27 +355,27 @@ function ScoreRail({
   side: "Left" | "Right";
 }) {
   return (
-    <div className="grid gap-3">
-      <div className="flex items-start justify-between gap-3">
+    <div {...stylex.props(styles.stack3)}>
+      <div {...stylex.props(styles.railHead)}>
         <div>
-          <p className="text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+          <p {...stylex.props(styles.kicker)}>
             {side}
           </p>
           <HoverCard>
             <HoverCardTrigger asChild>
-              <button type="button" className="mt-1 text-left text-lg font-medium tracking-[-0.03em]">
+              <button type="button" {...stylex.props(styles.railTitle)}>
                 {openingTitle(analysis)}
               </button>
             </HoverCardTrigger>
-            <HoverCardContent align="start" className="w-72">
-              <p className="font-medium">{openingTitle(analysis)}</p>
-              <p className="mt-1 text-muted-foreground">
+            <HoverCardContent align="start" xstyle={styles.hoverCard}>
+              <p {...stylex.props(styles.hoverTitle)}>{openingTitle(analysis)}</p>
+              <p {...stylex.props(styles.hoverMeta)}>
                 {analysis.company || "Opening"} · {applicationStatusLabel(analysis.status)}
               </p>
-              <p className="mt-2">{analysis.result.headline}</p>
+              <p {...stylex.props(styles.hoverHeadline)}>{analysis.result.headline}</p>
             </HoverCardContent>
           </HoverCard>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p {...stylex.props(styles.mutedSm)}>
             {analysis.score} · {verdictLabel(analysis.verdict)}
           </p>
         </div>
@@ -140,12 +415,12 @@ function SimilarityChip({
 }) {
   const diff = diffText(leftText, rightText);
   return (
-    <div className="rounded-xl border border-border bg-background px-3 py-2">
-      <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+    <div {...stylex.props(styles.chip)}>
+      <p {...stylex.props(styles.chipKicker)}>
         {label}
       </p>
-      <p className="num mt-1 text-lg tracking-[-0.04em]">{diff.similarity}%</p>
-      <p className="text-xs text-muted-foreground">
+      <p {...sx("num", styles.chipValue)}>{diff.similarity}%</p>
+      <p {...stylex.props(styles.chipMeta)}>
         +{diff.added} / −{diff.removed}
         {diff.moved ? ` · ${diff.moved} moved` : ""}
       </p>
@@ -182,22 +457,22 @@ export function CompareBoard({
   const delta = right.score - left.score;
 
   return (
-    <div className="grid gap-4">
-      <section className="grid gap-5 rounded-2xl border border-border bg-card p-5 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+    <div {...stylex.props(styles.stack)}>
+      <section {...stylex.props(styles.scoreBoard)}>
         <ScoreRail analysis={left} side="Left" />
-        <div className="justify-self-center rounded-2xl border border-border bg-background px-4 py-3 text-center">
-          <p className="text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+        <div {...stylex.props(styles.deltaBox)}>
+          <p {...stylex.props(styles.kicker)}>
             Score delta
           </p>
-          <p className="num mt-1 text-3xl tracking-[-0.05em] text-primary">
+          <p {...sx("num", styles.deltaValue)}>
             {delta > 0 ? `+${delta}` : delta}
           </p>
-          <p className="mt-1 max-w-[12rem] text-xs text-muted-foreground">{deltaCopy(left.score, right.score)}</p>
+          <p {...stylex.props(styles.deltaCopy)}>{deltaCopy(left.score, right.score)}</p>
         </div>
         <ScoreRail analysis={right} side="Right" />
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section {...stylex.props(styles.chips)}>
         <SimilarityChip label="Opening text" leftText={left.jobText} rightText={right.jobText} />
         <SimilarityChip label="Resume snapshot" leftText={left.cvText} rightText={right.cvText} />
         <SimilarityChip
@@ -210,7 +485,7 @@ export function CompareBoard({
       <Separator />
 
       <Tabs defaultValue="jobs">
-        <TabsList className="h-auto min-h-8 w-full flex-wrap justify-start">
+        <TabsList xstyle={styles.tabsList}>
           <TabsTrigger value="jobs">Opening text</TabsTrigger>
           <TabsTrigger value="summary">Summary</TabsTrigger>
           <TabsTrigger value="letter">Cover letter</TabsTrigger>
@@ -218,11 +493,11 @@ export function CompareBoard({
           <TabsTrigger value="advice">Advice</TabsTrigger>
           <TabsTrigger value="resume">Resume snapshot</TabsTrigger>
         </TabsList>
-        <TabsContent value="jobs" className="pt-4">
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border px-5 py-4">
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Opening text diff</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+        <TabsContent value="jobs" xstyle={styles.tabPad}>
+          <article {...stylex.props(styles.panel)}>
+            <header {...stylex.props(styles.panelHead)}>
+              <h2 {...stylex.props(styles.heading)}>Opening text diff</h2>
+              <p {...stylex.props(styles.lead)}>
                 Line and word changes between the two pasted job openings.
               </p>
             </header>
@@ -234,11 +509,11 @@ export function CompareBoard({
             />
           </article>
         </TabsContent>
-        <TabsContent value="summary" className="pt-4">
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border px-5 py-4">
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Fit summary diff</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+        <TabsContent value="summary" xstyle={styles.tabPad}>
+          <article {...stylex.props(styles.panel)}>
+            <header {...stylex.props(styles.panelHead)}>
+              <h2 {...stylex.props(styles.heading)}>Fit summary diff</h2>
+              <p {...stylex.props(styles.lead)}>
                 How the written verdict changed from the left opening to the right opening.
               </p>
             </header>
@@ -250,11 +525,11 @@ export function CompareBoard({
             />
           </article>
         </TabsContent>
-        <TabsContent value="letter" className="pt-4">
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border px-5 py-4">
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Cover letter diff</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+        <TabsContent value="letter" xstyle={styles.tabPad}>
+          <article {...stylex.props(styles.panel)}>
+            <header {...stylex.props(styles.panelHead)}>
+              <h2 {...stylex.props(styles.heading)}>Cover letter diff</h2>
+              <p {...stylex.props(styles.lead)}>
                 The letters saved with each opening, including rewritten sentences and moved lines.
               </p>
             </header>
@@ -266,20 +541,20 @@ export function CompareBoard({
             />
           </article>
         </TabsContent>
-        <TabsContent value="keywords" className="grid gap-4 pt-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-muted-foreground">
+        <TabsContent value="keywords" xstyle={styles.tabStack}>
+          <div {...stylex.props(styles.keywordBar)}>
+            <p {...stylex.props(layout.sm, layout.muted)}>
               Keyword columns split terms that belong to one opening or to both.
             </p>
             <Popover>
               <PopoverTrigger asChild>
-                <Button type="button" variant="outline" className="h-9">
+                <Button type="button" variant="outline" xstyle={styles.btnH9}>
                   How to read this
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="start" className="w-80">
-                <p className="font-medium">Keyword diff</p>
-                <p className="mt-2 text-sm text-muted-foreground">
+              <PopoverContent align="start" xstyle={styles.popover}>
+                <p {...stylex.props(styles.popoverTitle)}>Keyword diff</p>
+                <p {...stylex.props(styles.popoverCopy)}>
                   Left only is unique to the left opening. Shared appears in both results.
                   Right only is unique to the right opening. The same split is used for
                   present keywords, missing keywords, strengths, and gaps.
@@ -288,27 +563,27 @@ export function CompareBoard({
             </Popover>
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Already on the resume</h2>
-            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+            <h2 {...stylex.props(styles.heading)}>Already on the resume</h2>
+            <div {...stylex.props(styles.cols3)}>
               <KeywordColumn title="Left only" items={present.onlyLeft} empty="Nothing unique on the left." tone="left" />
               <KeywordColumn title="Shared" items={present.shared} empty="No shared present keywords." tone="shared" />
               <KeywordColumn title="Right only" items={present.onlyRight} empty="Nothing unique on the right." tone="right" />
             </div>
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Missing from the resume</h2>
-            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+            <h2 {...stylex.props(styles.heading)}>Missing from the resume</h2>
+            <div {...stylex.props(styles.cols3)}>
               <KeywordColumn title="Left only" items={missing.onlyLeft} empty="The left opening has no unique gaps." tone="left" />
               <KeywordColumn title="Shared" items={missing.shared} empty="No shared missing keywords." tone="shared" />
               <KeywordColumn title="Right only" items={missing.onlyRight} empty="The right opening has no unique gaps." tone="right" />
             </div>
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Keyword shift</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h2 {...stylex.props(styles.heading)}>Keyword shift</h2>
+            <p {...stylex.props(styles.lead)}>
               Terms that moved from missing to present, or the other way around, between the two checks.
             </p>
-            <div className="mt-3 grid gap-4 lg:grid-cols-2">
+            <div {...stylex.props(styles.cols2)}>
               <KeywordColumn
                 title="Gained on the right"
                 items={shift.gained}
@@ -324,35 +599,35 @@ export function CompareBoard({
             </div>
           </div>
         </TabsContent>
-        <TabsContent value="advice" className="grid gap-6 pt-4">
+        <TabsContent value="advice" xstyle={styles.adviceStack}>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Resume fixes</h2>
-            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+            <h2 {...stylex.props(styles.heading)}>Resume fixes</h2>
+            <div {...stylex.props(styles.cols3)}>
               <KeywordColumn title="Left only" items={fixes.onlyLeft} empty="No unique left fixes." tone="left" />
               <KeywordColumn title="Shared" items={fixes.shared} empty="No shared fixes." tone="shared" />
               <KeywordColumn title="Right only" items={fixes.onlyRight} empty="No unique right fixes." tone="right" />
             </div>
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Improvements</h2>
-            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+            <h2 {...stylex.props(styles.heading)}>Improvements</h2>
+            <div {...stylex.props(styles.cols3)}>
               <KeywordColumn title="Left only" items={improvements.onlyLeft} empty="No unique left improvements." tone="left" />
               <KeywordColumn title="Shared" items={improvements.shared} empty="No shared improvements." tone="shared" />
               <KeywordColumn title="Right only" items={improvements.onlyRight} empty="No unique right improvements." tone="right" />
             </div>
           </div>
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Keep as is</h2>
-            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+            <h2 {...stylex.props(styles.heading)}>Keep as is</h2>
+            <div {...stylex.props(styles.cols3)}>
               <KeywordColumn title="Left only" items={keep.onlyLeft} empty="No unique left keep-as-is notes." tone="left" />
               <KeywordColumn title="Shared" items={keep.shared} empty="No shared keep-as-is notes." tone="shared" />
               <KeywordColumn title="Right only" items={keep.onlyRight} empty="No unique right keep-as-is notes." tone="right" />
             </div>
           </div>
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border px-5 py-4">
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Gap notes</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+          <article {...stylex.props(styles.panel)}>
+            <header {...stylex.props(styles.panelHead)}>
+              <h2 {...stylex.props(styles.heading)}>Gap notes</h2>
+              <p {...stylex.props(styles.lead)}>
                 Why each gap matters and how the result suggested closing it.
               </p>
             </header>
@@ -364,11 +639,11 @@ export function CompareBoard({
             />
           </article>
         </TabsContent>
-        <TabsContent value="resume" className="pt-4">
-          <article className="overflow-hidden rounded-2xl border border-border bg-card">
-            <header className="border-b border-border px-5 py-4">
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Resume snapshot diff</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+        <TabsContent value="resume" xstyle={styles.tabPad}>
+          <article {...stylex.props(styles.panel)}>
+            <header {...stylex.props(styles.panelHead)}>
+              <h2 {...stylex.props(styles.heading)}>Resume snapshot diff</h2>
+              <p {...stylex.props(styles.lead)}>
                 Each analysis keeps the resume text used at the time of the check.
               </p>
             </header>
@@ -382,11 +657,11 @@ export function CompareBoard({
         </TabsContent>
       </Tabs>
 
-      <Accordion type="multiple" defaultValue={["strengths", "gaps"]} className="rounded-2xl border border-border bg-card px-5">
+      <Accordion type="multiple" defaultValue={["strengths", "gaps"]} xstyle={styles.accordion}>
         <AccordionItem value="strengths">
           <AccordionTrigger>Strengths compared</AccordionTrigger>
           <AccordionContent>
-            <div className="grid gap-4 pb-3 lg:grid-cols-3">
+            <div {...stylex.props(styles.accordionGrid)}>
               <KeywordColumn title="Left only" items={strengths.onlyLeft} empty="No unique left strengths." tone="left" />
               <KeywordColumn title="Shared" items={strengths.shared} empty="No shared strengths." tone="shared" />
               <KeywordColumn title="Right only" items={strengths.onlyRight} empty="No unique right strengths." tone="right" />
@@ -396,7 +671,7 @@ export function CompareBoard({
         <AccordionItem value="gaps">
           <AccordionTrigger>Gaps compared</AccordionTrigger>
           <AccordionContent>
-            <div className="grid gap-4 pb-3 lg:grid-cols-3">
+            <div {...stylex.props(styles.accordionGrid)}>
               <KeywordColumn title="Left only" items={gaps.onlyLeft} empty="No unique left gaps." tone="left" />
               <KeywordColumn title="Shared" items={gaps.shared} empty="No shared gaps." tone="shared" />
               <KeywordColumn title="Right only" items={gaps.onlyRight} empty="No unique right gaps." tone="right" />
@@ -405,20 +680,20 @@ export function CompareBoard({
         </AccordionItem>
       </Accordion>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div {...stylex.props(styles.pair)}>
         {[left, right].map((analysis) => (
-          <article key={analysis.id} className="grid gap-4 rounded-2xl border border-border bg-card p-5">
+          <article key={analysis.id} {...stylex.props(styles.resultCard)}>
             <div>
-              <p className="text-sm text-muted-foreground">
+              <p {...stylex.props(layout.sm, layout.muted)}>
                 {analysis.company || "Opening"} · {applicationStatusLabel(analysis.status)}
               </p>
-              <h2 className="mt-2 text-2xl tracking-[-0.04em]">{openingTitle(analysis)}</h2>
+              <h2 {...stylex.props(styles.resultTitle)}>{openingTitle(analysis)}</h2>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">{analysis.result.headline}</p>
-            <p className="text-sm">
+            <p {...stylex.props(styles.resultHeadline)}>{analysis.result.headline}</p>
+            <p {...stylex.props(styles.resultScore)}>
               {analysis.score} · {verdictLabel(analysis.verdict)}
             </p>
-            <Button asChild variant="outline" className="h-10 w-fit">
+            <Button asChild variant="outline" xstyle={styles.btnH10Fit}>
               <Link href={`/analyses/${analysis.id}`} prefetch={true}>
                 Open result
               </Link>

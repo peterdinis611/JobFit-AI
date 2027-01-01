@@ -1,20 +1,31 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 import { Label as LabelPrimitive } from "radix-ui"
+import * as stylex from "@stylexjs/stylex"
+import { sx, type XStyle } from "@/lib/sx"
+
+const styles = stylex.create({
+  label: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    fontSize: "0.875rem",
+    lineHeight: 1,
+    fontWeight: 500,
+    userSelect: "none",
+  },
+})
 
 function Label({
   className,
+  xstyle,
   ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+}: React.ComponentProps<typeof LabelPrimitive.Root> & { xstyle?: XStyle }) {
   return (
     <LabelPrimitive.Root
       data-slot="label"
-      className={cn(
-        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        className
-      )}
+      {...sx(className, styles.label, xstyle)}
       {...props}
     />
   )

@@ -2,10 +2,53 @@
 
 import { useEffect, useTransition, type ReactNode } from "react";
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { isConnectionError } from "@/lib/connection-error";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  action: {
+    height: "2.75rem",
+    paddingInline: "1rem",
+  },
+  panel: {
+    display: "grid",
+    gap: "1rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.5rem",
+  },
+  code: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  title: {
+    fontSize: "1.5rem",
+    fontWeight: 600,
+    letterSpacing: "-0.04em",
+  },
+  description: {
+    maxWidth: "36rem",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  digest: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.75rem",
+  },
+});
 
 function errorDigest(error: unknown) {
   if (error && typeof error === "object" && "digest" in error) {
@@ -48,14 +91,14 @@ export function RouteError({
     <>
       <Button
         type="button"
-        className="h-11 px-4"
+        xstyle={styles.action}
         disabled={pending}
         onClick={() => startTransition(() => retry())}
       >
         {pending ? <Spinner /> : null}
         {pending ? "Retrying…" : timedOut ? "Retry request" : "Try again"}
       </Button>
-      <Button asChild variant="outline" className="h-11 px-4">
+      <Button asChild variant="outline" xstyle={styles.action}>
         <Link href={homeHref} prefetch={true}>
           {homeLabel}
         </Link>
@@ -98,14 +141,14 @@ function ErrorPanel({
   actions: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 rounded-2xl border border-border bg-card p-6">
-      <p className="text-sm text-muted-foreground">500</p>
-      <h1 className="text-2xl font-semibold tracking-[-0.04em]">{title}</h1>
-      <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+    <div {...stylex.props(styles.panel)}>
+      <p {...stylex.props(styles.code)}>500</p>
+      <h1 {...stylex.props(styles.title)}>{title}</h1>
+      <p {...stylex.props(styles.description)}>{description}</p>
       {digest ? (
-        <p className="text-xs text-muted-foreground">Reference {digest}</p>
+        <p {...stylex.props(styles.digest)}>Reference {digest}</p>
       ) : null}
-      <div className="flex flex-wrap gap-3">{actions}</div>
+      <div {...stylex.props(styles.actions)}>{actions}</div>
     </div>
   );
 }

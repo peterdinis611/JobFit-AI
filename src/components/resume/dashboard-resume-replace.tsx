@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { usePdfDropIncoming } from "@/components/forms/pdf-drop-scope";
 import { ResumeForm } from "@/components/forms/resume-form";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,23 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+
+const styles = stylex.create({
+  root: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  trigger: {
+    height: "2.5rem",
+    width: "fit-content",
+  },
+  closed: {
+    display: {
+      default: null,
+      ':is([data-state="closed"])': "none",
+    },
+  },
+});
 
 export function DashboardResumeReplace({
   filename,
@@ -21,13 +39,13 @@ export function DashboardResumeReplace({
   usePdfDropIncoming(() => setOpen(true));
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="grid gap-3">
+    <Collapsible open={open} onOpenChange={setOpen} {...stylex.props(styles.root)}>
       <CollapsibleTrigger asChild>
-        <Button type="button" variant="outline" className="h-10 w-fit">
+        <Button type="button" variant="outline" xstyle={styles.trigger}>
           {open ? "Hide replace form" : "Replace this PDF"}
         </Button>
       </CollapsibleTrigger>
-      <CollapsibleContent forceMount className="data-[state=closed]:hidden">
+      <CollapsibleContent forceMount {...stylex.props(styles.closed)}>
         <ResumeForm
           filename={filename}
           resumeId={resumeId}

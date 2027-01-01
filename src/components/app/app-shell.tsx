@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
 import { FileUser, Kanban, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
+import * as stylex from "@stylexjs/stylex";
 import { TourButton, WorkspaceTour } from "@/components/app/product-tour";
 import { Spinner } from "@/components/ui/spinner";
 import { AppHotkeys } from "@/components/app/app-hotkeys";
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { appNavRoutes, appNavTitle, isWorkspacePendingHref } from "@/lib/app-routes";
+import { color, radius } from "@/styles/tokens.stylex";
 
 const icons = {
   "/dashboard": LayoutDashboard,
@@ -44,12 +46,123 @@ const icons = {
   "/settings": Settings,
 } as const;
 
+const styles = stylex.create({
+  navHint: {
+    marginLeft: "auto",
+    width: "0.375rem",
+    height: "0.375rem",
+    borderRadius: 999,
+    backgroundColor: color.primary,
+    transitionProperty: "opacity",
+  },
+  navHintOn: {
+    opacity: 1,
+  },
+  navHintOff: {
+    opacity: 0,
+  },
+  navButton: {
+    height: "2.5rem",
+    borderRadius: radius.xl,
+  },
+  header: {
+    position: "sticky",
+    top: 0,
+    zIndex: 20,
+    display: "flex",
+    height: "3.5rem",
+    alignItems: "center",
+    gap: "0.5rem",
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    backgroundColor: "color-mix(in srgb, var(--background) 85%, transparent)",
+    paddingInline: {
+      default: "1rem",
+      "@media (min-width: 768px)": "1.5rem",
+    },
+    backdropFilter: "blur(12px)",
+  },
+  menuTrigger: {
+    display: {
+      default: "inline-flex",
+      "@media (min-width: 768px)": "none",
+    },
+  },
+  headerTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+  },
+  headerActions: {
+    marginLeft: "auto",
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  shortcuts: {
+    display: {
+      default: "none",
+      "@media (min-width: 640px)": "inline-flex",
+    },
+    height: "2.25rem",
+    gap: "0.5rem",
+    paddingInline: "0.5rem",
+    color: color.mutedForeground,
+  },
+  main: {
+    marginInline: "auto",
+    width: "100%",
+    maxWidth: "72rem",
+    flex: 1,
+    paddingInline: {
+      default: "1rem",
+      "@media (min-width: 768px)": "2rem",
+    },
+    paddingBlock: {
+      default: "1.5rem",
+      "@media (min-width: 768px)": "2rem",
+    },
+    outline: "none",
+  },
+  sidebar: {
+    borderRightWidth: 1,
+    borderRightStyle: "solid",
+    borderRightColor: color.sidebarBorder,
+  },
+  sidebarHeader: {
+    gap: "0.75rem",
+    paddingInline: "0.75rem",
+    paddingBlock: "1rem",
+  },
+  brand: {
+    paddingInline: "0.25rem",
+  },
+  sidebarFooter: {
+    gap: "0.75rem",
+  },
+  separator: {
+    backgroundColor: color.sidebarBorder,
+  },
+  avatarFallback: {
+    backgroundColor: color.sidebarPrimary,
+    fontSize: "0.75rem",
+    fontWeight: 700,
+    color: color.sidebarPrimaryForeground,
+  },
+  inset: {
+    backgroundColor: color.background,
+  },
+  spinner: {
+    color: color.primary,
+  },
+});
+
 function NavHint() {
   const { pending } = useLinkStatus();
   return (
     <span
       aria-hidden="true"
-      className={`ml-auto size-1.5 rounded-full bg-primary transition-opacity ${pending ? "opacity-100" : "opacity-0"}`}
+      {...stylex.props(styles.navHint, pending ? styles.navHintOn : styles.navHintOff)}
     />
   );
 }
@@ -87,7 +200,7 @@ function AppNav() {
               asChild
               isActive={active}
               tooltip={route.nav}
-              className="h-10 rounded-xl"
+              xstyle={styles.navButton}
             >
               <Link
                 href={route.href}
@@ -121,16 +234,16 @@ function AppHeader() {
   const { shownPath, pending } = useNavIntent();
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md md:px-6">
-      <SidebarTrigger className="md:hidden" aria-label="Open menu" data-tour="menu" />
-      <p className="text-sm font-medium">{appNavTitle(shownPath)}</p>
-      {pending ? <Spinner className="text-primary" /> : null}
-      <div className="ml-auto flex items-center gap-2">
+    <header {...stylex.props(styles.header)}>
+      <SidebarTrigger xstyle={styles.menuTrigger} aria-label="Open menu" data-tour="menu" />
+      <p {...stylex.props(styles.headerTitle)}>{appNavTitle(shownPath)}</p>
+      {pending ? <Spinner xstyle={styles.spinner} /> : null}
+      <div {...stylex.props(styles.headerActions)}>
         <TourButton />
         <Button
           type="button"
           variant="ghost"
-          className="hidden h-9 gap-2 px-2 text-muted-foreground sm:inline-flex"
+          xstyle={styles.shortcuts}
           data-tour="shortcuts"
           onClick={() => {
             window.dispatchEvent(new Event("jobfit:shortcuts"));
@@ -155,7 +268,7 @@ function AppMain({ children }: { children: ReactNode }) {
     <div
       id="content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8 md:py-8"
+      {...stylex.props(styles.main)}
       aria-busy={showPending}
     >
       <div hidden={showPending}>{children}</div>
@@ -175,15 +288,12 @@ export function AppShell({
     <TooltipProvider>
       <NavIntentProvider>
         <SidebarProvider>
-          <a
-            href="#content"
-            className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-3 focus:rounded-xl focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
-          >
+          <a href="#content" className="sr-only sr-only-focusable">
             Skip to content
           </a>
-          <Sidebar collapsible="icon" className="border-r border-sidebar-border" data-tour="nav">
-            <SidebarHeader className="gap-3 px-3 py-4">
-              <BrandMark href="/dashboard" className="px-1" />
+          <Sidebar collapsible="icon" xstyle={styles.sidebar} data-tour="nav">
+            <SidebarHeader xstyle={styles.sidebarHeader}>
+              <BrandMark href="/dashboard" xstyle={styles.brand} />
             </SidebarHeader>
             <SidebarContent>
               <SidebarGroup>
@@ -192,11 +302,11 @@ export function AppShell({
                 </SidebarGroupContent>
               </SidebarGroup>
             </SidebarContent>
-            <SidebarFooter className="gap-3">
-              <Separator className="bg-sidebar-border" />
+            <SidebarFooter xstyle={styles.sidebarFooter}>
+              <Separator xstyle={styles.separator} />
               <div className="sidebar-account" data-tour="account">
                 <Avatar>
-                  <AvatarFallback className="bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">
+                  <AvatarFallback xstyle={styles.avatarFallback}>
                     {initials(name)}
                   </AvatarFallback>
                 </Avatar>
@@ -209,7 +319,7 @@ export function AppShell({
             </SidebarFooter>
             <SidebarRail />
           </Sidebar>
-          <SidebarInset className="bg-background">
+          <SidebarInset xstyle={styles.inset}>
             <AppHotkeys />
             <WorkspaceTour />
             <AppHeader />

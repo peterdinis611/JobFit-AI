@@ -1,111 +1,102 @@
 import * as React from "react"
-import { cn } from "cn"
 import { Slot } from "radix-ui"
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
+
+const styles = stylex.create({
+  list: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "0.375rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  item: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "0.25rem",
+  },
+  link: {
+    color: {
+      default: color.mutedForeground,
+      ":hover": color.foreground,
+    },
+  },
+  page: {
+    fontWeight: 400,
+    color: color.foreground,
+  },
+  icon: {
+    width: "0.875rem",
+    height: "0.875rem",
+  },
+  ellipsis: {
+    display: "flex",
+    width: "1.25rem",
+    height: "1.25rem",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  srOnly: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+  },
+})
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
-  return (
-    <nav
-      aria-label="breadcrumb"
-      data-slot="breadcrumb"
-      className={cn(className)}
-      {...props}
-    />
-  )
+  return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={className} {...props} />
 }
 
-function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
-  return (
-    <ol
-      data-slot="breadcrumb-list"
-      className={cn(
-        "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
+function BreadcrumbList({ className, xstyle, ...props }: React.ComponentProps<"ol"> & { xstyle?: XStyle }) {
+  return <ol data-slot="breadcrumb-list" {...sx(className, styles.list, xstyle)} {...props} />
 }
 
-function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
-  return (
-    <li
-      data-slot="breadcrumb-item"
-      className={cn("inline-flex items-center gap-1", className)}
-      {...props}
-    />
-  )
+function BreadcrumbItem({ className, xstyle, ...props }: React.ComponentProps<"li"> & { xstyle?: XStyle }) {
+  return <li data-slot="breadcrumb-item" {...sx(className, styles.item, xstyle)} {...props} />
 }
 
 function BreadcrumbLink({
   asChild,
   className,
+  xstyle,
   ...props
-}: React.ComponentProps<"a"> & {
-  asChild?: boolean
-}) {
+}: React.ComponentProps<"a"> & { asChild?: boolean; xstyle?: XStyle }) {
   const Comp = asChild ? Slot.Root : "a"
-
-  return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn("transition-colors hover:text-foreground", className)}
-      {...props}
-    />
-  )
+  return <Comp data-slot="breadcrumb-link" {...sx(className, styles.link, xstyle)} {...props} />
 }
 
-function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
+function BreadcrumbPage({ className, xstyle, ...props }: React.ComponentProps<"span"> & { xstyle?: XStyle }) {
   return (
     <span
       data-slot="breadcrumb-page"
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn("font-normal text-foreground", className)}
+      {...sx(className, styles.page, xstyle)}
       {...props}
     />
   )
 }
 
-function BreadcrumbSeparator({
-  children,
-  className,
-  ...props
-}: React.ComponentProps<"li">) {
+function BreadcrumbSeparator({ children, className, xstyle, ...props }: React.ComponentProps<"li"> & { xstyle?: XStyle }) {
   return (
-    <li
-      data-slot="breadcrumb-separator"
-      role="presentation"
-      aria-hidden="true"
-      className={cn("[&>svg]:size-3.5", className)}
-      {...props}
-    >
-      {children ?? (
-        <ChevronRightIcon />
-      )}
+    <li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" {...sx(className, xstyle)} {...props}>
+      {children ?? <ChevronRightIcon {...stylex.props(styles.icon)} />}
     </li>
   )
 }
 
-function BreadcrumbEllipsis({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
+function BreadcrumbEllipsis({ className, xstyle, ...props }: React.ComponentProps<"span"> & { xstyle?: XStyle }) {
   return (
-    <span
-      data-slot="breadcrumb-ellipsis"
-      role="presentation"
-      aria-hidden="true"
-      className={cn(
-        "flex size-5 items-center justify-center [&>svg]:size-4",
-        className
-      )}
-      {...props}
-    >
-      <MoreHorizontalIcon
-      />
-      <span className="sr-only">More</span>
+    <span data-slot="breadcrumb-ellipsis" role="presentation" aria-hidden="true" {...sx(className, styles.ellipsis, xstyle)} {...props}>
+      <MoreHorizontalIcon />
+      <span {...stylex.props(styles.srOnly)}>More</span>
     </span>
   )
 }

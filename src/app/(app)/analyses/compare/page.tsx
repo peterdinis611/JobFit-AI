@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -10,10 +11,44 @@ import { Button } from "@/components/ui/button";
 import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { CompareFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
+import { color, radius } from "@/styles/tokens.stylex";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Compare openings",
   description: "Compare two saved openings side by side.",
+});
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1.5rem",
+  },
+  btnH10: {
+    height: "2.5rem",
+  },
+  empty: {
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "2.5rem",
+    textAlign: "center",
+  },
+  medium: {
+    fontWeight: 500,
+  },
+  emptyCopy: {
+    marginInline: "auto",
+    marginTop: "0.5rem",
+    maxWidth: "28rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  emptyCta: {
+    marginTop: "1.25rem",
+    height: "2.5rem",
+  },
 });
 
 export default function CompareAnalysesPage({
@@ -24,7 +59,7 @@ export default function CompareAnalysesPage({
   return (
     <Suspense
       fallback={
-        <div className="grid gap-6">
+        <div {...stylex.props(styles.stack)}>
           <PageHeader
             title="Compare openings"
             description="Read the score, keyword, letter, and text differences between two saved comparisons."
@@ -49,7 +84,7 @@ async function AuthenticatedCompare({
 }) {
   await requireUser();
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <PageHeader
         title="Compare openings"
         description="Read the score, keyword, letter, and text differences between two saved comparisons."
@@ -58,7 +93,7 @@ async function AuthenticatedCompare({
           { label: "Compare" },
         ]}
         action={
-          <Button asChild variant="outline" className="h-10">
+          <Button asChild variant="outline" xstyle={styles.btnH10}>
             <Link href="/analyses" prefetch={true}>
               Back to history
             </Link>
@@ -85,15 +120,12 @@ async function CompareContent({
 
   if (analyses.length < 2) {
     return (
-      <div
-        className="rounded-2xl border border-dashed border-border px-5 py-10 text-center"
-        data-tour="compare-main"
-      >
-        <p className="font-medium">Need two openings</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+      <div {...stylex.props(styles.empty)} data-tour="compare-main">
+        <p {...stylex.props(styles.medium)}>Need two openings</p>
+        <p {...stylex.props(styles.emptyCopy)}>
           Check another job opening first. Then this page can place the two results next to each other.
         </p>
-        <Button asChild className="mt-5 h-10">
+        <Button asChild xstyle={styles.emptyCta}>
           <Link href="/dashboard" prefetch={true}>
             Check an opening
           </Link>
@@ -115,7 +147,7 @@ async function CompareContent({
   if (!leftAnalysis || !rightAnalysis) notFound();
 
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <div data-tour="compare-picker">
         <ComparePicker analyses={analyses} leftId={leftAnalysis.id} rightId={rightAnalysis.id} />
       </div>

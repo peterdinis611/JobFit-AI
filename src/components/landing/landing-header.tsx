@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -17,6 +18,142 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { sx } from "@/lib/sx";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  header: {
+    position: "relative",
+    zIndex: 30,
+  },
+  bar: {
+    marginInline: "auto",
+    display: "flex",
+    maxWidth: "1240px",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+    paddingInline: {
+      default: "1.25rem",
+      "@media (min-width: 768px)": "2rem",
+    },
+    paddingBlock: "1.25rem",
+  },
+  shrink: {
+    flexShrink: 0,
+  },
+  nav: {
+    display: {
+      default: "none",
+      "@media (min-width: 768px)": "flex",
+    },
+    alignItems: "center",
+    gap: "2rem",
+    fontSize: "15px",
+    color: color.foreground,
+  },
+  navLink: {
+    textDecoration: "none",
+    color: {
+      default: "inherit",
+      ":hover": color.primary,
+    },
+    transitionProperty: "color",
+    transitionDuration: "150ms",
+    outline: "none",
+    ":focus-visible": {
+      boxShadow: "0 0 0 3px color-mix(in srgb, var(--primary) 40%, transparent)",
+    },
+  },
+  actions: {
+    display: "flex",
+    flexShrink: 0,
+    alignItems: "center",
+    gap: "0.5rem",
+  },
+  theme: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    color: color.foreground,
+  },
+  account: {
+    display: "inline-flex",
+    height: "2.75rem",
+    alignItems: "center",
+    borderRadius: radius.xl,
+    backgroundColor: {
+      default: color.primary,
+      ":hover": "var(--primary-deep)",
+    },
+    paddingInline: "1.25rem",
+    fontSize: "15px",
+    fontWeight: 500,
+    color: color.primaryForeground,
+    textDecoration: "none",
+    transitionProperty: "background-color",
+    transitionDuration: "150ms",
+    outline: "none",
+    ":focus-visible": {
+      boxShadow: "0 0 0 3px color-mix(in srgb, var(--primary) 40%, transparent)",
+    },
+  },
+  menuBtn: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    color: color.foreground,
+    display: {
+      default: "inline-flex",
+      "@media (min-width: 768px)": "none",
+    },
+  },
+  sheet: {
+    width: "100%",
+    maxWidth: {
+      default: "none",
+      "@media (min-width: 640px)": "28rem",
+    },
+    gap: 0,
+    borderWidth: 0,
+    backgroundColor: color.paper,
+    padding: 0,
+    color: color.foreground,
+    borderLeftWidth: {
+      default: 0,
+      "@media (min-width: 640px)": 1,
+    },
+    borderLeftStyle: "solid",
+    borderLeftColor: {
+      default: "transparent",
+      "@media (min-width: 640px)": color.border,
+    },
+  },
+  menuHeadRow: {
+    display: "flex",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: "1rem",
+  },
+  close: {
+    borderRadius: radius.xl,
+  },
+  srOnly: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: "hidden",
+    clip: "rect(0, 0, 0, 0)",
+    whiteSpace: "nowrap",
+    borderWidth: 0,
+  },
+});
 
 export function LandingHeader({
   startHref = "/sign-up",
@@ -71,20 +208,13 @@ export function LandingHeader({
   ];
 
   return (
-    <header className="landing-enter relative z-30">
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-5 py-5 md:px-8">
-        <BrandMark className="shrink-0" />
-        <nav
-          className="hidden items-center gap-8 text-[15px] text-foreground md:flex"
-          aria-label="Primary"
-        >
+    <header {...sx("landing-enter", styles.header)}>
+      <div {...stylex.props(styles.bar)}>
+        <BrandMark xstyle={styles.shrink} />
+        <nav {...stylex.props(styles.nav)} aria-label="Primary">
           {links.map((link) =>
             link.href.startsWith("#") ? (
-              <a
-                key={link.href}
-                href={link.href}
-                className="no-underline transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
-              >
+              <a key={link.href} href={link.href} {...stylex.props(styles.navLink)}>
                 {link.label}
               </a>
             ) : (
@@ -92,21 +222,21 @@ export function LandingHeader({
                 key={link.href}
                 href={link.href}
                 prefetch={true}
-                className="no-underline transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
+                {...stylex.props(styles.navLink)}
               >
                 {link.label}
               </Link>
             ),
           )}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
+        <div {...stylex.props(styles.actions)}>
           <LandingTourButton />
-          <ThemeToggle className="rounded-xl border border-border bg-card text-foreground" />
+          <ThemeToggle className={stylex.props(styles.theme).className} />
           <Link
             href={accountHref}
             prefetch={true}
             data-tour="landing-account"
-            className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-[15px] font-medium text-primary-foreground no-underline transition-colors hover:bg-[var(--primary-deep)] focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
+            {...stylex.props(styles.account)}
           >
             {accountLabel}
           </Link>
@@ -115,7 +245,7 @@ export function LandingHeader({
               <Button
                 variant="ghost"
                 size="icon-lg"
-                className="rounded-xl border border-border bg-card text-foreground md:hidden"
+                xstyle={styles.menuBtn}
                 aria-label="Open menu"
               >
                 <Menu />
@@ -125,14 +255,15 @@ export function LandingHeader({
               side="right"
               showCloseButton={false}
               overlayClassName="landing-menu-overlay"
-              className="landing-menu w-full max-w-none gap-0 border-0 bg-paper p-0 text-foreground sm:max-w-md sm:border-l sm:border-border"
+              className="landing-menu"
+              xstyle={styles.sheet}
             >
               <SheetHeader className="landing-menu-head">
-                <div className="flex items-start justify-between gap-4">
+                <div {...stylex.props(styles.menuHeadRow)}>
                   <div>
                     <p className="landing-menu-kicker">jobfitAI</p>
                     <SheetTitle className="landing-menu-title">Menu</SheetTitle>
-                    <SheetDescription className="sr-only">
+                    <SheetDescription xstyle={styles.srOnly}>
                       Landing page navigation
                     </SheetDescription>
                   </div>
@@ -140,7 +271,8 @@ export function LandingHeader({
                     <Button
                       variant="outline"
                       size="icon-lg"
-                      className="landing-menu-close rounded-xl"
+                      className="landing-menu-close"
+                      xstyle={styles.close}
                       aria-label="Close menu"
                     >
                       <X />

@@ -6,6 +6,17 @@ import { useTheme } from "next-themes";
 import { useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
+import * as stylex from "@stylexjs/stylex";
+
+const styles = stylex.create({
+  toggle: {
+    position: "relative",
+    overflow: "hidden",
+  },
+  icon: {
+    display: "inline-flex",
+  },
+});
 
 function useMounted() {
   return useSyncExternalStore(
@@ -84,14 +95,15 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       variant="ghost"
       size="icon"
-      className={`relative overflow-hidden ${className ?? ""}`}
+      className={className}
+      xstyle={styles.toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggle}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={dark ? "sun" : "moon"}
-          className="inline-flex"
+          {...stylex.props(styles.icon)}
           initial={reduce ? false : { rotate: dark ? -80 : 80, scale: 0.4, opacity: 0 }}
           animate={{ rotate: 0, scale: 1, opacity: 1 }}
           exit={reduce ? undefined : { rotate: dark ? 80 : -80, scale: 0.4, opacity: 0 }}

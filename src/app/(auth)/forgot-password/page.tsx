@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/password-reset-forms";
+
+const styles = stylex.create({
+  underline: {
+    textDecoration: "underline",
+    textUnderlineOffset: 4,
+  },
+});
 
 export const metadata: Metadata = {
   title: "Forgot password",
@@ -17,7 +25,7 @@ export default function ForgotPasswordPage() {
       footer={
         <>
           Remembered it?{" "}
-          <Link href="/sign-in" prefetch={true} className="underline underline-offset-4">
+          <Link href="/sign-in" prefetch={true} {...stylex.props(styles.underline)}>
             Sign in
           </Link>
         </>

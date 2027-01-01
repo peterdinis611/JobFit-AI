@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { toast } from "@/lib/toast";
 import {
   requestPasswordResetAction,
@@ -16,8 +17,28 @@ import { readFormString } from "@/lib/form/fields";
 import { foldEmail } from "@/lib/normalize";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
+import { color } from "@/styles/tokens.stylex";
 
 const initialState: FormActionState = {};
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  input: {
+    height: "2.75rem",
+    backgroundColor: color.background,
+  },
+  submit: {
+    height: "2.75rem",
+    width: "100%",
+  },
+});
 
 async function forgotFormAction(
   _prev: FormActionState,
@@ -52,8 +73,8 @@ export function ForgotPasswordForm() {
   const [state, formAction] = useActionState(guardFormAction(forgotFormAction), initialState);
 
   return (
-    <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
-      <div className="grid gap-2">
+    <form key={state.attempt ?? 0} {...stylex.props(styles.stack)} action={formAction}>
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor={emailId}>Email</Label>
         <Input
           id={emailId}
@@ -62,7 +83,7 @@ export function ForgotPasswordForm() {
           required
           autoComplete="email"
           defaultValue={state.fields?.email}
-          className="h-11 bg-background"
+          xstyle={styles.input}
           onInput={(event) => {
             const next = foldEmail(event.currentTarget.value);
             if (event.currentTarget.value !== next) event.currentTarget.value = next;
@@ -75,7 +96,7 @@ export function ForgotPasswordForm() {
         </Alert>
       ) : null}
       <FormError result={state} />
-      <SubmitButton idle="Send reset link" pendingLabel="Sending link…" className="h-11 w-full" />
+      <SubmitButton idle="Send reset link" pendingLabel="Sending link…" xstyle={styles.submit} />
     </form>
   );
 }
@@ -85,8 +106,8 @@ export function ResetPasswordForm() {
   const [state, formAction] = useActionState(guardFormAction(resetFormAction), initialState);
 
   return (
-    <form key={state.attempt ?? 0} className="grid gap-4" action={formAction}>
-      <div className="grid gap-2">
+    <form key={state.attempt ?? 0} {...stylex.props(styles.stack)} action={formAction}>
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor={passwordId}>New password</Label>
         <PasswordField
           id={passwordId}
@@ -97,7 +118,7 @@ export function ResetPasswordForm() {
         />
       </div>
       <FormError result={state} />
-      <SubmitButton idle="Save password" pendingLabel="Saving password…" className="h-11 w-full" />
+      <SubmitButton idle="Save password" pendingLabel="Saving password…" xstyle={styles.submit} />
     </form>
   );
 }

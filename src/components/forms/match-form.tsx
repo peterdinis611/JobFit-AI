@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { useRetryWait } from "@/components/app/retry-wait";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
@@ -33,8 +34,95 @@ import {
   type CoverLength,
   type CoverTone,
 } from "@/lib/cover-letter";
+import { color } from "@/styles/tokens.stylex";
+import { layout } from "@/styles/layout";
+import { sx } from "@/lib/sx";
 
 const MATCH_FAILED = "The comparison could not finish. Retry when you are ready.";
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  linkRow: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "0.5rem",
+  },
+  twoCol: {
+    display: "grid",
+    gap: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
+    },
+  },
+  threeCol: {
+    display: "grid",
+    gap: "1rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "repeat(3, minmax(0, 1fr))",
+    },
+  },
+  countRow: {
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+  },
+  fieldSurface: {
+    backgroundColor: {
+      default: color.card,
+      [stylex.when.ancestor(":is(.dark)")]:
+        "color-mix(in srgb, var(--input) 30%, transparent)",
+    },
+  },
+  importButton: {
+    height: "2.75rem",
+    width: {
+      default: "100%",
+      "@media (min-width: 640px)": "auto",
+    },
+  },
+  hint: {
+    fontSize: "0.75rem",
+    color: color.mutedForeground,
+  },
+  notice: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  count: {
+    fontSize: "0.75rem",
+    fontWeight: 500,
+  },
+  countReady: {
+    color: color.primary,
+  },
+  countWait: {
+    color: color.mutedForeground,
+  },
+  area: {
+    minHeight: "13rem",
+  },
+  underline: {
+    textDecoration: "underline",
+    textUnderlineOffset: 4,
+  },
+  submit: {
+    height: "2.75rem",
+    width: "100%",
+  },
+});
 
 export function MatchForm({
   hasResume,
@@ -225,14 +313,14 @@ export function MatchForm({
 
   return (
     <form
-      className="grid gap-4"
+      {...stylex.props(styles.stack)}
       onSubmit={(event) => {
         event.preventDefault();
         void runMatch();
       }}
     >
       {resumes.length > 1 ? (
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={resumeFieldId}>Resume</Label>
           <FormSelect
             id={resumeFieldId}
@@ -249,9 +337,9 @@ export function MatchForm({
       ) : activeResumeId ? (
         <input type="hidden" name="resumeId" value={activeResumeId} />
       ) : null}
-      <div className="grid gap-2" data-tour="job-link">
+      <div {...stylex.props(styles.field)} data-tour="job-link">
         <Label htmlFor={jobLinkId}>Job link</Label>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div {...stylex.props(styles.linkRow)}>
           <Input
             id={jobLinkId}
             value={jobLink}
@@ -269,35 +357,35 @@ export function MatchForm({
             autoComplete="off"
             placeholder="LinkedIn, Kariera.sk, Indeed, Welcome to the Jungle…"
             disabled={busy}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={[layout.field, styles.fieldSurface]}
           />
           <Button
             type="button"
             variant="outline"
             disabled={busy}
             onClick={importFromLink}
-            className="h-11 sm:w-auto"
+            xstyle={styles.importButton}
           >
             {importing ? <Spinner /> : null}
             {importing ? "Importing…" : "Import"}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p {...stylex.props(styles.hint)}>
           Imports one public opening from LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle. If the page asks you to sign in, copy the text and paste it below.
         </p>
         {jobUrl ? (
-          <p className="text-xs text-muted-foreground">
+          <p {...stylex.props(styles.hint)}>
             Saved posting:{" "}
-            <a href={jobUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+            <a href={jobUrl} target="_blank" rel="noreferrer" {...stylex.props(styles.underline)}>
               {jobUrl}
             </a>
           </p>
         ) : null}
         {importError ? <FormError fallback={importError} title="The opening was not imported" /> : null}
-        {importNotice ? <p className="text-sm text-muted-foreground">{importNotice}</p> : null}
+        {importNotice ? <p {...stylex.props(styles.notice)}>{importNotice}</p> : null}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
+      <div {...stylex.props(styles.twoCol)}>
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={titleId}>Role</Label>
           <Input
             id={titleId}
@@ -306,10 +394,10 @@ export function MatchForm({
             onChange={(event) => setJobTitle(event.target.value)}
             placeholder="e.g. Frontend engineer"
             disabled={busy}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={[layout.field, styles.fieldSurface]}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={companyId}>Company</Label>
           <Input
             id={companyId}
@@ -318,17 +406,19 @@ export function MatchForm({
             onChange={(event) => setCompany(event.target.value)}
             placeholder="optional"
             disabled={busy}
-            className="h-11 bg-card dark:bg-input/30"
+            xstyle={[layout.field, styles.fieldSurface]}
           />
         </div>
       </div>
-      <div className="grid gap-2">
-        <div className="flex items-end justify-between gap-3">
+      <div {...stylex.props(styles.field)}>
+        <div {...stylex.props(styles.countRow)}>
           <Label htmlFor={jobId}>Job opening</Label>
           <p
-            className={`num text-xs font-medium ${
-              chars >= 80 ? "text-primary" : "text-muted-foreground"
-            }`}
+            {...sx(
+              "num",
+              styles.count,
+              chars >= 80 ? styles.countReady : styles.countWait,
+            )}
           >
             {chars < 80 ? `${Math.max(0, 80 - chars)} more characters` : `${chars} characters · ready`}
           </p>
@@ -344,11 +434,11 @@ export function MatchForm({
           rows={10}
           disabled={busy}
           placeholder="Import a job link or paste the full opening: requirements, responsibilities, tools."
-          className="min-h-52 bg-card dark:bg-input/30"
+          xstyle={[styles.area, styles.fieldSurface]}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="grid gap-2">
+      <div {...stylex.props(styles.threeCol)}>
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={toneId}>Cover letter tone</Label>
           <FormSelect
             id={toneId}
@@ -359,7 +449,7 @@ export function MatchForm({
             options={coverTones.map((value) => ({ value, label: coverToneLabel(value) }))}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={lengthId}>Length</Label>
           <FormSelect
             id={lengthId}
@@ -370,7 +460,7 @@ export function MatchForm({
             options={coverLengths.map((value) => ({ value, label: coverLengthLabel(value) }))}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={languageId}>Language</Label>
           <FormSelect
             id={languageId}
@@ -387,7 +477,7 @@ export function MatchForm({
       </div>
       {matching ? <MatchProgress stage={stage} /> : null}
       <FormError fallback={formError} title="The comparison did not finish" />
-      <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full" data-tour="check-fit">
+      <Button type="submit" disabled={!hasResume || busy} xstyle={styles.submit} data-tour="check-fit">
         {matching ? <Spinner /> : null}
         {matching
           ? "Comparing this opening…"
@@ -396,7 +486,7 @@ export function MatchForm({
             : "Check the fit"}
       </Button>
       {!hasResume ? (
-        <p className="text-sm text-muted-foreground">
+        <p {...stylex.props(styles.notice)}>
           Paste or import the opening now. Save a PDF or pasted resume beside this form, then check the fit.
         </p>
       ) : null}

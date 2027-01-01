@@ -1,8 +1,45 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { useState } from "react";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { Button } from "@/components/ui/button";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  section: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  header: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  title: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  copy: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  body: {
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  btnH10: {
+    height: "2.5rem",
+  },
+});
 
 export function DeferredPdf({
   src,
@@ -22,15 +59,15 @@ export function DeferredPdf({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-dashed border-border bg-card">
-      <header className="border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold tracking-[-0.03em]">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <section {...stylex.props(styles.section)}>
+      <header {...stylex.props(styles.header)}>
+        <h2 {...stylex.props(styles.title)}>{title}</h2>
+        <p {...stylex.props(styles.copy)}>
           The PDF stays closed until you open it, so the score can load first.
         </p>
       </header>
-      <div className="px-5 py-4">
-        <Button type="button" variant="outline" className="h-10" onClick={() => setOpen(true)}>
+      <div {...stylex.props(styles.body)}>
+        <Button type="button" variant="outline" xstyle={styles.btnH10} onClick={() => setOpen(true)}>
           {openLabel}
         </Button>
       </div>

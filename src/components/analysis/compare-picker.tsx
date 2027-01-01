@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -11,6 +12,44 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { AnalysisSummary } from "@/lib/workspace";
+import { color, radius } from "@/styles/tokens.stylex";
+
+const styles = stylex.create({
+  form: {
+    display: "grid",
+    gap: "0.75rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 768px)": "1fr 1fr auto",
+    },
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  trigger: {
+    height: "2.75rem",
+    width: "100%",
+    borderRadius: radius.xl,
+    backgroundColor: color.card,
+  },
+  content: {
+    width: "var(--radix-select-trigger-width)",
+  },
+  swapWrap: {
+    display: "flex",
+    alignItems: "flex-end",
+  },
+  swap: {
+    height: "2.75rem",
+  },
+});
 
 function openingLabel(item: AnalysisSummary) {
   const title = item.jobTitle || "Job opening";
@@ -40,14 +79,14 @@ export function ComparePicker({
   }
 
   return (
-    <div className="grid gap-3 rounded-2xl border border-border bg-card p-5 md:grid-cols-[1fr_1fr_auto]">
-      <div className="grid gap-2">
+    <div {...stylex.props(styles.form)}>
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor="compare-left">Left opening</Label>
         <Select value={leftId} onValueChange={(value) => go(value, rightId === value ? leftId : rightId)}>
-          <SelectTrigger id="compare-left" className="h-11 w-full rounded-xl bg-card dark:bg-input/30">
+          <SelectTrigger id="compare-left" xstyle={styles.trigger}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="start" className="w-(--radix-select-trigger-width)">
+          <SelectContent position="popper" align="start" xstyle={styles.content}>
             {analyses.map((item) => (
               <SelectItem key={item.id} value={item.id} disabled={item.id === rightId}>
                 {openingLabel(item)}
@@ -56,13 +95,13 @@ export function ComparePicker({
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-2">
+      <div {...stylex.props(styles.field)}>
         <Label htmlFor="compare-right">Right opening</Label>
         <Select value={rightId} onValueChange={(value) => go(leftId === value ? rightId : leftId, value)}>
-          <SelectTrigger id="compare-right" className="h-11 w-full rounded-xl bg-card dark:bg-input/30">
+          <SelectTrigger id="compare-right" xstyle={styles.trigger}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="start" className="w-(--radix-select-trigger-width)">
+          <SelectContent position="popper" align="start" xstyle={styles.content}>
             {analyses.map((item) => (
               <SelectItem key={item.id} value={item.id} disabled={item.id === leftId}>
                 {openingLabel(item)}
@@ -71,8 +110,8 @@ export function ComparePicker({
           </SelectContent>
         </Select>
       </div>
-      <div className="flex items-end">
-        <Button type="button" variant="outline" className="h-11" onClick={swap}>
+      <div {...stylex.props(styles.swapWrap)}>
+        <Button type="button" variant="outline" xstyle={styles.swap} onClick={swap}>
           Swap
         </Button>
       </div>

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -27,12 +28,139 @@ import {
 import { ResumeFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
+import { sx } from "@/lib/sx";
 import { appRouteFor } from "@/lib/app-routes";
 import { EveCoach } from "@/components/eve/eve-coach";
+import { color, radius } from "@/styles/tokens.stylex";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Resume",
   description: "Upload a PDF or paste the resume text, keep more than one version, and restore an earlier save.",
+});
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1.5rem",
+  },
+  btnH10: {
+    height: "2.5rem",
+  },
+  stats: {
+    display: "grid",
+    gap: 1,
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.border,
+    gridTemplateColumns: {
+      default: null,
+      "@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
+      "@media (min-width: 1280px)": "repeat(4, minmax(0, 1fr))",
+    },
+  },
+  fitPanel: {
+    display: "grid",
+    gap: "0.5rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+  },
+  fitHead: {
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: "0.75rem",
+  },
+  mutedSm: {
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  numSm: {
+    fontSize: "0.875rem",
+  },
+  deletePanel: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "0.75rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: "1.25rem",
+    alignItems: {
+      default: null,
+      "@media (min-width: 640px)": "center",
+    },
+    justifyContent: {
+      default: null,
+      "@media (min-width: 640px)": "space-between",
+    },
+  },
+  sectionTitle: {
+    fontSize: "1rem",
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  },
+  sectionCopy: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  cardHeader: {
+    display: "flex",
+    flexDirection: {
+      default: "column",
+      "@media (min-width: 640px)": "row",
+    },
+    gap: "0.75rem",
+    alignItems: {
+      default: null,
+      "@media (min-width: 640px)": "center",
+    },
+    justifyContent: {
+      default: null,
+      "@media (min-width: 640px)": "space-between",
+    },
+  },
+  wrapGap2: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  keywordList: {
+    marginTop: "0.75rem",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  article: {
+    overflow: "hidden",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+  },
+  articleHead: {
+    borderBottomWidth: 1,
+    borderBottomStyle: "solid",
+    borderBottomColor: color.border,
+    paddingInline: "1.25rem",
+    paddingBlock: "1rem",
+  },
+  pad5: {
+    padding: "1.25rem",
+  },
 });
 
 export default function ResumePage() {
@@ -47,13 +175,13 @@ async function AuthenticatedResume() {
   await requireUser();
   return (
     <PdfDropScope hint="Drop a PDF onto the last resume form you used">
-      <div className="grid gap-6">
+      <div {...stylex.props(styles.stack)}>
         <PageHeader
           title={appRouteFor("/resume")!.title}
           description={appRouteFor("/resume")!.description}
           crumbs={[...appRouteFor("/resume")!.crumbs]}
           action={
-            <Button asChild variant="outline" className="h-10">
+            <Button asChild variant="outline" xstyle={styles.btnH10}>
               <Link href="/dashboard" prefetch={true}>
                 Check an opening
               </Link>
@@ -90,13 +218,10 @@ async function ResumeContent() {
   const compareTarget = analyses.length > 1 ? analyses[1] : null;
 
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       {resume && insight ? (
         <>
-          <div
-            className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"
-            data-tour="resume-stats"
-          >
+          <div {...stylex.props(styles.stats)} data-tour="resume-stats">
             <StatCard label="Words" value={String(insight.words)} />
             <StatCard label="Skills found" value={String(insight.skills.length)} />
             <StatCard
@@ -111,10 +236,10 @@ async function ResumeContent() {
           </div>
 
           {latest ? (
-            <section className="grid gap-2 rounded-2xl border border-border bg-card p-5">
-              <div className="flex items-end justify-between gap-3">
-                <p className="text-sm text-muted-foreground">Latest fit</p>
-                <p className="num text-sm">{latest.score} / 100</p>
+            <section {...stylex.props(styles.fitPanel)}>
+              <div {...stylex.props(styles.fitHead)}>
+                <p {...stylex.props(styles.mutedSm)}>Latest fit</p>
+                <p {...sx("num", styles.numSm)}>{latest.score} / 100</p>
               </div>
               <ScoreMeter
                 score={latest.score}
@@ -138,13 +263,10 @@ async function ResumeContent() {
             />
           </div>
 
-          <section
-            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
-            data-tour="resume-delete"
-          >
+          <section {...stylex.props(styles.deletePanel)} data-tour="resume-delete">
             <div>
-              <h2 className="text-base font-semibold tracking-[-0.03em]">Your resume data</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h2 {...stylex.props(styles.sectionTitle)}>Your resume data</h2>
+              <p {...stylex.props(styles.sectionCopy)}>
                 Remove this resume if you want an empty page, then upload a PDF or paste the text.
               </p>
             </div>
@@ -183,7 +305,7 @@ async function ResumeContent() {
 
           {latest ? (
             <Card>
-              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <CardHeader xstyle={styles.cardHeader}>
                 <div>
                   <CardTitle>Last opening</CardTitle>
                   <CardDescription>
@@ -192,14 +314,14 @@ async function ResumeContent() {
                     {verdictLabel(latest.verdict)}
                   </CardDescription>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button asChild variant="outline" className="h-10">
+                <div {...stylex.props(styles.wrapGap2)}>
+                  <Button asChild variant="outline" xstyle={styles.btnH10}>
                     <Link href={`/analyses/${latest.id}`} prefetch={true}>
                       Open result
                     </Link>
                   </Button>
                   {compareTarget ? (
-                    <Button asChild variant="outline" className="h-10">
+                    <Button asChild variant="outline" xstyle={styles.btnH10}>
                       <Link
                         href={`/analyses/compare?left=${latest.id}&right=${compareTarget.id}`}
                         prefetch={true}
@@ -213,10 +335,10 @@ async function ResumeContent() {
               <CardContent>
                 {stillMissing.length > 0 ? (
                   <>
-                    <p className="text-sm text-muted-foreground">
+                    <p {...stylex.props(styles.mutedSm)}>
                       These terms from the last opening are still missing on the resume.
                     </p>
-                    <ul className="mt-3 flex flex-wrap gap-2">
+                    <ul {...stylex.props(styles.keywordList)}>
                       {stillMissing.slice(0, 8).map((keyword) => (
                         <li key={keyword}>
                           <Badge variant="outline">{keyword}</Badge>
@@ -225,7 +347,7 @@ async function ResumeContent() {
                     </ul>
                   </>
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p {...stylex.props(styles.mutedSm)}>
                     The last comparison did not leave missing keywords on this resume.
                   </p>
                 )}
@@ -235,18 +357,18 @@ async function ResumeContent() {
         </>
       ) : null}
 
-      <article className="overflow-hidden rounded-2xl border border-border bg-card" data-tour="resume-upload">
-        <header className="border-b border-border px-5 py-4">
-          <h2 className="text-base font-semibold tracking-[-0.03em]">
+      <article {...stylex.props(styles.article)} data-tour="resume-upload">
+        <header {...stylex.props(styles.articleHead)}>
+          <h2 {...stylex.props(styles.sectionTitle)}>
             {resume ? "Replace this resume" : "Add your resume"}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p {...stylex.props(styles.sectionCopy)}>
             {resume
               ? "Drag a PDF onto the sheet, or paste the resume text. The original file stays available when a PDF was saved."
               : "This page starts empty. Upload a PDF or paste the resume text."}
           </p>
         </header>
-        <div className="p-5">
+        <div {...stylex.props(styles.pad5)}>
           <ResumeForm
             filename={resume?.filename}
             resumeId={resume?.id}
@@ -256,14 +378,14 @@ async function ResumeContent() {
       </article>
 
       {resume ? (
-        <article className="overflow-hidden rounded-2xl border border-border bg-card" data-tour="resume-new">
-          <header className="border-b border-border px-5 py-4">
-            <h2 className="text-base font-semibold tracking-[-0.03em]">Add another version</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+        <article {...stylex.props(styles.article)} data-tour="resume-new">
+          <header {...stylex.props(styles.articleHead)}>
+            <h2 {...stylex.props(styles.sectionTitle)}>Add another version</h2>
+            <p {...stylex.props(styles.sectionCopy)}>
               Upload a second PDF or paste another version without replacing the one in use.
             </p>
           </header>
-          <div className="p-5">
+          <div {...stylex.props(styles.pad5)}>
             <ResumeForm
               asNew
               label="Product resume"

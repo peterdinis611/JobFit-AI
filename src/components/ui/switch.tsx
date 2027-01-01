@@ -1,29 +1,73 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
 import { Switch as SwitchPrimitive } from "radix-ui"
+import * as stylex from "@stylexjs/stylex"
+import { color } from "@/styles/tokens.stylex"
+import { sx, type XStyle } from "@/lib/sx"
+
+const styles = stylex.create({
+  root: {
+    position: "relative",
+    display: "inline-flex",
+    flexShrink: 0,
+    alignItems: "center",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: "transparent",
+    outline: "none",
+    backgroundColor: color.input,
+    ":focus-visible": {
+      borderColor: color.ring,
+      boxShadow: "0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent)",
+    },
+  },
+  default: {
+    height: 18.4,
+    width: 32,
+  },
+  sm: {
+    height: 14,
+    width: 24,
+  },
+  thumb: {
+    pointerEvents: "none",
+    display: "block",
+    borderRadius: 999,
+    backgroundColor: color.background,
+    transitionProperty: "transform",
+    transitionDuration: "150ms",
+  },
+  thumbDefault: {
+    width: "1rem",
+    height: "1rem",
+  },
+  thumbSm: {
+    width: "0.75rem",
+    height: "0.75rem",
+  },
+})
 
 function Switch({
   className,
+  xstyle,
   size = "default",
   ...props
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & {
   size?: "sm" | "default"
+  xstyle?: XStyle
 }) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
       data-size={size}
-      className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        className
-      )}
+      {...sx(className, styles.root, size === "sm" ? styles.sm : styles.default, xstyle)}
       {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
+        {...stylex.props(styles.thumb, size === "sm" ? styles.thumbSm : styles.thumbDefault)}
       />
     </SwitchPrimitive.Root>
   )

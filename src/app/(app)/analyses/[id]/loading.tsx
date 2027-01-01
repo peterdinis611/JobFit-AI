@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AnalysisDetailFallback } from "@/components/app/page-fallback";
 import {
@@ -9,9 +10,16 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1.5rem",
+  },
+});
+
 export default function AnalysisDetailLoading() {
   return (
-    <div className="grid gap-6">
+    <div {...stylex.props(styles.stack)}>
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>

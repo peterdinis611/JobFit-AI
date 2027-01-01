@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import * as stylex from "@stylexjs/stylex";
 import { ReloadButton } from "@/components/app/reload-button";
 import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
 import { safeAuthNext, signInHref } from "@/lib/auth-email";
 import { safeRetryPath } from "@/lib/http-status";
 import { statusPages, type StatusPageCode, type StatusPageCopy } from "@/lib/status-pages";
+
+const styles = stylex.create({
+  action: {
+    height: "2.75rem",
+  },
+});
 
 export function statusMetadata(code: StatusPageCode): Metadata {
   const page: StatusPageCopy = statusPages[code];
@@ -50,7 +57,7 @@ export function StatusPage({
       action={
         <>
           {page.retry ? <ReloadButton href={retryHref} waitSeconds={code === "429" ? waitSeconds : 0} /> : null}
-          <Button asChild variant={page.retry ? "outline" : "default"} className="h-11">
+          <Button asChild variant={page.retry ? "outline" : "default"} xstyle={styles.action}>
             <Link href={primaryHref} prefetch={prefetchLinks}>{page.primaryLabel}</Link>
           </Button>
         </>

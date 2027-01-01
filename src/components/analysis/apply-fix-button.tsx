@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import * as stylex from "@stylexjs/stylex";
 import { applyResumeFixAction, previewResumeFixAction } from "@/server/actions/match";
 import { TextDiffView } from "@/components/diff/text-diff-view";
 import { SubmitButton } from "@/components/forms/submit-button";
@@ -16,6 +17,32 @@ import {
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
 import { guardFormAction } from "@/lib/form/guard-action";
 import { toast } from "@/lib/toast";
+
+const styles = stylex.create({
+  previewBtn: {
+    height: "2.25rem",
+  },
+  dialog: {
+    maxHeight: "90vh",
+    overflow: "hidden",
+    maxWidth: {
+      default: "calc(100% - 2rem)",
+      "@media (min-width: 640px)": "64rem",
+    },
+  },
+  checkRow: {
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "0.5rem",
+    fontSize: "0.875rem",
+  },
+  check: {
+    marginTop: "0.25rem",
+  },
+  submit: {
+    height: "2.5rem",
+  },
+});
 
 const initialState: FormActionState = {};
 
@@ -63,11 +90,11 @@ export function ApplyFixButton({
 
   return (
     <>
-      <Button type="button" variant="outline" className="h-9" disabled={loading} onClick={openPreview}>
+      <Button type="button" variant="outline" xstyle={styles.previewBtn} disabled={loading} onClick={openPreview}>
         {loading ? "Preparing preview…" : "Preview this fix"}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-5xl">
+        <DialogContent xstyle={styles.dialog}>
           <DialogHeader>
             <DialogTitle>Preview resume change</DialogTitle>
             <DialogDescription>
@@ -82,10 +109,10 @@ export function ApplyFixButton({
               rightText={preview.nextText}
             />
           ) : null}
-          <label className="flex items-start gap-2 text-sm">
+          <label {...stylex.props(styles.checkRow)}>
             <input
               type="checkbox"
-              className="mt-1"
+              {...stylex.props(styles.check)}
               checked={asNew}
               onChange={(event) => setAsNew(event.target.checked)}
             />
@@ -102,7 +129,7 @@ export function ApplyFixButton({
               <SubmitButton
                 idle={asNew ? "Save as a new version" : "Apply this fix"}
                 pendingLabel="Applying and comparing…"
-                className="h-10"
+                className={stylex.props(styles.submit).className}
               />
             </form>
           </DialogFooter>

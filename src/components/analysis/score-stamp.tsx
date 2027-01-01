@@ -1,7 +1,17 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import * as stylex from "@stylexjs/stylex";
 import { verdictLabel, type Verdict } from "@/lib/match/score";
+
+const styles = stylex.create({
+  label: {
+    fontSize: 12,
+    textTransform: "uppercase",
+    letterSpacing: "0.16em",
+    opacity: 0.8,
+  },
+});
 
 export function ScoreStamp({
   score,
@@ -20,7 +30,7 @@ export function ScoreStamp({
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
     >
       <span className="num">{score}</span>
-      <span className="text-[12px] uppercase tracking-[0.16em] opacity-80">
+      <span {...stylex.props(styles.label)}>
         {verdictLabel(verdict)}
       </span>
     </motion.div>

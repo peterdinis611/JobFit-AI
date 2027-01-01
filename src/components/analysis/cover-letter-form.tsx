@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import * as stylex from "@stylexjs/stylex";
 import { regenerateCoverLetterAction } from "@/server/actions/match";
 import { CopyButton } from "@/components/analysis/copy-button";
 import { FormSelect } from "@/components/forms/form-select";
@@ -19,6 +20,38 @@ import {
   type CoverTone,
 } from "@/lib/cover-letter";
 import { toast } from "@/lib/toast";
+
+const styles = stylex.create({
+  stack: {
+    display: "grid",
+    gap: "1rem",
+  },
+  fields: {
+    display: "grid",
+    gap: "0.75rem",
+    gridTemplateColumns: {
+      default: "1fr",
+      "@media (min-width: 640px)": "repeat(3, minmax(0, 1fr))",
+    },
+  },
+  field: {
+    display: "grid",
+    gap: "0.5rem",
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.5rem",
+  },
+  rewrite: {
+    height: "2.5rem",
+  },
+  letter: {
+    whiteSpace: "pre-wrap",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+  },
+});
 
 export function CoverLetterForm({
   analysisId,
@@ -56,9 +89,9 @@ export function CoverLetterForm({
   }
 
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="grid gap-2">
+    <div {...stylex.props(styles.stack)}>
+      <div {...stylex.props(styles.fields)}>
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={toneId}>Tone</Label>
           <FormSelect
             id={toneId}
@@ -69,7 +102,7 @@ export function CoverLetterForm({
             options={coverTones.map((value) => ({ value, label: coverToneLabel(value) }))}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={lengthId}>Length</Label>
           <FormSelect
             id={lengthId}
@@ -80,7 +113,7 @@ export function CoverLetterForm({
             options={coverLengths.map((value) => ({ value, label: coverLengthLabel(value) }))}
           />
         </div>
-        <div className="grid gap-2">
+        <div {...stylex.props(styles.field)}>
           <Label htmlFor={languageId}>Language</Label>
           <FormSelect
             id={languageId}
@@ -95,13 +128,13 @@ export function CoverLetterForm({
           />
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" className="h-10" disabled={pending} onClick={rewrite}>
+      <div {...stylex.props(styles.actions)}>
+        <Button type="button" xstyle={styles.rewrite} disabled={pending} onClick={rewrite}>
           {pending ? "Rewriting…" : "Rewrite letter"}
         </Button>
         <CopyButton text={letter} label="Copy letter" />
       </div>
-      <p className="whitespace-pre-wrap text-sm leading-relaxed">{letter}</p>
+      <p {...stylex.props(styles.letter)}>{letter}</p>
     </div>
   );
 }

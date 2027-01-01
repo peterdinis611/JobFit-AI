@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import * as stylex from "@stylexjs/stylex";
 import {
   Select,
   SelectContent,
@@ -8,7 +9,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "cn";
+import { color, radius } from "@/styles/tokens.stylex";
+import { layout } from "@/styles/layout";
+import { type XStyle } from "@/lib/sx";
+
+const styles = stylex.create({
+  trigger: {
+    height: "2.75rem",
+    width: "100%",
+    borderRadius: radius.xl,
+    backgroundColor: color.card,
+  },
+  content: {
+    width: "var(--radix-select-trigger-width)",
+  },
+});
 
 export function FormSelect({
   id,
@@ -17,6 +32,7 @@ export function FormSelect({
   options,
   disabled,
   className,
+  xstyle,
   placeholder,
   onValueChange,
 }: {
@@ -26,6 +42,7 @@ export function FormSelect({
   options: Array<{ value: string; label: string }>;
   disabled?: boolean;
   className?: string;
+  xstyle?: XStyle;
   placeholder?: string;
   onValueChange?: (value: string) => void;
 }) {
@@ -42,13 +59,10 @@ export function FormSelect({
         }}
         disabled={disabled}
       >
-        <SelectTrigger
-          id={id}
-          className={cn("h-11 w-full rounded-xl bg-card dark:bg-input/30", className)}
-        >
+        <SelectTrigger id={id} className={className} xstyle={[layout.full, styles.trigger, xstyle]}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent position="popper" align="start" className="w-(--radix-select-trigger-width)">
+        <SelectContent position="popper" align="start" xstyle={styles.content}>
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}

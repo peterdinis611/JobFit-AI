@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -21,6 +22,13 @@ export const metadata: Metadata = {
   },
 };
 
+const styles = stylex.create({
+  signOut: {
+    height: "2.5rem",
+    paddingInline: "0.75rem",
+  },
+});
+
 export default function OnboardingPage() {
   return (
     <Suspense fallback={<OnboardingFallback />}>
@@ -43,7 +51,7 @@ async function OnboardingContent() {
             <div className="onboarding-top-actions">
               <OnboardingTourButton />
               <ThemeToggle />
-              <SignOutButton className="h-10 px-3" />
+              <SignOutButton xstyle={styles.signOut} />
             </div>
           </header>
 

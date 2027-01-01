@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { retryWaitLabel, useRetryWait } from "@/components/app/retry-wait";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,17 @@ import { CONNECTION_TIMEOUT_MESSAGE } from "@/lib/connection-error";
 import { actionMessage } from "@/lib/form/action-message";
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { parseRateLimitWait } from "@/lib/rate-limit-copy";
+
+const styles = stylex.create({
+  description: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  retry: {
+    height: "2.25rem",
+    width: "fit-content",
+  },
+});
 
 export function FormError({
   result,
@@ -29,7 +41,7 @@ export function FormError({
   return (
     <Alert variant="destructive" className="form-error">
       <AlertTitle>{title ?? "This request could not finish"}</AlertTitle>
-      <AlertDescription className="grid gap-3">
+      <AlertDescription xstyle={styles.description}>
         <span>
           {waiting
             ? `Too many requests. Wait ${left} second${left === 1 ? "" : "s"}, then retry.`
@@ -41,7 +53,7 @@ export function FormError({
           <Button
             type="button"
             variant="outline"
-            className="h-9 w-fit"
+            xstyle={styles.retry}
             disabled={waiting}
             onClick={(event) => {
               if (waiting) return;

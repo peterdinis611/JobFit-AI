@@ -1,7 +1,14 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+const styles = stylex.create({
+  button: {
+    height: "2.75rem",
+  },
+});
 
 export function RequestRetry({
   title,
@@ -36,7 +43,7 @@ export function RequestRetry({
       <div className="request-retry-actions">
         <Button
           type="button"
-          className="h-11"
+          xstyle={styles.button}
           disabled={pending}
           autoFocus
           onClick={onRetry}
@@ -48,7 +55,7 @@ export function RequestRetry({
           <Button
             type="button"
             variant="outline"
-            className="h-11"
+            xstyle={styles.button}
             disabled={pending}
             onClick={onDismiss}
           >
