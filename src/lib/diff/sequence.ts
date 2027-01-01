@@ -5,6 +5,8 @@ export type SequenceChange<T> = {
   value: T;
 };
 
+const COARSE_LIMIT = 4000;
+
 export function diffSequence<T>(
   left: readonly T[],
   right: readonly T[],
@@ -15,6 +17,66 @@ export function diffSequence<T>(
   if (n === 0) return right.map((value) => ({ kind: "insert", value }));
   if (m === 0) return left.map((value) => ({ kind: "delete", value }));
 
+  let prefix = 0;
+  while (prefix < n && prefix < m && same(left[prefix]!, right[prefix]!)) {
+    prefix += 1;
+  }
+
+  let leftEnd = n;
+  let rightEnd = m;
+  while (
+    leftEnd > prefix &&
+    rightEnd > prefix &&
+    same(left[leftEnd - 1]!, right[rightEnd - 1]!)
+  ) {
+    leftEnd -= 1;
+    rightEnd -= 1;
+  }
+
+  const prefixChanges = left.slice(0, prefix).map((value) => ({
+    kind: "equal" as const,
+    value,
+  }));
+  const suffixChanges = left.slice(leftEnd).map((value) => ({
+    kind: "equal" as const,
+    value,
+  }));
+  const midLeft = left.slice(prefix, leftEnd);
+  const midRight = right.slice(prefix, rightEnd);
+
+  if (midLeft.length === 0) {
+    return [
+      ...prefixChanges,
+      ...midRight.map((value) => ({ kind: "insert" as const, value })),
+      ...suffixChanges,
+    ];
+  }
+  if (midRight.length === 0) {
+    return [
+      ...prefixChanges,
+      ...midLeft.map((value) => ({ kind: "delete" as const, value })),
+      ...suffixChanges,
+    ];
+  }
+
+  const mid =
+    midLeft.length + midRight.length > COARSE_LIMIT
+      ? [
+          ...midLeft.map((value) => ({ kind: "delete" as const, value })),
+          ...midRight.map((value) => ({ kind: "insert" as const, value })),
+        ]
+      : myers(midLeft, midRight, same);
+
+  return [...prefixChanges, ...mid, ...suffixChanges];
+}
+
+function myers<T>(
+  left: readonly T[],
+  right: readonly T[],
+  same: (a: T, b: T) => boolean,
+): SequenceChange<T>[] {
+  const n = left.length;
+  const m = right.length;
   const max = n + m;
   const offset = max;
   let current = new Int32Array(2 * max + 1);

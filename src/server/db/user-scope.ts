@@ -1,12 +1,11 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
-
-const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+import { isRecordId } from "@/lib/record-id";
 
 export type UserDb = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
 export function assertUserId(userId: string) {
-  if (!USER_ID.test(userId)) {
+  if (!isRecordId(userId)) {
     throw new Error("Invalid user.");
   }
 }

@@ -29,3 +29,16 @@ export function diffLists(left: readonly string[], right: readonly string[]) {
 
   return { shared, onlyLeft, onlyRight };
 }
+
+export function keywordShift(
+  leftPresent: readonly string[],
+  leftMissing: readonly string[],
+  rightPresent: readonly string[],
+  rightMissing: readonly string[],
+) {
+  const gained = diffLists(leftMissing, rightPresent).shared;
+  const dropped = diffLists(leftPresent, rightMissing).shared;
+  const stillMissing = diffLists(leftMissing, rightMissing).shared;
+  const stillPresent = diffLists(leftPresent, rightPresent).shared;
+  return { gained, dropped, stillMissing, stillPresent };
+}

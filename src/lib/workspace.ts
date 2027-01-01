@@ -16,6 +16,7 @@ import {
 } from "@/lib/application-status";
 import { withDbRetry } from "@/lib/db-retry";
 import { assertSafeUserId } from "@/lib/pdf-file";
+import { isRecordId } from "@/lib/record-id";
 import {
   deleteResumePdf,
   deleteUserResumeFiles,
@@ -26,7 +27,6 @@ import {
 import { parseJsonSafe } from "@/lib/safe-json";
 import { defaultFollowUpAt } from "@/lib/week-queue";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
-import { z } from "zod";
 
 function withUserDb<T>(userId: string, run: (db: UserDb) => Promise<T>) {
   return withDbRetry(() => withUserScope(userId, run));
@@ -578,7 +578,7 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
 }
 
 export async function getResume(userId: string, resumeId: string) {
-  if (!z.uuid().safeParse(resumeId).success) return null;
+  if (!isRecordId(resumeId)) return null;
   if (isDatabaseConfigured()) {
     const [row] = await withUserDb(userId, (db) =>
       db
@@ -595,7 +595,7 @@ export async function getResume(userId: string, resumeId: string) {
 }
 
 export async function getResumeFile(userId: string, resumeId: string): Promise<ResumeFile | null> {
-  if (!z.uuid().safeParse(resumeId).success) return null;
+  if (!isRecordId(resumeId)) return null;
   if (isDatabaseConfigured()) {
     const [row] = await withUserDb(userId, (db) =>
       db
@@ -633,7 +633,7 @@ export async function getResumeFile(userId: string, resumeId: string): Promise<R
 }
 
 export async function listResumeRevisions(userId: string, resumeId: string) {
-  if (!z.uuid().safeParse(resumeId).success) return [];
+  if (!isRecordId(resumeId)) return [];
   if (isDatabaseConfigured()) {
     const rows = await withUserDb(userId, (db) =>
       db
@@ -722,7 +722,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
 }
 
 export async function getAnalysis(userId: string, id: string) {
-  if (!z.uuid().safeParse(id).success) return null;
+  if (!isRecordId(id)) return null;
   if (isDatabaseConfigured()) {
     const [row] = await withUserDb(userId, (db) =>
       db
@@ -747,7 +747,7 @@ export async function getAnalysis(userId: string, id: string) {
 }
 
 export async function getAnalysisPage(userId: string, id: string): Promise<AnalysisPageData | null> {
-  if (!z.uuid().safeParse(id).success) return null;
+  if (!isRecordId(id)) return null;
   if (isDatabaseConfigured()) {
     return withUserDb(userId, async (db) => {
       const [row] = await db
@@ -804,10 +804,16 @@ export async function getAnalysisPage(userId: string, id: string): Promise<Analy
 export async function saveResume(userId: string, resume: ResumeWrite) {
   const updatedAt = new Date();
   const label = resume.label?.trim() || "Resume";
+  if (resume.resumeId && !isRecordId(resume.resumeId)) {
+    throw new Error("That resume is no longer available.");
+  }
   if (isDatabaseConfigured()) {
     await ensureProfile(userId, "You");
     const profile = await getProfile(userId);
     const targetId = resume.asNew ? null : resume.resumeId || profile.resume?.id || null;
+    if (targetId && !isRecordId(targetId)) {
+      throw new Error("That resume is no longer available.");
+    }
 
     const useStorage = Boolean(resume.fileBase64) && isResumeStorageConfigured();
     const storedBase64 = useStorage ? "" : resume.fileBase64;
@@ -919,7 +925,7 @@ export async function setActiveResume(userId: string, resumeId: string) {
 }
 
 export async function deleteResume(userId: string, resumeId: string) {
-  if (!z.uuid().safeParse(resumeId).success) {
+  if (!isRecordId(resumeId)) {
     throw new Error("That resume is no longer available.");
   }
 
@@ -990,6 +996,9 @@ export async function deleteResume(userId: string, resumeId: string) {
 
 export async function renameResume(userId: string, resumeId: string, label: string) {
   const nextLabel = label.trim() || "Resume";
+  if (!isRecordId(resumeId)) {
+    throw new Error("That resume is no longer available.");
+  }
   if (isDatabaseConfigured()) {
     await withUserDb(userId, (db) =>
       db
@@ -1007,7 +1016,7 @@ export async function renameResume(userId: string, resumeId: string, label: stri
 }
 
 export async function restoreResumeRevision(userId: string, revisionId: string) {
-  if (!z.uuid().safeParse(revisionId).success) {
+  if (!isRecordId(revisionId)) {
     throw new Error("That revision is not available.");
   }
   if (isDatabaseConfigured()) {
@@ -1067,6 +1076,9 @@ export async function saveAnalysis(
   },
 ) {
   const createdAt = new Date();
+  if (analysis.resumeId && !isRecordId(analysis.resumeId)) {
+    throw new Error("That resume is no longer available.");
+  }
   if (isDatabaseConfigured()) {
     await ensureProfile(userId, "You");
     const [row] = await withUserDb(userId, (db) =>
@@ -1123,6 +1135,9 @@ export async function updateAnalysisTracking(
     deadlineAt: string | null;
   },
 ) {
+  if (!isRecordId(id)) {
+    throw new Error("That analysis is no longer available.");
+  }
   const appliedAt =
     input.status !== "saved" && !input.appliedAt ? new Date().toISOString() : input.appliedAt;
   const followUpAt =
@@ -1209,7 +1224,7 @@ export async function updateAnalysisCoverLetter(
 }
 
 export async function deleteAnalysis(userId: string, id: string) {
-  if (!z.uuid().safeParse(id).success) {
+  if (!isRecordId(id)) {
     throw new Error("That analysis is no longer available.");
   }
 
@@ -1234,7 +1249,7 @@ export async function deleteAnalysis(userId: string, id: string) {
 }
 
 export async function clearAnalysisSources(userId: string, id: string) {
-  if (!z.uuid().safeParse(id).success) {
+  if (!isRecordId(id)) {
     throw new Error("That analysis is no longer available.");
   }
 

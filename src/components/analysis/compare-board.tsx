@@ -26,8 +26,9 @@ import { ScoreMeter } from "@/components/analysis/score-meter";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { applicationStatusLabel } from "@/lib/application-status";
-import { diffLists } from "@/lib/diff/sets";
-import { verdictLabel } from "@/lib/match/score";
+import { diffLists, keywordShift } from "@/lib/diff/sets";
+import { diffText } from "@/lib/diff/text-diff";
+import { resultImprovements, resultKeepAsIs, verdictLabel } from "@/lib/match/score";
 import type { StoredAnalysis } from "@/lib/workspace";
 
 function openingTitle(analysis: StoredAnalysis) {
@@ -121,6 +122,37 @@ function deltaCopy(left: number, right: number) {
   return `The left opening scores ${Math.abs(delta)} points higher.`;
 }
 
+function gapNotes(analysis: StoredAnalysis) {
+  if (analysis.result.gaps.length === 0) return "No gaps recorded.";
+  return analysis.result.gaps
+    .map((gap) => `${gap.skill}\n${gap.why}\n${gap.howToClose}`)
+    .join("\n\n");
+}
+
+function SimilarityChip({
+  label,
+  leftText,
+  rightText,
+}: {
+  label: string;
+  leftText: string;
+  rightText: string;
+}) {
+  const diff = diffText(leftText, rightText);
+  return (
+    <div className="rounded-xl border border-border bg-background px-3 py-2">
+      <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+        {label}
+      </p>
+      <p className="num mt-1 text-lg tracking-[-0.04em]">{diff.similarity}%</p>
+      <p className="text-xs text-muted-foreground">
+        +{diff.added} / −{diff.removed}
+        {diff.moved ? ` · ${diff.moved} moved` : ""}
+      </p>
+    </div>
+  );
+}
+
 export function CompareBoard({
   left,
   right,
@@ -134,6 +166,18 @@ export function CompareBoard({
   const gaps = diffLists(
     left.result.gaps.map((gap) => gap.skill),
     right.result.gaps.map((gap) => gap.skill),
+  );
+  const fixes = diffLists(left.result.cvFixes, right.result.cvFixes);
+  const improvements = diffLists(
+    resultImprovements(left.result),
+    resultImprovements(right.result),
+  );
+  const keep = diffLists(resultKeepAsIs(left.result), resultKeepAsIs(right.result));
+  const shift = keywordShift(
+    left.result.keywordsPresent,
+    left.result.keywordsMissing,
+    right.result.keywordsPresent,
+    right.result.keywordsMissing,
   );
   const delta = right.score - left.score;
 
@@ -153,13 +197,25 @@ export function CompareBoard({
         <ScoreRail analysis={right} side="Right" />
       </section>
 
+      <section className="grid gap-3 sm:grid-cols-3">
+        <SimilarityChip label="Opening text" leftText={left.jobText} rightText={right.jobText} />
+        <SimilarityChip label="Resume snapshot" leftText={left.cvText} rightText={right.cvText} />
+        <SimilarityChip
+          label="Cover letter"
+          leftText={left.result.coverLetter}
+          rightText={right.result.coverLetter}
+        />
+      </section>
+
       <Separator />
 
       <Tabs defaultValue="jobs">
-        <TabsList>
+        <TabsList className="h-auto min-h-8 w-full flex-wrap justify-start">
           <TabsTrigger value="jobs">Opening text</TabsTrigger>
           <TabsTrigger value="summary">Summary</TabsTrigger>
+          <TabsTrigger value="letter">Cover letter</TabsTrigger>
           <TabsTrigger value="keywords">Keywords</TabsTrigger>
+          <TabsTrigger value="advice">Advice</TabsTrigger>
           <TabsTrigger value="resume">Resume snapshot</TabsTrigger>
         </TabsList>
         <TabsContent value="jobs" className="pt-4">
@@ -191,6 +247,22 @@ export function CompareBoard({
               rightLabel={openingTitle(right)}
               leftText={`${left.result.headline}\n\n${left.result.summary}`}
               rightText={`${right.result.headline}\n\n${right.result.summary}`}
+            />
+          </article>
+        </TabsContent>
+        <TabsContent value="letter" className="pt-4">
+          <article className="overflow-hidden rounded-2xl border border-border bg-card">
+            <header className="border-b border-border px-5 py-4">
+              <h2 className="text-base font-semibold tracking-[-0.03em]">Cover letter diff</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                The letters saved with each opening, including rewritten sentences and moved lines.
+              </p>
+            </header>
+            <TextDiffView
+              leftLabel={openingTitle(left)}
+              rightLabel={openingTitle(right)}
+              leftText={left.result.coverLetter}
+              rightText={right.result.coverLetter}
             />
           </article>
         </TabsContent>
@@ -231,6 +303,66 @@ export function CompareBoard({
               <KeywordColumn title="Right only" items={missing.onlyRight} empty="The right opening has no unique gaps." tone="right" />
             </div>
           </div>
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Keyword shift</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Terms that moved from missing to present, or the other way around, between the two checks.
+            </p>
+            <div className="mt-3 grid gap-4 lg:grid-cols-2">
+              <KeywordColumn
+                title="Gained on the right"
+                items={shift.gained}
+                empty="No missing term became present on the right."
+                tone="right"
+              />
+              <KeywordColumn
+                title="Dropped on the right"
+                items={shift.dropped}
+                empty="No present term became missing on the right."
+                tone="left"
+              />
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="advice" className="grid gap-6 pt-4">
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Resume fixes</h2>
+            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+              <KeywordColumn title="Left only" items={fixes.onlyLeft} empty="No unique left fixes." tone="left" />
+              <KeywordColumn title="Shared" items={fixes.shared} empty="No shared fixes." tone="shared" />
+              <KeywordColumn title="Right only" items={fixes.onlyRight} empty="No unique right fixes." tone="right" />
+            </div>
+          </div>
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Improvements</h2>
+            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+              <KeywordColumn title="Left only" items={improvements.onlyLeft} empty="No unique left improvements." tone="left" />
+              <KeywordColumn title="Shared" items={improvements.shared} empty="No shared improvements." tone="shared" />
+              <KeywordColumn title="Right only" items={improvements.onlyRight} empty="No unique right improvements." tone="right" />
+            </div>
+          </div>
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.03em]">Keep as is</h2>
+            <div className="mt-3 grid gap-4 lg:grid-cols-3">
+              <KeywordColumn title="Left only" items={keep.onlyLeft} empty="No unique left keep-as-is notes." tone="left" />
+              <KeywordColumn title="Shared" items={keep.shared} empty="No shared keep-as-is notes." tone="shared" />
+              <KeywordColumn title="Right only" items={keep.onlyRight} empty="No unique right keep-as-is notes." tone="right" />
+            </div>
+          </div>
+          <article className="overflow-hidden rounded-2xl border border-border bg-card">
+            <header className="border-b border-border px-5 py-4">
+              <h2 className="text-base font-semibold tracking-[-0.03em]">Gap notes</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Why each gap matters and how the result suggested closing it.
+              </p>
+            </header>
+            <TextDiffView
+              leftLabel={openingTitle(left)}
+              rightLabel={openingTitle(right)}
+              leftText={gapNotes(left)}
+              rightText={gapNotes(right)}
+            />
+          </article>
         </TabsContent>
         <TabsContent value="resume" className="pt-4">
           <article className="overflow-hidden rounded-2xl border border-border bg-card">

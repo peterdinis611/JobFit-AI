@@ -379,7 +379,7 @@ export const compareTourSteps: TourStepDef[] = [
     element: "[data-tour='compare-main']",
     title: "Read the differences",
     description:
-      "Scores, keywords, summaries, and the saved opening text sit in the tabs. If fewer than two openings exist, check another job first.",
+      "Scores, keywords, cover letters, advice, summaries, and the saved opening text sit in the tabs. Jump through each change with Previous and Next. If fewer than two openings exist, check another job first.",
     side: "top",
   },
 ];

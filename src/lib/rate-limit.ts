@@ -22,8 +22,20 @@ type RateLimitCheck = {
 };
 
 const MAX_BUCKETS = 10_000;
+const MAX_RATE_LIMIT_KEY = 512;
 const SHARED_STORE_TIMEOUT_MS = 1_000;
 const SHARED_STORE_COOLDOWN_MS = 15_000;
+const RATE_LIMIT_CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
+
+export function safeRateLimitKey(key: string) {
+  if (typeof key !== "string" || !key || key.length > MAX_RATE_LIMIT_KEY) {
+    return "invalid";
+  }
+  if (RATE_LIMIT_CONTROL_CHARS.test(key)) {
+    return "invalid";
+  }
+  return key;
+}
 
 const globalForRateLimit = globalThis as typeof globalThis & {
   jobfitRateLimit?: Map<string, Bucket>;
@@ -91,11 +103,12 @@ export function consumeRateLimit(
   windowMs: number,
   now = Date.now(),
 ) {
+  const safeKey = safeRateLimitKey(key);
   prune(now);
   const store = buckets();
-  const current = store.get(key);
+  const current = store.get(safeKey);
   if (!current || current.resetAt <= now) {
-    store.set(key, { count: 1, resetAt: now + windowMs });
+    store.set(safeKey, { count: 1, resetAt: now + windowMs });
     return { ok: true as const, remaining: limit - 1, retryAfter: 0 };
   }
   if (current.count >= limit) {
@@ -127,9 +140,10 @@ async function consumeSharedRateLimit(
   windowMs: number,
   now = Date.now(),
 ) {
+  const safeKey = safeRateLimitKey(key);
   const { isDatabaseConfigured } = await import("@/server/db");
   if (!sharedStoreEnabled() || !isDatabaseConfigured()) {
-    return consumeRateLimit(key, limit, windowMs, now);
+    return consumeRateLimit(safeKey, limit, windowMs, now);
   }
 
   try {
@@ -140,7 +154,7 @@ async function consumeSharedRateLimit(
     const rows = await withTimeout(
       getDb().execute(sql`
       insert into rate_limits (key, count, reset_at)
-      values (${key}, 1, ${resetAt})
+      values (${safeKey}, 1, ${resetAt})
       on conflict (key) do update set
         count = case
           when rate_limits.reset_at <= ${nowAt} then 1
@@ -157,7 +171,7 @@ async function consumeSharedRateLimit(
     const row = (Array.isArray(rows) ? rows[0] : (rows as { rows?: Array<{ count: number; reset_at: Date | string }> }).rows?.[0]) as
       | { count: number; reset_at: Date | string }
       | undefined;
-    if (!row) return consumeRateLimit(key, limit, windowMs, now);
+    if (!row) return consumeRateLimit(safeKey, limit, windowMs, now);
     const resetMs = new Date(row.reset_at).getTime();
     if (row.count > limit) {
       return {
@@ -170,7 +184,7 @@ async function consumeSharedRateLimit(
   } catch (error) {
     markSharedStoreUnavailable();
     console.error("Shared rate limit fell back to process memory", error);
-    return consumeRateLimit(key, limit, windowMs, now);
+    return consumeRateLimit(safeKey, limit, windowMs, now);
   }
 }
 

@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { assertSafeUserId } from "@/lib/pdf-file";
+import { isRecordId } from "@/lib/record-id";
 import { RESUME_ERRORS } from "@/lib/resume/errors";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
@@ -8,7 +8,7 @@ export const RESUME_BUCKET = process.env.SUPABASE_RESUME_BUCKET || "jobfitaibuck
 
 export function resumeObjectPath(userId: string, resumeId: string) {
   assertSafeUserId(userId);
-  if (!z.uuid().safeParse(resumeId).success) {
+  if (!isRecordId(resumeId)) {
     throw new Error("That resume is no longer available.");
   }
   return `${userId}/${resumeId}.pdf`;

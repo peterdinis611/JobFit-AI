@@ -85,5 +85,11 @@ describe("optimized Supabase workspace queries", () => {
     expect(chain.limit).toHaveBeenCalledWith(1);
     expect(resume?.id).toBe(RESUME_ID);
   });
+
+  it("getResume does not query the database for a non-uuid id", async () => {
+    const resume = await getResume(USER_ID, "'; drop table resumes; --");
+    expect(resume).toBeNull();
+    expect(selectMock).not.toHaveBeenCalled();
+  });
 });
 

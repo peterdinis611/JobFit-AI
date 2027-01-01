@@ -27,7 +27,7 @@ export default function CompareAnalysesPage({
         <div className="grid gap-6">
           <PageHeader
             title="Compare openings"
-            description="Read the score, keyword, and text differences between two saved comparisons."
+            description="Read the score, keyword, letter, and text differences between two saved comparisons."
             crumbs={[
               { href: "/analyses", label: "Analyses" },
               { label: "Compare" },
@@ -52,7 +52,7 @@ async function AuthenticatedCompare({
     <div className="grid gap-6">
       <PageHeader
         title="Compare openings"
-        description="Read the score, keyword, and text differences between two saved comparisons."
+        description="Read the score, keyword, letter, and text differences between two saved comparisons."
         crumbs={[
           { href: "/analyses", label: "Analyses" },
           { label: "Compare" },
