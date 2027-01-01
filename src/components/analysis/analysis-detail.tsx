@@ -3,6 +3,7 @@
 import { Activity, useState } from "react";
 import { ApplyFixButton } from "@/components/analysis/apply-fix-button";
 import { CopyButton } from "@/components/analysis/copy-button";
+import { CoverLetterForm } from "@/components/analysis/cover-letter-form";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -142,12 +143,15 @@ export function AnalysisTabs({
       <Activity mode={tab === "letter" ? "visible" : "hidden"} name="letter">
         <div className="pt-4">
           <Card>
-            <CardHeader className="flex-row items-center justify-between gap-3">
+            <CardHeader>
               <CardTitle>Cover letter</CardTitle>
-              <CopyButton text={result.coverLetter} label="Copy letter" />
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed">{result.coverLetter}</p>
+              {analysisId ? (
+                <CoverLetterForm analysisId={analysisId} coverLetter={result.coverLetter} />
+              ) : (
+                <p className="whitespace-pre-wrap text-sm leading-relaxed">{result.coverLetter}</p>
+              )}
             </CardContent>
           </Card>
         </div>

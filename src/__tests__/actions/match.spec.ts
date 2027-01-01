@@ -102,7 +102,7 @@ describe("match server actions (PDF CV + pasted job offer flow)", () => {
   it("asks for a PDF when the resume file never arrived", async () => {
     const res = await saveResumeAction({ asNew: false });
     expect(res?.serverError).toBe(
-      "Choose a PDF resume, wait until the preview appears, then save.",
+      "Choose a PDF resume or paste the resume text, then save.",
     );
     expect(extractResumeMock).not.toHaveBeenCalled();
     expect(saveResumeMock).not.toHaveBeenCalled();
@@ -167,6 +167,9 @@ describe("match server actions (PDF CV + pasted job offer flow)", () => {
       jobText: JOB_OFFER_TEXT,
       jobTitle: "Senior Frontend Engineer",
       company: "Stopa Studio",
+      tone: undefined,
+      length: undefined,
+      language: undefined,
     });
 
     expect(saveAnalysisMock).toHaveBeenCalledWith(

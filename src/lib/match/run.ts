@@ -1,4 +1,5 @@
 import { analyzeMatch } from "@/lib/match/analyze";
+import type { CoverLetterOptions } from "@/lib/cover-letter";
 import { storedJobUrl } from "@/lib/job-import";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
 import { getProfile, getResume, saveAnalysis, setActiveResume } from "@/lib/workspace";
@@ -12,7 +13,7 @@ export type MatchInput = {
   jobText: string;
   jobUrl?: string;
   resumeId?: string;
-};
+} & CoverLetterOptions;
 
 export async function executeMatch(
   userId: string,
@@ -37,6 +38,9 @@ export async function executeMatch(
     jobText: input.jobText,
     jobTitle: input.jobTitle,
     company: input.company,
+    tone: input.tone,
+    length: input.length,
+    language: input.language,
   });
 
   onStage?.("save");

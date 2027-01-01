@@ -29,7 +29,7 @@ function LandingSearch({ startHref }: { startHref: string }) {
       <div className="landing-search landing-enter landing-enter-4" data-tour="landing-search">
         <Link href={startHref} prefetch={true} className="landing-search-field">
           <span>Resume</span>
-          <small>Upload a PDF resume</small>
+          <small>Upload a PDF or paste the text</small>
         </Link>
         <Link href={startHref} prefetch={true} className="landing-search-field">
           <span>Opening</span>

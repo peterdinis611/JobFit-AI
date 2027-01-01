@@ -6,6 +6,7 @@ const hasAccount = Boolean(email && password);
 
 const workspacePaths = [
   "/dashboard",
+  "/pipeline",
   "/resume",
   "/analyses",
   "/settings",

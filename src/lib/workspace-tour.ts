@@ -56,7 +56,7 @@ export const landingTourSteps: TourStepDef[] = [
     element: "[data-tour='landing-search']",
     title: "Upload, then bring the opening",
     description:
-      "Resume takes a PDF. Opening takes a LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz link, or the pasted job text. Analyze fit opens sign-up or your workspace.",
+      "Resume takes a PDF or pasted text. Opening takes a LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle link, or the pasted job text. Analyze fit opens sign-up or your workspace.",
     side: "bottom",
   },
   {
@@ -95,9 +95,9 @@ export const dashboardTourSteps: TourStepDef[] = [
   {
     id: "nav",
     element: "[data-tour='nav']",
-    title: "Four places to work",
+    title: "Five places to work",
     description:
-      "Dashboard checks an opening. Resume keeps the PDF and earlier versions. Analyses hold every saved result. Settings hold the name, email, password, and the delete control.",
+      "Dashboard checks an opening. Pipeline shows what to send this week. Resume keeps the file and earlier versions. Analyses hold every saved result. Settings hold the name, email, password, and the delete control.",
     side: "right",
   },
   {
@@ -128,7 +128,7 @@ export const dashboardTourSteps: TourStepDef[] = [
     element: "[data-tour='job-link']",
     title: "Import from a job board",
     description:
-      "Paste a link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz and press Import. If the page asks you to sign in, copy the opening and paste the text instead.",
+      "Paste a link from LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle and press Import. If the page asks you to sign in, copy the opening and paste the text instead.",
     side: "bottom",
   },
   {
@@ -144,7 +144,7 @@ export const dashboardTourSteps: TourStepDef[] = [
     element: "[data-tour='resume']",
     title: "Keep the resume close",
     description:
-      "Drop a PDF here, wait until the preview appears, then save. Only a PDF is accepted. After it is saved you can open, replace, or remove the file.",
+      "Drop a PDF here, or paste the resume text, then save. After it is saved you can open, replace, or remove the file.",
     side: "left",
   },
   {
@@ -174,7 +174,7 @@ export const dashboardTourSteps: TourStepDef[] = [
     id: "shortcuts",
     element: "[data-tour='shortcuts']",
     title: "Keyboard shortcuts",
-    description: "Press ? for the shortcut list. G then D, R, A, or S jumps between pages.",
+    description: "Press ? for the shortcut list. G then D, P, R, A, or S jumps between pages.",
     side: "bottom",
   },
   {
@@ -189,7 +189,7 @@ export const dashboardTourSteps: TourStepDef[] = [
     id: "next-pages",
     title: "The rest of the workspace",
     description:
-      "Resume keeps versions and the original PDF. Analyses searches, compares, and deletes saved openings. Settings updates the account. Tour on those pages walks through each one. Tour on the dashboard can walk the whole workspace.",
+      "Pipeline lists this week's sends, follow-ups, interviews, and deadlines. Resume keeps versions and the original file. Analyses searches, compares, and deletes saved openings. Settings updates the account. Tour on those pages walks through each one. Tour on the dashboard can walk the whole workspace.",
   },
 ];
 

@@ -17,6 +17,9 @@ const matchSchema = z.object({
     .max(20000, "That job opening is too long."),
   jobUrl: z.string().trim().max(500).optional(),
   resumeId: z.uuid().optional(),
+  tone: z.enum(["direct", "warm", "formal"]).optional(),
+  length: z.enum(["short", "standard", "long"]).optional(),
+  language: z.enum(["auto", "en", "sk", "cs"]).optional(),
 });
 
 function line(payload: unknown) {

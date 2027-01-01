@@ -113,7 +113,7 @@ test("signed-in upload, job import, and match keep the posting context", async (
 
   await page.getByLabel("Job link").fill("https://example.com/not-a-job");
   await page.getByRole("button", { name: "Import" }).click();
-  await expect(page.getByText(/Paste a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz/i)).toBeVisible();
+  await expect(page.getByText(/Paste a job link from LinkedIn, Profesia.sk, Kariera.sk/i)).toBeVisible();
 
   await page.getByLabel("Job opening").fill(
     "Senior Frontend Engineer. Build React and TypeScript products, own Next.js App Router delivery, and work with a design system. Requirements include production React, TypeScript, accessibility, and independent remote collaboration.",

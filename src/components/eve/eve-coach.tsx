@@ -101,7 +101,7 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
               ? "The coach reads this opening, the saved gaps, and your resume, then names the edits that matter."
               : hasResume
                 ? "The coach reads your resume first. Save an opening when you want a fit-specific plan."
-                : "Upload a PDF resume before the coach can say what to improve."}
+                : "Save a PDF or pasted resume before the coach can say what to improve."}
           </p>
         </div>
         <p className="eve-coach-mark" aria-hidden="true">

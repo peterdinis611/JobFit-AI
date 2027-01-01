@@ -1,3 +1,4 @@
+import { localCoverLetter, type CoverLetterOptions } from "@/lib/cover-letter";
 import { scoreVerdict, type MatchResult } from "@/lib/match/score";
 
 const STOP = new Set([
@@ -89,7 +90,7 @@ export function localMatch(input: {
   jobText: string;
   jobTitle?: string;
   company?: string;
-}): MatchResult {
+} & CoverLetterOptions): MatchResult {
   const jobWords = keywords(input.jobText);
   const present = jobWords.filter((word) => hasTerm(input.cvText, word));
   const missing = jobWords.filter((word) => !hasTerm(input.cvText, word));
@@ -145,15 +146,13 @@ export function localMatch(input: {
           .slice(0, 4)
           .map((word) => `Keep the concrete "${word}" evidence because it directly matches this opening.`)
       : ["Keep the resume concise and easy to scan."],
-    coverLetter: [
-      `Hello${company ? `, I am applying to ${company}` : ""}${roleTitle ? ` for the ${roleTitle} role` : ""}.`,
-      present.length
-        ? `My resume overlaps with this job in: ${present.slice(0, 6).join(", ")}.`
-        : "My resume has experience I can connect to this role with concrete examples.",
-      missing.length
-        ? `I also see ${missing.slice(0, 3).join(", ")} in the job. If those are essential, I can explain how I have used them or how I would close the gap.`
-        : "The requirements in this job are already visible on my resume.",
-      "Thank you for your time. I am happy to share more detail.",
-    ].join("\n\n"),
+    coverLetter: localCoverLetter({
+      roleTitle,
+      company,
+      present,
+      missing,
+      options: input,
+      jobText: input.jobText,
+    }),
   };
 }

@@ -6,6 +6,9 @@ const publicPages = [
   { path: "/", text: /Import a job link or paste an opening/ },
   { path: "/sign-in", text: /Return to your resume and the next job opening/ },
   { path: "/sign-up", text: /Create the account, then save the first resume/ },
+  { path: "/privacy", text: /What this workspace keeps/ },
+  { path: "/terms", text: /Using jobfitAI/ },
+  { path: "/contact", text: /Account and workspace requests/ },
   { path: "/forgot-password", text: /Enter the account email/ },
   { path: "/reset-password", text: /Set a new password for this account/ },
   { path: "/auth/error", text: /Open the latest confirmation email/ },
@@ -14,6 +17,7 @@ const publicPages = [
 
 const workspacePages = [
   "/dashboard",
+  "/pipeline",
   "/resume",
   "/analyses",
   "/analyses/compare",
@@ -119,6 +123,9 @@ describe("jobfitAI HTTP smoke", () => {
     assert.equal(sitemap.status, 200);
     const sitemapText = await readBody(sitemap);
     assert.match(sitemapText, /\/sign-up/);
+    assert.match(sitemapText, /\/privacy/);
+    assert.equal(sitemapText.includes("/sign-in"), false);
+    assert.equal(sitemapText.includes("/api"), false);
 
     const manifest = await smokeFetch("/manifest.webmanifest");
     assert.equal(manifest.status, 200);

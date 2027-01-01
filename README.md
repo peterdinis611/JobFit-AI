@@ -44,17 +44,40 @@ Missing pages, rate limits, and server errors use the same card. Each one can re
 
 ![Server error in dark mode](docs/screenshots/server-error-dark.png)
 
+### Legal pages
+
+Privacy, terms, and contact sit in the public footer with the current year.
+
+![Privacy](docs/screenshots/privacy.png)
+
+![Terms](docs/screenshots/terms.png)
+
+![Contact](docs/screenshots/contact.png)
+
+### Workspace
+
+Dashboard keeps the resume, the opening, and this week's sends. Pipeline is the daily board: saved, applied, interview, rejected.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+![Pipeline](docs/screenshots/pipeline.png)
+
+![Resume](docs/screenshots/resume.png)
+
+![Analyses](docs/screenshots/analyses.png)
+
 ## What it does
 
-- Save a PDF resume, keep more than one version, preview the file, and restore an earlier save.
-- Import a public job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz, or paste the opening.
-- Get a fit score, verdict (`Fits` / `Partial fit` / `Does not fit`), gaps, missing keywords, resume edits, and a cover letter.
+- Save a PDF resume or paste the resume text, keep more than one version, preview the file, and restore an earlier save.
+- Import a public job link from LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle, or paste the opening.
+- Get a fit score, verdict (`Fits` / `Partial fit` / `Does not fit`), gaps, missing keywords, resume edits, and a cover letter. The letter can be direct, warm, or formal, short or long, and Slovak, Czech, or English.
 - Ask the coach on the dashboard, resume, or analysis page what to improve. The answer uses that account's resume and saved analysis.
 - Search, filter, compare, export, and delete analyses.
-- Track application status, notes, and the date you applied.
+- Track application status, notes, applied date, follow-up, interview, and deadline. Pipeline lists what to send this week.
+- Apply a resume fix onto the current file or save it as a new version.
 - Remove the saved resume and job text from one analysis, or delete the whole result.
 
-Only a PDF is accepted, up to 4 MB. Other file types are rejected before save.
+A PDF can be up to 4 MB. Other file types are rejected before save. Pasted resume text needs at least 80 characters.
 
 ## Workspace
 
@@ -63,11 +86,13 @@ Only a PDF is accepted, up to 4 MB. Other file types are rejected before save.
 | `/` | Public landing page |
 | `/sign-up`, `/sign-in` | Create an account or sign in |
 | `/onboarding` | Save the first resume and check the first opening |
-| `/dashboard` | Upload or replace the resume, import an opening, run the comparison |
+| `/dashboard` | Upload or paste the resume, import an opening, run the comparison |
+| `/pipeline` | This week's sends, follow-ups, interviews, and deadlines, plus the status board |
 | `/resume` | Preview the PDF, inspect the text, manage versions |
 | `/analyses` | History, search, filters, compare, delete |
-| `/analyses/[id]` | One saved result, coach, PDF, tracking |
+| `/analyses/[id]` | One saved result, coach, PDF, tracking, cover letter rewrite |
 | `/settings` | Name, email, password, delete the workspace |
+| `/privacy`, `/terms`, `/contact` | Public legal and contact pages |
 
 Unsigned visits to workspace pages go to sign-in. Each account sees only its own resume and analyses.
 

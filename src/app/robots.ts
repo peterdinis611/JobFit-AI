@@ -8,9 +8,10 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/sign-up", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/sign-up", "/privacy", "/terms", "/contact", "/llms.txt", "/llms-full.txt"],
         disallow: [
           "/dashboard",
+          "/pipeline",
           "/resume",
           "/analyses",
           "/settings",

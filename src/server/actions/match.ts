@@ -3,7 +3,10 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authAction } from "@/lib/safe-action";
-import { analyzeMatch } from "@/lib/match/analyze";
+import { analyzeMatch, rewriteCoverLetter } from "@/lib/match/analyze";
+import { coverLanguages, coverLengths, coverTones } from "@/lib/cover-letter";
+import { pastedResumeText } from "@/lib/resume/pasted-text";
+import { stampDate } from "@/lib/week-queue";
 import { executeMatch } from "@/lib/match/run";
 import { extractResume } from "@/lib/match/extract-resume";
 import { RESUME_ERRORS } from "@/lib/resume/errors";
@@ -20,6 +23,8 @@ import {
   saveResume,
   deleteResume,
   setActiveResume,
+  updateAnalysisCoverLetter,
+  updateAnalysisStatus,
   updateAnalysisTracking,
 } from "@/lib/workspace";
 
@@ -36,6 +41,7 @@ function resumeMimeType(file: File) {
 
 const resumeSchema = z.object({
   resume: resumeFileSchema,
+  resumeText: z.string().max(40000).optional(),
   label: z.string().trim().max(80).optional(),
   resumeId: z.uuid().optional(),
   asNew: z.boolean().optional(),
@@ -52,6 +58,9 @@ const matchSchema = z.object({
     .max(20000, "That job opening is too long."),
   jobUrl: z.string().trim().max(500).optional(),
   resumeId: z.uuid().optional(),
+  tone: z.enum(coverTones).optional(),
+  length: z.enum(coverLengths).optional(),
+  language: z.enum(coverLanguages).optional(),
 });
 
 const deleteSchema = z.object({
@@ -63,25 +72,40 @@ export const saveResumeAction = authAction
   .action(async ({ parsedInput, ctx }) => {
     await assertRateLimit(`resume:${ctx.user.id}`, RATE_LIMITS.resume.limit, RATE_LIMITS.resume.windowMs);
     const file = parsedInput.resume;
-    if (!file || file.size === 0) {
-      throw new Error(RESUME_ERRORS.missing);
+    const pasted = parsedInput.resumeText?.trim() ?? "";
+    if ((!file || file.size === 0) && pasted.length < 80) {
+      throw new Error(pasted ? RESUME_ERRORS.shortText : RESUME_ERRORS.missing);
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const mimeType = resumeMimeType(file);
-    const extracted = await extractResume(
-      new File([buffer], file.name, { type: mimeType }),
-    );
-    await saveResume(ctx.user.id, {
-      ...extracted,
-      label: parsedInput.label,
-      resumeId: parsedInput.resumeId,
-      asNew: parsedInput.asNew,
-      mimeType: "application/pdf",
-      fileBase64: buffer.toString("base64"),
-      source: "upload",
-      note: parsedInput.asNew ? "Saved as a new resume version." : "Replaced from an uploaded PDF.",
-    });
+    if (file && file.size > 0) {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      const mimeType = resumeMimeType(file);
+      const extracted = await extractResume(
+        new File([buffer], file.name, { type: mimeType }),
+      );
+      await saveResume(ctx.user.id, {
+        ...extracted,
+        label: parsedInput.label,
+        resumeId: parsedInput.resumeId,
+        asNew: parsedInput.asNew,
+        mimeType: "application/pdf",
+        fileBase64: buffer.toString("base64"),
+        source: "upload",
+        note: parsedInput.asNew ? "Saved as a new resume version." : "Replaced from an uploaded PDF.",
+      });
+    } else {
+      const extracted = pastedResumeText(pasted);
+      await saveResume(ctx.user.id, {
+        ...extracted,
+        label: parsedInput.label,
+        resumeId: parsedInput.resumeId,
+        asNew: parsedInput.asNew,
+        mimeType: "text/plain",
+        clearFile: true,
+        source: "paste",
+        note: parsedInput.asNew ? "Saved as a new pasted resume version." : "Replaced from pasted resume text.",
+      });
+    }
 
     refreshProfileCache(ctx.user.id);
     if (parsedInput.after === "onboarding") redirect("/onboarding");
@@ -172,18 +196,27 @@ export const previewResumeFixAction = authAction
   });
 
 export const applyResumeFixAction = authAction
-  .inputSchema(z.object({ analysisId: z.uuid(), fix: z.string().trim().min(8).max(500) }))
+  .inputSchema(
+    z.object({
+      analysisId: z.uuid(),
+      fix: z.string().trim().min(8).max(500),
+      asNew: z.boolean().optional(),
+    }),
+  )
   .action(async ({ parsedInput, ctx }) => {
     await assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
     const { analysis, resume } = await resumeForAnalysis(ctx.user.id, parsedInput.analysisId);
 
     const fix = parsedInput.fix.trim();
     const nextText = proposedResumeText(resume.text, fix);
+    const asNew = Boolean(parsedInput.asNew);
 
-    await saveResume(ctx.user.id, {
+    const savedId = await saveResume(ctx.user.id, {
       resumeId: resume.id,
       filename: resume.filename,
       text: nextText,
+      label: asNew ? `${resume.label} · edited` : resume.label,
+      asNew,
       source: "apply-fix",
       note: fix,
     });
@@ -195,7 +228,7 @@ export const applyResumeFixAction = authAction
       company: analysis.company,
     });
     const id = await saveAnalysis(ctx.user.id, {
-      resumeId: resume.id,
+      resumeId: savedId ?? resume.id,
       jobTitle: analysis.jobTitle,
       company: analysis.company,
       jobUrl: analysis.jobUrl,
@@ -218,14 +251,62 @@ export const updateAnalysisTrackingAction = authAction
       status: z.enum(applicationStatuses),
       notes: z.string().max(2000),
       appliedAt: z.string().optional(),
+      followUpAt: z.string().optional(),
+      interviewAt: z.string().optional(),
+      deadlineAt: z.string().optional(),
     }),
   )
   .action(async ({ parsedInput, ctx }) => {
     await updateAnalysisTracking(ctx.user.id, parsedInput.id, {
       status: parsedInput.status,
       notes: parsedInput.notes.trim(),
-      appliedAt: parsedInput.appliedAt?.trim() ? parsedInput.appliedAt : null,
+      appliedAt: stampDate(parsedInput.appliedAt),
+      followUpAt: stampDate(parsedInput.followUpAt),
+      interviewAt: stampDate(parsedInput.interviewAt),
+      deadlineAt: stampDate(parsedInput.deadlineAt),
     });
     refreshAnalysesCache(ctx.user.id, parsedInput.id);
     return { ok: true };
+  });
+
+export const updateAnalysisStatusAction = authAction
+  .inputSchema(
+    z.object({
+      id: z.uuid(),
+      status: z.enum(applicationStatuses),
+    }),
+  )
+  .action(async ({ parsedInput, ctx }) => {
+    await updateAnalysisStatus(ctx.user.id, parsedInput.id, parsedInput.status);
+    refreshAnalysesCache(ctx.user.id, parsedInput.id);
+    return { ok: true };
+  });
+
+export const regenerateCoverLetterAction = authAction
+  .inputSchema(
+    z.object({
+      id: z.uuid(),
+      tone: z.enum(coverTones).optional(),
+      length: z.enum(coverLengths).optional(),
+      language: z.enum(coverLanguages).optional(),
+    }),
+  )
+  .action(async ({ parsedInput, ctx }) => {
+    await assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
+    const analysis = await getAnalysis(ctx.user.id, parsedInput.id);
+    if (!analysis) throw new Error("That analysis is no longer available.");
+    const coverLetter = await rewriteCoverLetter({
+      cvText: analysis.cvText,
+      jobText: analysis.jobText,
+      jobTitle: analysis.jobTitle,
+      company: analysis.company,
+      present: analysis.result.keywordsPresent,
+      missing: analysis.result.keywordsMissing,
+      tone: parsedInput.tone,
+      length: parsedInput.length,
+      language: parsedInput.language,
+    });
+    await updateAnalysisCoverLetter(ctx.user.id, parsedInput.id, coverLetter);
+    refreshAnalysesCache(ctx.user.id, parsedInput.id);
+    return { ok: true, coverLetter };
   });

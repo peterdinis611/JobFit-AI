@@ -70,7 +70,7 @@ async function OnboardingContent() {
               <p className="onboarding-lead landing-enter landing-enter-3">
                 {hasResume
                   ? "The file is ready. Import a job link or paste the opening, then read the fit."
-                  : "Drop a PDF onto the sheet or anywhere on this page. The next comparison starts from this resume."}
+                  : "Drop a PDF or paste the resume text. The next comparison starts from this resume."}
               </p>
 
               <ol className="onboarding-steps landing-enter landing-enter-4" data-tour="onboarding-steps">
@@ -78,7 +78,7 @@ async function OnboardingContent() {
                   <span>1</span>
                   <div>
                     <strong>Save the resume</strong>
-                    <small>Upload a PDF resume.</small>
+                    <small>Upload a PDF or paste the text.</small>
                   </div>
                 </li>
                 <li className={hasResume ? "is-current" : ""}>

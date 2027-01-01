@@ -24,6 +24,7 @@ import {
   uploadResumePdf,
 } from "@/lib/resume/storage";
 import { parseJsonSafe } from "@/lib/safe-json";
+import { defaultFollowUpAt } from "@/lib/week-queue";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
 import { z } from "zod";
 
@@ -61,20 +62,22 @@ export type AnalysisSummary = {
   headline: string;
   status: ApplicationStatus;
   createdAt: string;
+  appliedAt: string | null;
+  followUpAt: string | null;
+  interviewAt: string | null;
+  deadlineAt: string | null;
 };
 
 export type StoredAnalysis = AnalysisSummary & {
   jobText: string;
   cvText: string;
   notes: string;
-  appliedAt: string | null;
   resumeId: string | null;
   result: MatchResult;
 };
 
 export type AnalysisPageData = AnalysisSummary & {
   notes: string;
-  appliedAt: string | null;
   resumeId: string | null;
   result: MatchResult;
   hasSources: boolean;
@@ -122,6 +125,7 @@ type ResumeWrite = {
   note?: string;
   asNew?: boolean;
   resumeId?: string;
+  clearFile?: boolean;
 };
 
 const dataDir = path.join(process.cwd(), ".data", "fits");
@@ -177,6 +181,9 @@ async function readLocal(userId: string): Promise<LocalWorkspace | null> {
         status: normalizeApplicationStatus(item.status),
         notes: item.notes ?? "",
         appliedAt: item.appliedAt ?? null,
+        followUpAt: item.followUpAt ?? null,
+        interviewAt: item.interviewAt ?? null,
+        deadlineAt: item.deadlineAt ?? null,
         resumeId: item.resumeId ?? null,
       })),
     };
@@ -233,6 +240,10 @@ function toSummary(row: {
   result?: MatchResult;
   status?: string | null;
   createdAt: Date | string;
+  appliedAt?: Date | string | null;
+  followUpAt?: Date | string | null;
+  interviewAt?: Date | string | null;
+  deadlineAt?: Date | string | null;
 }): AnalysisSummary {
   return {
     id: row.id,
@@ -245,7 +256,16 @@ function toSummary(row: {
     status: normalizeApplicationStatus(row.status),
     createdAt:
       typeof row.createdAt === "string" ? row.createdAt : row.createdAt.toISOString(),
+    appliedAt: isoOrNull(row.appliedAt),
+    followUpAt: isoOrNull(row.followUpAt),
+    interviewAt: isoOrNull(row.interviewAt),
+    deadlineAt: isoOrNull(row.deadlineAt),
   };
+}
+
+function isoOrNull(value: Date | string | null | undefined) {
+  if (!value) return null;
+  return typeof value === "string" ? value : value.toISOString();
 }
 
 async function migrateLegacyResume(userId: string) {
@@ -662,6 +682,10 @@ export async function listAnalyses(userId: string): Promise<AnalysisSummary[]> {
           headline: sql<string>`coalesce(${analyses.result}->>'headline', '')`,
           status: analyses.status,
           createdAt: analyses.createdAt,
+          appliedAt: analyses.appliedAt,
+          followUpAt: analyses.followUpAt,
+          interviewAt: analyses.interviewAt,
+          deadlineAt: analyses.deadlineAt,
         })
         .from(analyses)
         .where(eq(analyses.userId, userId))
@@ -713,7 +737,6 @@ export async function getAnalysis(userId: string, id: string) {
       jobText: row.jobText,
       cvText: row.cvText,
       notes: row.notes,
-      appliedAt: row.appliedAt ? row.appliedAt.toISOString() : null,
       resumeId: row.resumeId,
       result: row.result,
     } satisfies StoredAnalysis;
@@ -738,6 +761,9 @@ export async function getAnalysisPage(userId: string, id: string): Promise<Analy
           status: analyses.status,
           notes: analyses.notes,
           appliedAt: analyses.appliedAt,
+          followUpAt: analyses.followUpAt,
+          interviewAt: analyses.interviewAt,
+          deadlineAt: analyses.deadlineAt,
           resumeId: analyses.resumeId,
           result: analyses.result,
           createdAt: analyses.createdAt,
@@ -757,7 +783,6 @@ export async function getAnalysisPage(userId: string, id: string): Promise<Analy
       return {
         ...toSummary(row),
         notes: row.notes,
-        appliedAt: row.appliedAt ? row.appliedAt.toISOString() : null,
         resumeId: row.resumeId,
         result: row.result,
         hasSources: Number(row.jobLen) > 0 || Number(row.cvLen) > 0,
@@ -803,8 +828,8 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
             label: resume.label?.trim() || undefined,
             filename: resume.filename,
             text: resume.text,
-            fileMime: resume.fileBase64 ? resume.mimeType || "" : undefined,
-            fileBase64: storedBase64 ?? undefined,
+            fileMime: resume.clearFile ? "" : resume.fileBase64 ? resume.mimeType || "" : undefined,
+            fileBase64: resume.clearFile ? "" : storedBase64 ?? undefined,
             updatedAt,
           })
           .where(and(eq(resumes.userId, userId), eq(resumes.id, targetId))),
@@ -861,9 +886,9 @@ export async function saveResume(userId: string, resume: ResumeWrite) {
     label: resume.label?.trim() || current?.label || "Resume",
     filename: resume.filename,
     text: resume.text,
-    mimeType: resume.fileBase64 ? resume.mimeType || "" : current?.mimeType || "",
-    hasFile: Boolean(resume.fileBase64 || current?.fileBase64),
-    fileBase64: resume.fileBase64 ?? current?.fileBase64 ?? "",
+    mimeType: resume.clearFile ? "" : resume.fileBase64 ? resume.mimeType || "" : current?.mimeType || "",
+    hasFile: resume.clearFile ? false : Boolean(resume.fileBase64 || current?.fileBase64),
+    fileBase64: resume.clearFile ? "" : resume.fileBase64 ?? current?.fileBase64 ?? "",
     updatedAt: updatedAt.toISOString(),
   };
   workspace.resumes = [next, ...workspace.resumes.filter((item) => item.id !== next.id)];
@@ -1021,12 +1046,24 @@ export async function saveAnalysis(
   userId: string,
   analysis: Omit<
     StoredAnalysis,
-    "id" | "createdAt" | "headline" | "status" | "notes" | "appliedAt" | "jobUrl"
+    | "id"
+    | "createdAt"
+    | "headline"
+    | "status"
+    | "notes"
+    | "appliedAt"
+    | "followUpAt"
+    | "interviewAt"
+    | "deadlineAt"
+    | "jobUrl"
   > & {
     jobUrl?: string;
     status?: ApplicationStatus;
     notes?: string;
     appliedAt?: string | null;
+    followUpAt?: string | null;
+    interviewAt?: string | null;
+    deadlineAt?: string | null;
   },
 ) {
   const createdAt = new Date();
@@ -1065,6 +1102,9 @@ export async function saveAnalysis(
     status: analysis.status ?? "saved",
     notes: analysis.notes ?? "",
     appliedAt: analysis.appliedAt ?? null,
+    followUpAt: analysis.followUpAt ?? null,
+    interviewAt: analysis.interviewAt ?? null,
+    deadlineAt: analysis.deadlineAt ?? null,
     createdAt: createdAt.toISOString(),
   });
   await writeLocal(userId, workspace);
@@ -1074,8 +1114,23 @@ export async function saveAnalysis(
 export async function updateAnalysisTracking(
   userId: string,
   id: string,
-  input: { status: ApplicationStatus; notes: string; appliedAt: string | null },
+  input: {
+    status: ApplicationStatus;
+    notes: string;
+    appliedAt: string | null;
+    followUpAt: string | null;
+    interviewAt: string | null;
+    deadlineAt: string | null;
+  },
 ) {
+  const appliedAt =
+    input.status !== "saved" && !input.appliedAt ? new Date().toISOString() : input.appliedAt;
+  const followUpAt =
+    input.followUpAt ||
+    ((input.status === "applied" || input.status === "interview") && appliedAt
+      ? defaultFollowUpAt(appliedAt)
+      : input.followUpAt);
+
   if (isDatabaseConfigured()) {
     await withUserDb(userId, (db) =>
       db
@@ -1083,7 +1138,10 @@ export async function updateAnalysisTracking(
         .set({
           status: input.status,
           notes: input.notes,
-          appliedAt: input.appliedAt ? new Date(input.appliedAt) : null,
+          appliedAt: appliedAt ? new Date(appliedAt) : null,
+          followUpAt: followUpAt ? new Date(followUpAt) : null,
+          interviewAt: input.interviewAt ? new Date(input.interviewAt) : null,
+          deadlineAt: input.deadlineAt ? new Date(input.deadlineAt) : null,
         })
         .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
     );
@@ -1093,8 +1151,59 @@ export async function updateAnalysisTracking(
   const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
   workspace.analyses = workspace.analyses.map((item) =>
     item.id === id
-      ? { ...item, status: input.status, notes: input.notes, appliedAt: input.appliedAt }
+      ? {
+          ...item,
+          status: input.status,
+          notes: input.notes,
+          appliedAt,
+          followUpAt,
+          interviewAt: input.interviewAt,
+          deadlineAt: input.deadlineAt,
+        }
       : item,
+  );
+  await writeLocal(userId, workspace);
+}
+
+export async function updateAnalysisStatus(
+  userId: string,
+  id: string,
+  status: ApplicationStatus,
+) {
+  const current = await getAnalysis(userId, id);
+  if (!current) throw new Error("That analysis is no longer available.");
+  await updateAnalysisTracking(userId, id, {
+    status,
+    notes: current.notes,
+    appliedAt: current.appliedAt,
+    followUpAt: current.followUpAt,
+    interviewAt: current.interviewAt,
+    deadlineAt: current.deadlineAt,
+  });
+}
+
+export async function updateAnalysisCoverLetter(
+  userId: string,
+  id: string,
+  coverLetter: string,
+) {
+  const current = await getAnalysis(userId, id);
+  if (!current) throw new Error("That analysis is no longer available.");
+  const result = { ...current.result, coverLetter };
+
+  if (isDatabaseConfigured()) {
+    await withUserDb(userId, (db) =>
+      db
+        .update(analyses)
+        .set({ result })
+        .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
+    );
+    return;
+  }
+
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  workspace.analyses = workspace.analyses.map((item) =>
+    item.id === id ? { ...item, result } : item,
   );
   await writeLocal(userId, workspace);
 }

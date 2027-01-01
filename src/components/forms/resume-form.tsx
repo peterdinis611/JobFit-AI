@@ -8,6 +8,7 @@ import { FormError } from "@/components/forms/form-error";
 import { ResumeDropzone } from "@/components/forms/resume-dropzone";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { readFormFile, readFormString } from "@/lib/form/fields";
 import { RESUME_ERRORS, RESUME_SAVE_FAILED } from "@/lib/resume/errors";
 import { toFormActionState, type FormActionState } from "@/lib/form/action-state";
@@ -38,15 +39,20 @@ export function ResumeForm({
 }) {
   const router = useRouter();
   const labelId = useId();
+  const pasteId = useId();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [resumeText, setResumeText] = useState("");
   const onboarding = after === "onboarding";
   const hasFile = Boolean(selectedFile);
+  const pasted = resumeText.trim();
+  const canSave = hasFile || pasted.length >= 80;
   const chosenName = selectedFile?.name ?? null;
 
   const [state, formAction] = useActionState(
     guardFormAction(async (prev: FormActionState, formData: FormData) => {
       const result = await saveResumeAction({
         resume: selectedResume(formData, selectedFile),
+        resumeText: readFormString(formData, "resumeText") || undefined,
         resumeId: onboarding ? undefined : readFormString(formData, "resumeId") || undefined,
         label: onboarding ? undefined : readFormString(formData, "label") || undefined,
         asNew: onboarding ? undefined : readFormString(formData, "asNew") === "true",
@@ -93,30 +99,52 @@ export function ResumeForm({
         }
         onFileChange={setSelectedFile}
       />
+      <div className="grid gap-2">
+        <div className="flex items-end justify-between gap-3">
+          <Label htmlFor={pasteId}>Or paste the resume</Label>
+          <p className="num text-xs text-muted-foreground">
+            {pasted.length < 80
+              ? `${Math.max(0, 80 - pasted.length)} more characters`
+              : `${pasted.length} characters · ready`}
+          </p>
+        </div>
+        <Textarea
+          id={pasteId}
+          name="resumeText"
+          value={resumeText}
+          onChange={(event) => setResumeText(event.target.value)}
+          rows={8}
+          maxLength={40000}
+          placeholder="Paste the resume text if you do not have a PDF handy."
+          className="min-h-40 bg-card dark:bg-input/30"
+        />
+      </div>
       <FormError result={state} title={RESUME_SAVE_FAILED} />
       <div className="resume-save-bar">
         <p className="resume-save-hint">
           {hasFile && chosenName
             ? `${chosenName} is attached. Save it to use this resume.`
-            : "Choose a PDF first. Save stays off until a file is attached."}
+            : pasted.length >= 80
+              ? "Pasted text is ready. Save it to use this resume."
+              : "Choose a PDF or paste at least 80 characters of resume text."}
         </p>
         <SubmitButton
           idle={
             onboarding
-              ? hasFile
+              ? canSave
                 ? "Save and continue"
-                : "Choose a PDF first"
+                : "Add a resume first"
               : asNew
-                ? hasFile
+                ? canSave
                   ? "Save new version"
-                  : "Choose a PDF first"
-                : hasFile
+                  : "Add a resume first"
+                : canSave
                   ? "Save resume"
-                  : "Choose a PDF first"
+                  : "Add a resume first"
           }
           pendingLabel="Saving resume…"
           className="h-11 w-full sm:w-auto"
-          disabled={!hasFile}
+          disabled={!canSave}
         />
       </div>
     </form>

@@ -6,6 +6,7 @@ import {
   CompareFallback,
   DashboardFallback,
   ResumeFallback,
+  PipelineFallback,
   SettingsFallback,
 } from "@/components/app/page-fallback";
 import {
@@ -113,11 +114,22 @@ function RouteAction({ href }: { href: AppNavHref }) {
     );
   }
 
+  if (href === "/pipeline") {
+    return (
+      <Button asChild className="h-10">
+        <Link href="/dashboard" prefetch={true}>
+          New comparison
+        </Link>
+      </Button>
+    );
+  }
+
   return null;
 }
 
 function RouteFallback({ href }: { href: AppNavHref }) {
   if (href === "/dashboard") return <DashboardFallback />;
+  if (href === "/pipeline") return <PipelineFallback />;
   if (href === "/resume") return <ResumeFallback />;
   if (href === "/analyses") return <AnalysesFallback />;
   return <SettingsFallback />;

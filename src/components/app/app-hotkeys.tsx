@@ -17,6 +17,7 @@ import { appNavRoutes } from "@/lib/app-routes";
 
 const shortcuts = [
   { keys: "G then D", action: "Open dashboard" },
+  { keys: "G then P", action: "Open pipeline" },
   { keys: "G then R", action: "Open resume" },
   { keys: "G then A", action: "Open analyses" },
   { keys: "G then S", action: "Open settings" },
@@ -49,6 +50,11 @@ export function AppHotkeys() {
     {
       hotkey: ["G", "D"],
       callback: () => go("/dashboard"),
+      options: { timeout: 1200 },
+    },
+    {
+      hotkey: ["G", "P"],
+      callback: () => go("/pipeline"),
       options: { timeout: 1200 },
     },
     {

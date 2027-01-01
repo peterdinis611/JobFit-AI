@@ -25,6 +25,7 @@ describe("app contract checks", () => {
 
     expect(isAppNavHref("/unknown-route")).toBe(false);
     expect(appRouteFor("/unknown-route")).toBeNull();
+    expect(appNavTitle("/pipeline")).toBe("Pipeline");
     expect(appNavTitle("/analyses/123")).toBe("Analyses");
     expect(isWorkspacePendingHref("/analyses/a7e9781a-72da-4e0b-9e79-dc96fcd4c42f")).toBe(true);
     expect(isWorkspacePendingHref("/analyses/compare")).toBe(true);

@@ -6,10 +6,19 @@ const MAX_JOB_TEXT = 20000;
 const MAX_TITLE = 120;
 const MAX_HTML = 1_500_000;
 
-export const INVALID_JOB_LINK =
-  "Paste a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz.";
+export const JOB_IMPORT_SOURCES =
+  "LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle";
 
-export type JobBoard = "profesia" | "jobs" | "startupjobs";
+export const INVALID_JOB_LINK = `Paste a job link from ${JOB_IMPORT_SOURCES}.`;
+
+export type JobBoard =
+  | "profesia"
+  | "kariera"
+  | "praca"
+  | "jobs"
+  | "startupjobs"
+  | "indeed"
+  | "wttj";
 
 export type BoardJobRef = {
   board: JobBoard;
@@ -29,12 +38,15 @@ export type BoardJob = {
 export function isJobBoardHost(hostname: string) {
   const host = normalizeHost(hostname);
   return (
-    host === "profesia.sk" ||
-    host.endsWith(".profesia.sk") ||
+    isProfesiaHost(host) ||
+    isKarieraHost(host) ||
+    isPracaHost(host) ||
     host === "jobs.cz" ||
     host.endsWith(".jobs.cz") ||
     host === "startupjobs.cz" ||
-    host.endsWith(".startupjobs.cz")
+    host.endsWith(".startupjobs.cz") ||
+    isIndeedHost(host) ||
+    isWttjHost(host)
   );
 }
 
@@ -43,13 +55,15 @@ export function parseBoardJobInput(raw: string): BoardJobRef {
   if (!isJobBoardHost(url.hostname)) throw new Error(INVALID_JOB_LINK);
 
   const host = normalizeHost(url.hostname);
-  if (host === "profesia.sk" || host.endsWith(".profesia.sk")) {
-    return parseProfesia(url);
+  if (isProfesiaHost(host)) return parseProfesia(url);
+  if (isKarieraHost(host)) return parseKariera(url);
+  if (isPracaHost(host)) return parsePraca(url);
+  if (host === "jobs.cz" || host.endsWith(".jobs.cz")) return parseJobsCz(url);
+  if (host === "startupjobs.cz" || host.endsWith(".startupjobs.cz")) {
+    return parseStartupJobs(url);
   }
-  if (host === "jobs.cz" || host.endsWith(".jobs.cz")) {
-    return parseJobsCz(url);
-  }
-  return parseStartupJobs(url);
+  if (isIndeedHost(host)) return parseIndeed(url);
+  return parseWttj(url);
 }
 
 export function storedBoardJobUrl(raw: string | null | undefined) {
@@ -114,6 +128,86 @@ function parseJobsCz(url: URL): BoardJobRef {
   };
 }
 
+function parseKariera(url: URL): BoardJobRef {
+  const match = url.pathname.match(
+    /^\/pracovna-ponuka\/(\d{3,12})(?:\/[a-z0-9-]{0,180})?\/?$/i,
+  );
+  if (!match?.[1]) throw new Error(INVALID_JOB_LINK);
+  const slug = url.pathname.replace(/\/$/, "");
+  const sourceUrl = `https://kariera.zoznam.sk${slug}`;
+  return {
+    board: "kariera",
+    jobId: match[1],
+    sourceUrl,
+    fetchUrl: sourceUrl,
+  };
+}
+
+function parsePraca(url: URL): BoardJobRef {
+  const profesia = url.pathname.match(
+    /^\/(?:[a-z]{2}\/)?praca\/[^/]{1,160}\/O(\d{4,12})\/?$/i,
+  );
+  if (profesia?.[1]) {
+    const path = url.pathname.replace(/\/$/, "");
+    const sourceUrl = `https://www.profesia.sk${path}`;
+    return {
+      board: "profesia",
+      jobId: profesia[1],
+      sourceUrl,
+      fetchUrl: sourceUrl,
+    };
+  }
+
+  const sme = url.pathname.match(/^\/(?:ponuka|pozicia|detail)\/(\d{3,12})(?:\/[^/]{0,180})?\/?$/i);
+  const numeric = url.pathname.match(/\/(\d{4,12})\/?$/);
+  const jobId = sme?.[1] || numeric?.[1];
+  if (!jobId) throw new Error(INVALID_JOB_LINK);
+
+  const host = normalizeHost(url.hostname);
+  const origin = host.endsWith("sme.sk") ? "https://praca.sme.sk" : "https://www.praca.sk";
+  const sourceUrl = `${origin}${url.pathname.replace(/\/$/, "")}`;
+  return {
+    board: "praca",
+    jobId,
+    sourceUrl,
+    fetchUrl: sourceUrl,
+  };
+}
+
+function parseIndeed(url: URL): BoardJobRef {
+  const jk = indeedJobKey(url);
+  if (!jk) throw new Error(INVALID_JOB_LINK);
+  const host = normalizeHost(url.hostname).replace(/^www\./, "");
+  const sourceUrl = `https://${host}/viewjob?jk=${jk}`;
+  return {
+    board: "indeed",
+    jobId: jk,
+    sourceUrl,
+    fetchUrl: sourceUrl,
+  };
+}
+
+function parseWttj(url: URL): BoardJobRef {
+  const match = url.pathname.match(
+    /^\/([a-z]{2})\/companies\/([a-z0-9-]{1,120})\/jobs\/([a-z0-9_-]{1,200})\/?$/i,
+  );
+  if (!match?.[1] || !match[2] || !match[3]) throw new Error(INVALID_JOB_LINK);
+  const sourceUrl = `https://www.welcometothejungle.com/${match[1].toLowerCase()}/companies/${match[2]}/jobs/${match[3]}`;
+  return {
+    board: "wttj",
+    jobId: `${match[2]}/${match[3]}`,
+    sourceUrl,
+    fetchUrl: sourceUrl,
+  };
+}
+
+function indeedJobKey(url: URL) {
+  const fromQuery =
+    url.searchParams.get("jk")?.trim() || url.searchParams.get("vjk")?.trim() || "";
+  if (/^[a-z0-9]{8,32}$/i.test(fromQuery)) return fromQuery.toLowerCase();
+  return null;
+}
+
 function parseStartupJobs(url: URL): BoardJobRef {
   const match =
     url.pathname.match(/^\/(?:en\/)?nabidka\/(\d{3,10})(?:\/[a-z0-9-]{1,180})?\/?$/i) ||
@@ -167,7 +261,9 @@ function looksUnavailable(html: string) {
   return (
     sample.includes("nabídce vypršela platnost") ||
     sample.includes("ponuka už nie je aktuálna") ||
-    sample.includes("nabídka není aktuální")
+    sample.includes("nabídka není aktuální") ||
+    sample.includes("this job has expired") ||
+    sample.includes("cette offre n'est plus disponible")
   );
 }
 
@@ -208,6 +304,56 @@ function extractFromMarkup(html: string, board: JobBoard) {
     };
   }
 
+  if (board === "kariera") {
+    return {
+      jobTitle: htmlToText(firstMatch(html, /<h1[^>]{0,200}>([\s\S]{0,400}?)<\/h1>/i)),
+      company: htmlToText(innerHtmlByClass(html, "offer-company")),
+      jobText: htmlToText(innerHtmlByClass(html, "offer-detail-content")),
+    };
+  }
+
+  if (board === "indeed") {
+    return {
+      jobTitle: htmlToText(
+        firstMatch(html, /<h1[^>]{0,200}>([\s\S]{0,400}?)<\/h1>/i) ||
+          firstMatch(html, /data-testid=["']jobsearch-JobInfoHeader-title["'][^>]{0,200}>([\s\S]{0,400}?)<\//i),
+      ),
+      company: htmlToText(
+        firstMatch(html, /data-testid=["']inlineHeader-companyName["'][^>]{0,200}>([\s\S]{0,200}?)<\//i),
+      ),
+      jobText: htmlToText(
+        innerHtmlByClass(html, "jobsearch-JobComponent-description") ||
+          firstMatch(html, /id=["']jobDescriptionText["'][^>]{0,200}>([\s\S]{0,20000}?)<\/div>/i),
+      ),
+    };
+  }
+
+  if (board === "praca") {
+    return {
+      jobTitle: htmlToText(firstMatch(html, /<h1[^>]{0,200}>([\s\S]{0,400}?)<\/h1>/i)),
+      company: htmlToText(
+        firstMatch(html, /Spoločnosť:\s*<\/strong>\s*<a[^>]{0,300}>([\s\S]{0,200}?)<\/a>/i),
+      ),
+      jobText: htmlToText(
+        innerHtmlByClass(html, "se-offer-desc") || innerHtmlByClass(html, "job-description"),
+      ),
+    };
+  }
+
+  if (board === "wttj") {
+    return {
+      jobTitle: htmlToText(firstMatch(html, /<h1[^>]{0,200}>([\s\S]{0,400}?)<\/h1>/i)),
+      company: htmlToText(
+        firstMatch(html, /href=["']\/[a-z]{2}\/companies\/[^"']{1,160}["'][^>]{0,200}>([\s\S]{0,200}?)<\/a>/i),
+      ),
+      jobText: htmlToText(
+        innerHtmlByClass(html, "sc-job-description") ||
+          innerHtmlByClass(html, "job-description") ||
+          firstMatch(html, /data-testid=["']job-section-description["'][^>]{0,200}>([\s\S]{0,20000}?)<\/(?:div|section)>/i),
+      ),
+    };
+  }
+
   if (board === "jobs") {
     return {
       jobTitle: htmlToText(
@@ -239,14 +385,51 @@ function extractFromMeta(html: string, board: JobBoard) {
   const cleanedTitle = title
     .replace(/\s+\|\s+PROFESIA\.SK$/i, "")
     .replace(/\s+\|\s+StartupJobs\.cz$/i, "")
+    .replace(/\s+\|\s+Ponuka práce\s+\|\s+Kariera\.sk$/i, "")
+    .replace(/\s+\|\s+Indeed.*$/i, "")
+    .replace(/\s+\|\s+Welcome to the Jungle.*$/i, "")
+    .replace(/\s+\|\s+Práca\.sk.*$/i, "")
     .replace(/\s+-\s+Detail pozice\s+\|\s+.+$/i, "")
     .trim();
 
   return {
-    jobTitle: cleanedTitle,
-    company: board === "profesia" ? cleanedTitle.split("|").at(-1)?.trim() ?? "" : "",
+    jobTitle: cleanedTitle.split("|")[0]?.trim() || cleanedTitle,
+    company:
+      board === "profesia" || board === "kariera"
+        ? cleanedTitle.split("|").at(-1)?.trim() ?? ""
+        : "",
     jobText: description === "..." ? "" : description,
   };
+}
+
+function isProfesiaHost(host: string) {
+  return host === "profesia.sk" || host.endsWith(".profesia.sk");
+}
+
+function isKarieraHost(host: string) {
+  return (
+    host === "kariera.sk" ||
+    host.endsWith(".kariera.sk") ||
+    host === "kariera.zoznam.sk" ||
+    host.endsWith(".kariera.zoznam.sk")
+  );
+}
+
+function isPracaHost(host: string) {
+  return (
+    host === "praca.sk" ||
+    host.endsWith(".praca.sk") ||
+    host === "praca.sme.sk" ||
+    host.endsWith(".praca.sme.sk")
+  );
+}
+
+function isIndeedHost(host: string) {
+  return host === "indeed.com" || host.endsWith(".indeed.com");
+}
+
+function isWttjHost(host: string) {
+  return host === "welcometothejungle.com" || host.endsWith(".welcometothejungle.com");
 }
 
 function findJobPosting(value: unknown): Record<string, unknown> | null {

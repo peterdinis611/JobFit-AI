@@ -143,6 +143,9 @@ async function AnalysisDetailContent({
           status={analysis.status}
           notes={analysis.notes}
           appliedAt={analysis.appliedAt}
+          followUpAt={analysis.followUpAt}
+          interviewAt={analysis.interviewAt}
+          deadlineAt={analysis.deadlineAt}
         />
       </div>
 

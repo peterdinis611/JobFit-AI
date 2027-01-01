@@ -844,6 +844,209 @@ html.theme-shift *::after {
   }
 }
 
+.landing-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.landing-footer a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.legal-page {
+  padding: 36px 20px 48px;
+  max-width: 720px;
+}
+
+.legal-kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.legal-page h1 {
+  margin: 0 0 20px;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.05em;
+}
+
+.legal-copy {
+  display: grid;
+  gap: 16px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.legal-copy a {
+  color: var(--primary);
+}
+
+.pipeline-week-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, var(--card)), var(--card));
+}
+
+.pipeline-week-panel header {
+  padding: 18px 20px 8px;
+}
+
+.pipeline-week-panel header p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.pipeline-week-panel header h2 {
+  margin: 6px 0 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+}
+
+.pipeline-week,
+.pipeline-week-empty {
+  margin: 0;
+  padding: 8px 12px 16px;
+}
+
+.pipeline-week {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.pipeline-week li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.pipeline-week-index {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.pipeline-week-label {
+  margin: 0 0 2px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.pipeline-week li.is-overdue .pipeline-week-label,
+.pipeline-week li.is-deadline .pipeline-week-label {
+  color: var(--destructive);
+}
+
+.pipeline-week a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pipeline-week a:hover {
+  text-decoration: underline;
+}
+
+.pipeline-week time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.pipeline-board {
+  display: grid;
+  gap: 12px;
+}
+
+.pipeline-column {
+  min-height: 220px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.pipeline-column.is-over {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.pipeline-column header {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pipeline-column header p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pipeline-column ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+
+.pipeline-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper-2);
+  cursor: grab;
+}
+
+.pipeline-card.is-dragging {
+  opacity: 0.45;
+}
+
+.pipeline-card a {
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pipeline-card span {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.pipeline-card select {
+  height: 36px;
+  border: 1px solid var(--input);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 0 8px;
+}
+
+@media (min-width: 900px) {
+  .legal-page {
+    padding-inline: 36px;
+  }
+
+  .pipeline-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-enter,
   .landing-brand-word,

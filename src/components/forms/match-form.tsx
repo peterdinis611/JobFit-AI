@@ -19,6 +19,18 @@ import {
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { publicErrorMessage } from "@/lib/public-error";
 import { parseJsonSafe } from "@/lib/safe-json";
+import { INVALID_JOB_LINK } from "@/lib/job-board";
+import {
+  coverLanguageLabel,
+  coverLanguages,
+  coverLengthLabel,
+  coverLengths,
+  coverToneLabel,
+  coverTones,
+  type CoverLanguage,
+  type CoverLength,
+  type CoverTone,
+} from "@/lib/cover-letter";
 
 const MATCH_FAILED = "The comparison could not finish. Retry when you are ready.";
 
@@ -37,6 +49,9 @@ export function MatchForm({
   const jobId = useId();
   const jobLinkId = useId();
   const resumeFieldId = useId();
+  const toneId = useId();
+  const lengthId = useId();
+  const languageId = useId();
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
   const [jobText, setJobText] = useState("");
@@ -49,13 +64,16 @@ export function MatchForm({
   const [stage, setStage] = useState<MatchProgressStage | null>(null);
   const [importing, startImport] = useTransition();
   const [matching, setMatching] = useState(false);
+  const [tone, setTone] = useState<CoverTone>("direct");
+  const [length, setLength] = useState<CoverLength>("standard");
+  const [language, setLanguage] = useState<CoverLanguage>("auto");
   const chars = jobText.trim().length;
   const busy = importing || matching;
 
   function importFromLink() {
     const url = jobLink.trim();
     if (!url) {
-      setImportError("Paste a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz.");
+      setImportError(INVALID_JOB_LINK);
       return;
     }
 
@@ -67,7 +85,7 @@ export function MatchForm({
         if (result?.serverError || result?.validationErrors) {
           const message =
             result.serverError ??
-            "Paste a job link from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz.";
+            INVALID_JOB_LINK;
           setImportError(message);
           toast.error(message);
           return;
@@ -120,6 +138,9 @@ export function MatchForm({
           jobText,
           jobUrl: jobUrl || undefined,
           resumeId: resumeId || activeResumeId,
+          tone,
+          length,
+          language,
         }),
         signal: AbortSignal.timeout(32_000),
       });
@@ -233,7 +254,7 @@ export function MatchForm({
             }}
             inputMode="url"
             autoComplete="off"
-            placeholder="LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz"
+            placeholder="LinkedIn, Kariera.sk, Indeed, Welcome to the Jungle…"
             disabled={busy}
             className="h-11 bg-card dark:bg-input/30"
           />
@@ -249,7 +270,7 @@ export function MatchForm({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Imports one public opening from LinkedIn, Profesia.sk, Jobs.cz, or StartupJobs.cz. If the page asks you to sign in, copy the text and paste it below.
+          Imports one public opening from LinkedIn, Profesia.sk, Kariera.sk, Praca.sk, Jobs.cz, StartupJobs.cz, Indeed, or Welcome to the Jungle. If the page asks you to sign in, copy the text and paste it below.
         </p>
         {jobUrl ? (
           <p className="text-xs text-muted-foreground">
@@ -313,6 +334,44 @@ export function MatchForm({
           className="min-h-52 bg-card dark:bg-input/30"
         />
       </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-2">
+          <Label htmlFor={toneId}>Cover letter tone</Label>
+          <FormSelect
+            id={toneId}
+            name="tone"
+            defaultValue={tone}
+            onValueChange={(value) => setTone(value as CoverTone)}
+            disabled={busy}
+            options={coverTones.map((value) => ({ value, label: coverToneLabel(value) }))}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor={lengthId}>Length</Label>
+          <FormSelect
+            id={lengthId}
+            name="length"
+            defaultValue={length}
+            onValueChange={(value) => setLength(value as CoverLength)}
+            disabled={busy}
+            options={coverLengths.map((value) => ({ value, label: coverLengthLabel(value) }))}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor={languageId}>Language</Label>
+          <FormSelect
+            id={languageId}
+            name="language"
+            defaultValue={language}
+            onValueChange={(value) => setLanguage(value as CoverLanguage)}
+            disabled={busy}
+            options={coverLanguages.map((value) => ({
+              value,
+              label: coverLanguageLabel(value),
+            }))}
+          />
+        </div>
+      </div>
       {matching ? <MatchProgress stage={stage} /> : null}
       <FormError fallback={formError} title="The comparison did not finish" />
       <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full" data-tour="check-fit">
@@ -321,7 +380,7 @@ export function MatchForm({
       </Button>
       {!hasResume ? (
         <p className="text-sm text-muted-foreground">
-          Paste or import the opening now. Upload a PDF beside this form, then check the fit.
+          Paste or import the opening now. Save a PDF or pasted resume beside this form, then check the fit.
         </p>
       ) : null}
     </form>

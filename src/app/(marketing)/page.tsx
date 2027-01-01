@@ -10,6 +10,7 @@ import {
 import { LandingTour } from "@/components/app/product-tour";
 import { JsonLd } from "@/components/seo/json-ld";
 import { homeJsonLd, publicPageMetadata } from "@/lib/seo";
+import { SiteFooter } from "@/components/landing/site-footer";
 import { siteDescription, siteTitle } from "@/lib/site";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -114,11 +115,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="landing-footer landing-enter landing-enter-6">
-          <p>jobfitAI · resume and job opening</p>
-          <p>The sample on this page is not your resume</p>
-          <p>2026</p>
-        </footer>
+        <SiteFooter />
       </div>
       <LandingTour />
     </div>

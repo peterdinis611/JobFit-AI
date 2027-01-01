@@ -11,6 +11,7 @@ export function AppShellFallback() {
           <Skeleton className="h-10 bg-sidebar-accent" />
           <Skeleton className="h-10 bg-sidebar-accent" />
           <Skeleton className="h-10 bg-sidebar-accent" />
+          <Skeleton className="h-10 bg-sidebar-accent" />
         </div>
       </aside>
       <div className="grid gap-6 px-4 py-6 md:px-8 md:py-8">

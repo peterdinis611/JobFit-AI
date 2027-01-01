@@ -7,10 +7,20 @@ export const appNavRoutes = [
     crumbs: [{ label: "Dashboard" }],
   },
   {
+    href: "/pipeline",
+    nav: "Pipeline",
+    title: "This week's applications",
+    description: "See what to send, follow up, or attend, then move each opening across the board.",
+    crumbs: [
+      { href: "/dashboard", label: "Dashboard" },
+      { label: "Pipeline" },
+    ],
+  },
+  {
     href: "/resume",
     nav: "Resume",
     title: "Resume",
-    description: "Upload a PDF, keep more than one version, and restore an earlier save.",
+    description: "Upload a PDF or paste the resume text, keep more than one version, and restore an earlier save.",
     crumbs: [
       { href: "/dashboard", label: "Dashboard" },
       { label: "Resume" },
@@ -54,6 +64,7 @@ export function appRouteFor(href: string) {
 }
 
 export function appNavTitle(pathname: string) {
+  if (pathname.startsWith("/pipeline")) return "Pipeline";
   if (pathname.startsWith("/resume")) return "Resume";
   if (pathname.startsWith("/analyses")) return "Analyses";
   if (pathname.startsWith("/settings")) return "Settings";

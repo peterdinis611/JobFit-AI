@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { privatePageMetadata } from "@/lib/seo";
 import { RecentAnalysesTable } from "@/components/analysis/recent-analyses-table";
+import { WeekQueueList } from "@/components/pipeline/week-queue-list";
+import { weekQueue } from "@/lib/week-queue";
 import { MatchForm } from "@/components/forms/match-form";
 import { PageHeader } from "@/components/app/page-header";
 import { PdfDropScope } from "@/components/forms/pdf-drop-scope";
@@ -70,6 +72,7 @@ async function DashboardContent() {
   const resume = profile.resume;
   const hasResume = Boolean(resume?.hasText);
   const recent = analyses.slice(0, 6);
+  const week = weekQueue(analyses).slice(0, 5);
   const fitCount = analyses.filter((item) => item.verdict === "fit").length;
 
   return (
@@ -78,7 +81,7 @@ async function DashboardContent() {
         <div className="rounded-2xl border border-dashed border-primary/35 bg-primary/[0.04] px-5 py-4">
           <p className="font-medium text-foreground">Save a resume to start</p>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Upload a PDF on the right and paste the opening on the left. Both can happen on this page.
+            Save a PDF or paste the resume on the right, and paste the opening on the left. Both can happen on this page.
           </p>
         </div>
       ) : null}
@@ -112,7 +115,7 @@ async function DashboardContent() {
             <p className="mt-1 text-sm text-muted-foreground">
               {hasResume
                 ? "Import a job link or paste the requirements. The result says whether the resume fits."
-                : "Paste or import the opening now. Upload a PDF beside this form, then check the fit."}
+                : "Paste or import the opening now. Save a PDF or pasted resume beside this form, then check the fit."}
             </p>
           </header>
           <div className="p-5">
@@ -130,7 +133,7 @@ async function DashboardContent() {
             <p className="mt-1 text-sm text-muted-foreground">
               {hasResume
                 ? `${resume?.label} · ${resume?.filename}`
-                : "Drop a PDF resume to start."}
+                : "Drop a PDF or paste the resume text to start."}
             </p>
           </header>
           <div className="p-5">
@@ -174,6 +177,21 @@ async function DashboardContent() {
           </div>
         </article>
       </div>
+
+      {week.length ? (
+        <section className="pipeline-week-panel" data-tour="this-week">
+          <header className="flex items-end justify-between gap-3">
+            <div>
+              <p>This week</p>
+              <h2>What still needs a send or a follow-up</h2>
+            </div>
+            <Link href="/pipeline" prefetch={true} className="text-sm text-primary underline-offset-4 hover:underline">
+              Open pipeline
+            </Link>
+          </header>
+          <WeekQueueList items={week} />
+        </section>
+      ) : null}
 
       {stats.latest ? (
         <article

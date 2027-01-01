@@ -26,6 +26,7 @@ async function applyAction(
   const result = await applyResumeFixAction({
     analysisId: String(formData.get("analysisId") ?? ""),
     fix: String(formData.get("fix") ?? ""),
+    asNew: String(formData.get("asNew") ?? "") === "true",
   });
   const state = { ...toFormActionState(result), attempt: (_prev.attempt ?? 0) + 1 };
   if (state.serverError) toast.error(state.serverError);
@@ -42,6 +43,7 @@ export function ApplyFixButton({
   const [, formAction] = useActionState(guardFormAction(applyAction), initialState);
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<{ currentText: string; nextText: string } | null>(null);
+  const [asNew, setAsNew] = useState(true);
   const [loading, startPreview] = useTransition();
 
   function openPreview() {
@@ -69,7 +71,7 @@ export function ApplyFixButton({
           <DialogHeader>
             <DialogTitle>Preview resume change</DialogTitle>
             <DialogDescription>
-              Review the diff before this sentence is saved onto the resume.
+              Review the diff before this sentence is saved. A new version keeps the current resume as it is.
             </DialogDescription>
           </DialogHeader>
           {preview ? (
@@ -80,6 +82,15 @@ export function ApplyFixButton({
               rightText={preview.nextText}
             />
           ) : null}
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={asNew}
+              onChange={(event) => setAsNew(event.target.checked)}
+            />
+            <span>Save as a new resume version</span>
+          </label>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
@@ -87,8 +98,9 @@ export function ApplyFixButton({
             <form action={formAction}>
               <input type="hidden" name="analysisId" value={analysisId} />
               <input type="hidden" name="fix" value={fix} />
+              <input type="hidden" name="asNew" value={asNew ? "true" : "false"} />
               <SubmitButton
-                idle="Apply this fix"
+                idle={asNew ? "Save as a new version" : "Apply this fix"}
                 pendingLabel="Applying and comparing…"
                 className="h-10"
               />

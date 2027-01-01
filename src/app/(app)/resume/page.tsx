@@ -32,7 +32,7 @@ import { EveCoach } from "@/components/eve/eve-coach";
 
 export const metadata: Metadata = privatePageMetadata({
   title: "Resume",
-  description: "Upload a PDF, keep more than one version, and restore an earlier save.",
+  description: "Upload a PDF or paste the resume text, keep more than one version, and restore an earlier save.",
 });
 
 export default function ResumePage() {
@@ -145,7 +145,7 @@ async function ResumeContent() {
             <div>
               <h2 className="text-base font-semibold tracking-[-0.03em]">Your resume data</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Remove this resume if you want an empty page, then upload your own PDF.
+                Remove this resume if you want an empty page, then upload a PDF or paste the text.
               </p>
             </div>
             <DeleteResumeButton resumeId={resume.id} />
@@ -242,8 +242,8 @@ async function ResumeContent() {
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {resume
-              ? "Drag a PDF onto the sheet or anywhere on this page. The original file stays available for preview and download."
-              : "This page starts empty. Upload your own PDF resume."}
+              ? "Drag a PDF onto the sheet, or paste the resume text. The original file stays available when a PDF was saved."
+              : "This page starts empty. Upload a PDF or paste the resume text."}
           </p>
         </header>
         <div className="p-5">
@@ -260,7 +260,7 @@ async function ResumeContent() {
           <header className="border-b border-border px-5 py-4">
             <h2 className="text-base font-semibold tracking-[-0.03em]">Add another version</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Upload a second PDF without replacing the one in use.
+              Upload a second PDF or paste another version without replacing the one in use.
             </p>
           </header>
           <div className="p-5">

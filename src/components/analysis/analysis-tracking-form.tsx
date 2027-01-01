@@ -19,6 +19,10 @@ import { guardFormAction } from "@/lib/form/guard-action";
 
 const initialState: FormActionState = {};
 
+function dateValue(value: string | null) {
+  return value ? value.slice(0, 10) : "";
+}
+
 async function trackingAction(
   _prev: FormActionState,
   formData: FormData,
@@ -28,6 +32,9 @@ async function trackingAction(
     status: String(formData.get("status") ?? "saved") as ApplicationStatus,
     notes: String(formData.get("notes") ?? ""),
     appliedAt: String(formData.get("appliedAt") ?? ""),
+    followUpAt: String(formData.get("followUpAt") ?? ""),
+    interviewAt: String(formData.get("interviewAt") ?? ""),
+    deadlineAt: String(formData.get("deadlineAt") ?? ""),
   });
   const state = { ...toFormActionState(result), attempt: (_prev.attempt ?? 0) + 1 };
   if (state.data?.ok) toast.success("Opening details saved.");
@@ -40,14 +47,23 @@ export function AnalysisTrackingForm({
   status,
   notes,
   appliedAt,
+  followUpAt,
+  interviewAt,
+  deadlineAt,
 }: {
   id: string;
   status: ApplicationStatus;
   notes: string;
   appliedAt: string | null;
+  followUpAt: string | null;
+  interviewAt: string | null;
+  deadlineAt: string | null;
 }) {
   const notesId = useId();
   const dateId = useId();
+  const followId = useId();
+  const interviewId = useId();
+  const deadlineId = useId();
   const [state, formAction] = useActionState(guardFormAction(trackingAction), initialState);
 
   return (
@@ -56,7 +72,7 @@ export function AnalysisTrackingForm({
       <div>
         <h2 className="text-base font-semibold tracking-[-0.03em]">Application</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Track whether this opening is saved, sent, in interview, or closed.
+          Track whether this opening is saved, sent, in interview, or closed. Follow-up defaults to 7 days after you apply.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -78,7 +94,37 @@ export function AnalysisTrackingForm({
             id={dateId}
             name="appliedAt"
             type="date"
-            defaultValue={appliedAt ? appliedAt.slice(0, 10) : ""}
+            defaultValue={dateValue(appliedAt)}
+            className="h-11 bg-card dark:bg-input/30"
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor={followId}>Follow-up</Label>
+          <Input
+            id={followId}
+            name="followUpAt"
+            type="date"
+            defaultValue={dateValue(followUpAt)}
+            className="h-11 bg-card dark:bg-input/30"
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor={interviewId}>Interview</Label>
+          <Input
+            id={interviewId}
+            name="interviewAt"
+            type="date"
+            defaultValue={dateValue(interviewAt)}
+            className="h-11 bg-card dark:bg-input/30"
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor={deadlineId}>Deadline</Label>
+          <Input
+            id={deadlineId}
+            name="deadlineAt"
+            type="date"
+            defaultValue={dateValue(deadlineAt)}
             className="h-11 bg-card dark:bg-input/30"
           />
         </div>

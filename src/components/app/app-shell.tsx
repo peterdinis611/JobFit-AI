@@ -4,7 +4,7 @@ import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
-import { FileUser, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
+import { FileUser, Kanban, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
 import { TourButton, WorkspaceTour } from "@/components/app/product-tour";
 import { Spinner } from "@/components/ui/spinner";
 import { AppHotkeys } from "@/components/app/app-hotkeys";
@@ -38,6 +38,7 @@ import { appNavRoutes, appNavTitle, isWorkspacePendingHref } from "@/lib/app-rou
 
 const icons = {
   "/dashboard": LayoutDashboard,
+  "/pipeline": Kanban,
   "/resume": FileUser,
   "/analyses": ScrollText,
   "/settings": Settings,

@@ -40,6 +40,42 @@ const JOBS_HTML = `<!doctype html>
   <body></body>
 </html>`;
 
+const KARIERA_HTML = `<!doctype html>
+<html>
+  <body>
+    <h1>Špecialista plánovania výroby</h1>
+    <div class="offer-company"><a href="/firma">Výrobný podnik, a.s.</a></div>
+    <div class="offer-detail-content">
+      Hľadáme špecialistu plánovania výroby. Požiadavky: prax v plánovaní, znalosť ERP a komunikácia so skladom.
+      Náplň práce zahŕňa denný plán, kapacity a reporting pre vedenie závodu.
+    </div>
+  </body>
+</html>`;
+
+const INDEED_HTML = `<!doctype html>
+<html>
+  <body>
+    <h1>Frontend Engineer</h1>
+    <div data-testid="inlineHeader-companyName">Northwind</div>
+    <div id="jobDescriptionText">Build React interfaces, own TypeScript delivery, and work with a shared design system across the product team.</div>
+  </body>
+</html>`;
+
+const WTTJ_HTML = `<!doctype html>
+<html>
+  <head>
+    <script type="application/ld+json">
+      {
+        "@type": "JobPosting",
+        "title": "Sales Full Cycle",
+        "description": "<p>Own the sales cycle from first call to signed restaurant group. The role needs field visits, pipeline hygiene, and clear follow-up.</p>",
+        "hiringOrganization": { "@type": "Organization", "name": "Brigad" }
+      }
+    </script>
+  </head>
+  <body><h1>Sales Full Cycle</h1></body>
+</html>`;
+
 const STARTUP_HTML = `<!doctype html>
 <html>
   <head>
@@ -59,6 +95,34 @@ const STARTUP_HTML = `<!doctype html>
 </html>`;
 
 describe("parseBoardJobInput", () => {
+  it("accepts Kariera, Praca, Indeed, and Welcome to the Jungle posting links", () => {
+    const kariera = parseBoardJobInput(
+      "https://www.kariera.sk/pracovna-ponuka/1575877/specialista-planovania-vyroby-muz-zena-",
+    );
+    assert.equal(kariera.board, "kariera");
+    assert.equal(
+      kariera.sourceUrl,
+      "https://kariera.zoznam.sk/pracovna-ponuka/1575877/specialista-planovania-vyroby-muz-zena-",
+    );
+
+    const praca = parseBoardJobInput("https://www.praca.sk/praca/acme/O5384606");
+    assert.equal(praca.board, "profesia");
+    assert.equal(praca.sourceUrl, "https://www.profesia.sk/praca/acme/O5384606");
+
+    const indeed = parseBoardJobInput("https://cz.indeed.com/viewjob?jk=a1b2c3d4e5f60718");
+    assert.equal(indeed.board, "indeed");
+    assert.equal(indeed.sourceUrl, "https://cz.indeed.com/viewjob?jk=a1b2c3d4e5f60718");
+
+    const wttj = parseBoardJobInput(
+      "https://www.welcometothejungle.com/en/companies/brigad/jobs/sales-full-cycles-restauration-collective-h-f_paris",
+    );
+    assert.equal(wttj.board, "wttj");
+    assert.equal(
+      wttj.sourceUrl,
+      "https://www.welcometothejungle.com/en/companies/brigad/jobs/sales-full-cycles-restauration-collective-h-f_paris",
+    );
+  });
+
   it("accepts Profesia, Jobs.cz, and StartupJobs posting links", () => {
     const profesia = parseBoardJobInput(
       "https://www.profesia.sk/praca/slovenske-elektrarne/O5384606?utm=1",
@@ -91,6 +155,9 @@ describe("parseBoardJobInput", () => {
     assert.throws(() => parseBoardJobInput("http://www.profesia.sk/praca/slovenske-elektrarne/O5384606"));
     assert.throws(() => parseBoardJobInput("https://example.com/praca/acme/O5384606"));
     assert.throws(() => parseBoardJobInput("https://jobs.cz.evil.example/rpd/2001612875/"));
+    assert.throws(() => parseBoardJobInput("https://www.kariera.sk/"));
+    assert.throws(() => parseBoardJobInput("https://www.indeed.com/jobs?q=react"));
+    assert.throws(() => parseBoardJobInput("https://www.welcometothejungle.com/en/companies/brigad"));
   });
 
   it("keeps a canonical board URL and still stores LinkedIn links", () => {
@@ -134,6 +201,34 @@ describe("extractBoardJob", () => {
     assert.ok(startup);
     assert.equal(startup.company, "Mixit s.r.o.");
     assert.match(startup.jobText, /e-commerce platformu/);
+  });
+
+  it("reads Kariera, Indeed, and Welcome to the Jungle openings", () => {
+    const kariera = extractBoardJob(
+      KARIERA_HTML,
+      parseBoardJobInput("https://kariera.zoznam.sk/pracovna-ponuka/1575877/specialista-planovania-vyroby-muz-zena-"),
+    );
+    assert.ok(kariera);
+    assert.equal(kariera.company, "Výrobný podnik, a.s.");
+    assert.match(kariera.jobText, /plánovania výroby/);
+
+    const indeed = extractBoardJob(
+      INDEED_HTML,
+      parseBoardJobInput("https://www.indeed.com/viewjob?jk=a1b2c3d4e5f60718"),
+    );
+    assert.ok(indeed);
+    assert.equal(indeed.company, "Northwind");
+    assert.match(indeed.jobText, /React interfaces/);
+
+    const wttj = extractBoardJob(
+      WTTJ_HTML,
+      parseBoardJobInput(
+        "https://www.welcometothejungle.com/en/companies/brigad/jobs/sales-full-cycles-restauration-collective-h-f_paris",
+      ),
+    );
+    assert.ok(wttj);
+    assert.equal(wttj.company, "Brigad");
+    assert.match(wttj.jobText, /sales cycle/);
   });
 });
 

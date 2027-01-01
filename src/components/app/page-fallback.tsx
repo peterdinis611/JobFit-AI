@@ -65,6 +65,21 @@ export function AnalysesFallback() {
   );
 }
 
+export function PipelineFallback() {
+  return (
+    <div className="grid gap-6" aria-busy="true">
+      <PreloadStatus label="Loading pipeline" />
+      <Skeleton className="h-40" />
+      <div className="grid gap-3 md:grid-cols-4">
+        <Skeleton className="h-64" />
+        <Skeleton className="h-64" />
+        <Skeleton className="h-64" />
+        <Skeleton className="h-64" />
+      </div>
+    </div>
+  );
+}
+
 export function SettingsFallback() {
   return (
     <div className="grid gap-6" aria-busy="true">
