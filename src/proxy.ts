@@ -4,6 +4,7 @@ import { requestRetryPath, statusForPath, tooManyRequestsPath } from "@/lib/http
 import { isRouterPrefetch, limitIncomingRequest } from "@/lib/rate-limit";
 import { contentSecurityPolicy } from "@/lib/security-headers";
 import { clientIp } from "@/lib/request-ip";
+import { rateLimitMessage } from "@/lib/rate-limit-copy";
 import { hasAmbiguousRequestFraming } from "@/lib/http-guard";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/keys";
 
@@ -85,14 +86,14 @@ function rateLimitedResponse(request: NextRequest, retryAfter: number) {
   const accept = request.headers.get("accept") ?? "";
   if (accept.includes("text/html") && !request.nextUrl.pathname.startsWith("/api/")) {
     const response = NextResponse.redirect(
-      new URL(tooManyRequestsPath(requestRetryPath(request.nextUrl)), request.url),
+      new URL(tooManyRequestsPath(requestRetryPath(request.nextUrl), retryAfter), request.url),
     );
     response.headers.set("Retry-After", String(retryAfter));
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
 
-  return new NextResponse("Too many requests. Wait a moment, then retry.", {
+  return new NextResponse(rateLimitMessage(retryAfter), {
     status: 429,
     headers,
   });

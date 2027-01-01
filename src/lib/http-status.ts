@@ -41,10 +41,14 @@ export function safeRetryPath(value: string | null | undefined, fallback = "/") 
   return value;
 }
 
-export function tooManyRequestsPath(nextPath?: string | null) {
+export function tooManyRequestsPath(nextPath?: string | null, retryAfter?: number) {
+  const params = new URLSearchParams();
   const next = safeRetryPath(nextPath, "");
-  if (!next) return "/429";
-  return `/429?next=${encodeURIComponent(next)}`;
+  if (next) params.set("next", next);
+  const wait = Number.isFinite(retryAfter) ? Math.ceil(retryAfter ?? 0) : 0;
+  if (wait > 0) params.set("wait", String(Math.min(wait, 15 * 60)));
+  const query = params.toString();
+  return query ? `/429?${query}` : "/429";
 }
 
 export function requestRetryPath(url: URL) {

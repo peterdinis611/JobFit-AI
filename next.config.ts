@@ -7,12 +7,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   devIndicators: false,
   poweredByHeader: false,
-  experimental: {
-    authInterrupts: true,
-    serverActions: {
-      bodySizeLimit: "5mb",
-    },
-  },
   serverExternalPackages: ["unpdf", "mammoth"],
   turbopack: {
     rules: {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { LandingTourButton } from "@/components/app/product-tour";
@@ -27,6 +28,8 @@ export function LandingHeader({
   accountLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const onHome = pathname === "/";
 
   function closeMenu() {
     setOpen(false);
@@ -45,13 +48,13 @@ export function LandingHeader({
   }
   const links = [
     {
-      href: "#how",
+      href: onHome ? "#how" : "/#how",
       index: "01",
       label: "How it works",
       hint: "Three steps from resume to score",
     },
     {
-      href: "#sample",
+      href: onHome ? "#sample" : "/#sample",
       index: "02",
       label: "Sample fit",
       hint: "A scored opening, side by side",

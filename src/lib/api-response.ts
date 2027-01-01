@@ -5,6 +5,7 @@ import { requestRetryPath, tooManyRequestsPath } from "@/lib/http-status";
 import { isConnectionError } from "@/lib/connection-error";
 import { isDatabaseError } from "@/lib/db-retry";
 import { RateLimitError } from "@/lib/rate-limit";
+import { rateLimitMessage } from "@/lib/rate-limit-copy";
 
 export function textResponse(
   body: string,
@@ -36,11 +37,14 @@ export function unauthorizedApiResponse(request: Request) {
 export function rateLimitedApiResponse(error: RateLimitError, request?: Request) {
   if (request && wantsHtml(request)) {
     const url = new URL(request.url);
-    return NextResponse.redirect(new URL(tooManyRequestsPath(requestRetryPath(url)), url.origin), {
-      headers: { "Retry-After": String(error.retryAfter) },
-    });
+    return NextResponse.redirect(
+      new URL(tooManyRequestsPath(requestRetryPath(url), error.retryAfter), url.origin),
+      {
+        headers: { "Retry-After": String(error.retryAfter) },
+      },
+    );
   }
-  return textResponse("Too many requests. Wait a moment, then retry.", 429, {
+  return textResponse(rateLimitMessage(error.retryAfter), 429, {
     "Retry-After": String(error.retryAfter),
   });
 }

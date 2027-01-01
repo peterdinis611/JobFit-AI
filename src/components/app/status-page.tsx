@@ -22,9 +22,11 @@ export function statusMetadata(code: StatusPageCode): Metadata {
 export function StatusPage({
   code,
   nextPath,
+  waitSeconds = 0,
 }: {
   code: StatusPageCode;
   nextPath?: string | null;
+  waitSeconds?: number;
 }) {
   const page: StatusPageCopy = statusPages[code];
   const retryHref = code === "429" ? safeRetryPath(nextPath, "/") : undefined;
@@ -47,7 +49,7 @@ export function StatusPage({
       prefetchHome={prefetchLinks}
       action={
         <>
-          {page.retry ? <ReloadButton href={retryHref} /> : null}
+          {page.retry ? <ReloadButton href={retryHref} waitSeconds={code === "429" ? waitSeconds : 0} /> : null}
           <Button asChild variant={page.retry ? "outline" : "default"} className="h-11">
             <Link href={primaryHref} prefetch={prefetchLinks}>{page.primaryLabel}</Link>
           </Button>

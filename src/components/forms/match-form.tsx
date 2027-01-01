@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import { useRetryWait } from "@/components/app/retry-wait";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { importJobAction } from "@/server/actions/linkedin-job";
@@ -20,6 +21,7 @@ import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { publicErrorMessage } from "@/lib/public-error";
 import { parseJsonSafe } from "@/lib/safe-json";
 import { INVALID_JOB_LINK } from "@/lib/job-board";
+import { parseRateLimitWait, rateLimitMessage, retryAfterFromResponse } from "@/lib/rate-limit-copy";
 import {
   coverLanguageLabel,
   coverLanguages,
@@ -67,8 +69,10 @@ export function MatchForm({
   const [tone, setTone] = useState<CoverTone>("direct");
   const [length, setLength] = useState<CoverLength>("standard");
   const [language, setLanguage] = useState<CoverLanguage>("auto");
+  const [waitSeconds, setWaitSeconds] = useState(0);
+  const waitLeft = useRetryWait(waitSeconds);
   const chars = jobText.trim().length;
-  const busy = importing || matching;
+  const busy = importing || matching || waitLeft > 0;
 
   function importFromLink() {
     const url = jobLink.trim();
@@ -79,6 +83,7 @@ export function MatchForm({
 
     setImportError("");
     setImportNotice("");
+    setWaitSeconds(0);
     startImport(async () => {
       try {
         const result = await importJobAction({ url });
@@ -87,6 +92,7 @@ export function MatchForm({
             result.serverError ??
             INVALID_JOB_LINK;
           setImportError(message);
+          setWaitSeconds(parseRateLimitWait(message));
           toast.error(message);
           return;
         }
@@ -124,6 +130,7 @@ export function MatchForm({
     }
 
     setFormError("");
+    setWaitSeconds(0);
     setMatching(true);
     setStage("resume");
 
@@ -147,6 +154,12 @@ export function MatchForm({
 
       if (response.status === 401) {
         throw new Error("Sign in to continue.");
+      }
+      if (response.status === 429) {
+        const body = await response.text();
+        const wait = retryAfterFromResponse(response, body);
+        setWaitSeconds(wait);
+        throw new Error(rateLimitMessage(wait));
       }
       if (!response.ok || !response.body) {
         const message = publicErrorMessage(
@@ -376,7 +389,11 @@ export function MatchForm({
       <FormError fallback={formError} title="The comparison did not finish" />
       <Button type="submit" disabled={!hasResume || busy} className="h-11 w-full" data-tour="check-fit">
         {matching ? <Spinner /> : null}
-        {matching ? "Comparing this opening…" : "Check the fit"}
+        {matching
+          ? "Comparing this opening…"
+          : waitLeft > 0
+            ? `Wait ${waitLeft}s`
+            : "Check the fit"}
       </Button>
       {!hasResume ? (
         <p className="text-sm text-muted-foreground">

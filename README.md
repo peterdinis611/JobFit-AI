@@ -56,15 +56,7 @@ Privacy, terms, and contact sit in the public footer with the current year.
 
 ### Workspace
 
-Dashboard keeps the resume, the opening, and this week's sends. Pipeline is the daily board: saved, applied, interview, rejected.
-
-![Dashboard](docs/screenshots/dashboard.png)
-
-![Pipeline](docs/screenshots/pipeline.png)
-
-![Resume](docs/screenshots/resume.png)
-
-![Analyses](docs/screenshots/analyses.png)
+After sign-in, Dashboard keeps the resume, the opening, and this week's sends. Pipeline is the daily board: saved, applied, interview, rejected. Resume accepts a PDF or pasted text. Analyses keep the score, edits, cover letter, and application dates.
 
 ## What it does
 

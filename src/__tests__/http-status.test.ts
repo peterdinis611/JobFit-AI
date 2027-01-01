@@ -20,6 +20,8 @@ describe("statusForPath", () => {
   it("keeps a safe return path on the 429 page", () => {
     assert.equal(safeRetryPath("/analyses"), "/analyses");
     assert.equal(tooManyRequestsPath("/resume"), "/429?next=%2Fresume");
+    assert.equal(tooManyRequestsPath("/resume", 12), "/429?next=%2Fresume&wait=12");
+    assert.equal(tooManyRequestsPath(undefined, 8), "/429?wait=8");
     assert.equal(safeRetryPath("https://evil.example"), "/");
     assert.equal(safeRetryPath("/429"), "/");
     assert.equal(

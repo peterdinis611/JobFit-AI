@@ -1,8 +1,10 @@
+import { rateLimitMessage } from "@/lib/rate-limit-copy";
+
 export class RateLimitError extends Error {
   retryAfter: number;
 
   constructor(retryAfter: number) {
-    super("Too many requests. Wait a moment, then retry.");
+    super(rateLimitMessage(retryAfter));
     this.name = "RateLimitError";
     this.retryAfter = retryAfter;
   }

@@ -1,3 +1,5 @@
+import { isRateLimitMessage, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit-copy";
+
 export const RESUME_SAVE_FAILED = "Resume was not saved";
 
 export const RESUME_ERRORS = {
@@ -15,10 +17,10 @@ export const RESUME_ERRORS = {
 const expectedMessages = new Set<string>([
   ...Object.values(RESUME_ERRORS),
   "Sign in to continue.",
-  "Too many requests. Wait a moment, then retry.",
+  RATE_LIMIT_MESSAGE,
   "The workspace could not reach the database. Try again in a moment.",
 ]);
 
 export function isExpectedActionError(message: string) {
-  return expectedMessages.has(message);
+  return expectedMessages.has(message) || isRateLimitMessage(message);
 }

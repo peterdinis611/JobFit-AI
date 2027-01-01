@@ -56,7 +56,7 @@ describe("api responses", () => {
     assert.equal(response.status, 307);
     assert.equal(
       response.headers.get("location"),
-      "http://localhost:3000/429?next=%2Fapi%2Fresumes%2F1%2Fpdf",
+      "http://localhost:3000/429?next=%2Fapi%2Fresumes%2F1%2Fpdf&wait=12",
     );
   });
 });
