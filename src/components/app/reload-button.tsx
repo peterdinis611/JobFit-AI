@@ -28,6 +28,7 @@ export function ReloadButton({
   return (
     <Button
       type="button"
+      className={waiting ? "miss-retry is-waiting" : "miss-retry"}
       xstyle={styles.button}
       disabled={pending || waiting}
       onClick={() => {

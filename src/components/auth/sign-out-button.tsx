@@ -1,7 +1,7 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { LogOut } from "lucide-react";
+import { LogOut } from "@/components/icons";
 import { signOutAction } from "@/server/actions/auth";
 import { SubmitButton } from "@/components/forms/submit-button";
 import {
@@ -71,7 +71,7 @@ export function SignOutButton({
         idle={
           <>
             <LogOut />
-            Sign out
+            <span>Sign out</span>
           </>
         }
         pendingLabel="Signing out…"

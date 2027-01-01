@@ -1,10 +1,10 @@
 "use client";
 
-import type { MouseEvent, ReactNode } from "react";
+import { useEffect, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
-import { FileUser, Kanban, Keyboard, LayoutDashboard, ScrollText, Settings } from "lucide-react";
+import { FileUser, Kanban, Keyboard, LayoutDashboard, ScrollText, Settings } from "@/components/icons";
 import * as stylex from "@stylexjs/stylex";
 import { TourButton, WorkspaceTour } from "@/components/app/product-tour";
 import { Spinner } from "@/components/ui/spinner";
@@ -17,7 +17,6 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -140,9 +139,6 @@ const styles = stylex.create({
   sidebarFooter: {
     gap: "0.75rem",
   },
-  separator: {
-    backgroundColor: color.sidebarBorder,
-  },
   avatarFallback: {
     backgroundColor: color.sidebarPrimary,
     fontSize: "0.75rem",
@@ -188,6 +184,12 @@ function AppNav() {
   const router = useRouter();
   const { shownPath, begin } = useNavIntent();
   const { isMobile, setOpenMobile } = useSidebar();
+
+  useEffect(() => {
+    for (const route of appNavRoutes) {
+      router.prefetch(route.href, { kind: "full" });
+    }
+  }, [router]);
 
   return (
     <SidebarMenu>
@@ -293,7 +295,10 @@ export function AppShell({
           </a>
           <Sidebar collapsible="icon" xstyle={styles.sidebar} data-tour="nav">
             <SidebarHeader xstyle={styles.sidebarHeader}>
-              <BrandMark href="/dashboard" xstyle={styles.brand} />
+              <div className="sidebar-brand-row">
+                <BrandMark href="/dashboard" xstyle={styles.brand} />
+                <SidebarTrigger className="sidebar-collapse" />
+              </div>
             </SidebarHeader>
             <SidebarContent>
               <SidebarGroup>
@@ -303,7 +308,6 @@ export function AppShell({
               </SidebarGroup>
             </SidebarContent>
             <SidebarFooter xstyle={styles.sidebarFooter}>
-              <Separator xstyle={styles.separator} />
               <div className="sidebar-account" data-tour="account">
                 <Avatar>
                   <AvatarFallback xstyle={styles.avatarFallback}>

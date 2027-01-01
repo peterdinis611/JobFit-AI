@@ -13,7 +13,7 @@ import {
 } from "react";
 import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import { RESUME_ERRORS } from "@/lib/resume/errors";
 import {

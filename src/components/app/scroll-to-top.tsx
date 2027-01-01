@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "@/components/icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import * as stylex from "@stylexjs/stylex";

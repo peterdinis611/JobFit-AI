@@ -4,6 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { useDrag, useDrop } from "react-dnd";
+import { GripVertical } from "@/components/icons";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { updateAnalysisStatusAction } from "@/server/actions/match";
 import {
   applicationStatuses,
@@ -15,20 +23,45 @@ import { toast } from "@/lib/toast";
 
 const CARD = "pipeline-card";
 
+type DragCard = {
+  id: string;
+  status: ApplicationStatus;
+};
+
 export function PipelineBoard({ items }: { items: PipelineItem[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [optimistic, setOptimistic] = useState<Partial<Record<string, ApplicationStatus>>>({});
+  const boardItems = useMemo(
+    () =>
+      items.map((item) => ({
+        ...item,
+        status: optimistic[item.id] ?? item.status,
+      })),
+    [items, optimistic],
+  );
+
   const columns = useMemo(() => {
     return applicationStatuses.map((status) => ({
       status,
-      items: items.filter((item) => item.status === status),
+      items: boardItems.filter((item) => item.status === status),
     }));
-  }, [items]);
+  }, [boardItems]);
 
   function move(id: string, status: ApplicationStatus) {
+    const current = boardItems.find((item) => item.id === id);
+    if (!current || current.status === status) return;
+
+    setOptimistic((currentMap) => ({ ...currentMap, [id]: status }));
+
     start(async () => {
       const result = await updateAnalysisStatusAction({ id, status });
       if (result?.serverError) {
+        setOptimistic((currentMap) => {
+          const next = { ...currentMap };
+          delete next[id];
+          return next;
+        });
         toast.error(result.serverError);
         return;
       }
@@ -59,20 +92,28 @@ function PipelineColumn({
   items: PipelineItem[];
   onMove: (id: string, status: ApplicationStatus) => void;
 }) {
-  const [{ over }, drop] = useDrop(() => ({
-    accept: CARD,
-    drop: (item: { id: string; status: ApplicationStatus }) => {
-      if (item.status !== status) onMove(item.id, status);
-    },
-    collect: (monitor) => ({ over: monitor.isOver() }),
-  }));
+  const [{ over, canDrop }, drop] = useDrop(
+    () => ({
+      accept: CARD,
+      canDrop: (item: DragCard) => item.status !== status,
+      drop: (item: DragCard) => {
+        if (item.status !== status) onMove(item.id, status);
+      },
+      collect: (monitor) => ({
+        over: monitor.isOver(),
+        canDrop: monitor.canDrop(),
+      }),
+    }),
+    [onMove, status],
+  );
 
   return (
     <section
       ref={(node) => {
         drop(node);
       }}
-      className={`pipeline-column${over ? " is-over" : ""}`}
+      data-status={status}
+      className={`pipeline-column${over && canDrop ? " is-over" : ""}${canDrop ? " is-ready" : ""}`}
     >
       <header>
         <p>{applicationStatusLabel(status)}</p>
@@ -83,6 +124,9 @@ function PipelineColumn({
           <PipelineCard key={item.id} item={item} onMove={onMove} />
         ))}
       </ul>
+      {items.length === 0 ? (
+        <p className="pipeline-column-empty">{canDrop ? "Drop here" : "Nothing here"}</p>
+      ) : null}
     </section>
   );
 }
@@ -94,12 +138,14 @@ function PipelineCard({
   item: PipelineItem;
   onMove: (id: string, status: ApplicationStatus) => void;
 }) {
-  const [{ dragging }, drag] = useDrag(() => ({
-    type: CARD,
-    item: { id: item.id, status: item.status },
-    collect: (monitor) => ({ dragging: monitor.isDragging() }),
-  }));
-  const [status, setStatus] = useState(item.status);
+  const [{ dragging }, drag] = useDrag(
+    () => ({
+      type: CARD,
+      item: { id: item.id, status: item.status } satisfies DragCard,
+      collect: (monitor) => ({ dragging: monitor.isDragging() }),
+    }),
+    [item.id, item.status],
+  );
 
   return (
     <li
@@ -108,29 +154,46 @@ function PipelineCard({
       }}
       className={`pipeline-card${dragging ? " is-dragging" : ""}`}
     >
-      <Link href={`/analyses/${item.id}`} prefetch={true}>
-        <strong>{item.jobTitle || "Opening"}</strong>
-        <span>
-          {item.company || "No company"} · {item.score}
+      <div className="pipeline-card-top">
+        <span className="pipeline-card-grip" aria-hidden="true">
+          <GripVertical />
         </span>
-      </Link>
-      <label>
+        <Link href={`/analyses/${item.id}`} prefetch={true} draggable={false}>
+          <strong>{item.jobTitle || "Opening"}</strong>
+          <span>
+            {item.company || "No company"} · {item.score}
+          </span>
+        </Link>
+      </div>
+      <div
+        className="pipeline-card-status"
+        onPointerDown={(event) => event.stopPropagation()}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
         <span className="sr-only">Move {item.jobTitle || "opening"}</span>
-        <select
-          value={status}
-          onChange={(event) => {
-            const next = event.target.value as ApplicationStatus;
-            setStatus(next);
-            onMove(item.id, next);
-          }}
+        <Select
+          value={item.status}
+          onValueChange={(value) => onMove(item.id, value as ApplicationStatus)}
         >
-          {applicationStatuses.map((value) => (
-            <option key={value} value={value}>
-              {applicationStatusLabel(value)}
-            </option>
-          ))}
-        </select>
-      </label>
+          <SelectTrigger
+            size="sm"
+            aria-label={`Status for ${item.jobTitle || "opening"}`}
+          >
+            <SelectValue>
+              <span className={`pipeline-status-dot is-${item.status}`} />
+              {applicationStatusLabel(item.status)}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent position="popper" align="start" className="pipeline-status-menu">
+            {applicationStatuses.map((value) => (
+              <SelectItem key={value} value={value}>
+                <span className={`pipeline-status-dot is-${value}`} />
+                {applicationStatusLabel(value)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </li>
   );
 }

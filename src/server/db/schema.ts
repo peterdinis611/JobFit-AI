@@ -63,6 +63,11 @@ export const resumeRevisions = pgTable(
   },
   (table) => [
     index("resume_revisions_resume_created_idx").on(table.resumeId, table.createdAt.desc()),
+    index("resume_revisions_user_resume_created_idx").on(
+      table.userId,
+      table.resumeId,
+      table.createdAt.desc(),
+    ),
   ],
 );
 

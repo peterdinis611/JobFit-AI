@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "@/components/icons";
 import { TableHead } from "@/components/ui/table";
 
 const styles = stylex.create({

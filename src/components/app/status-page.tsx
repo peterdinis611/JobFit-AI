@@ -54,6 +54,7 @@ export function StatusPage({
       homeLabel="Back to home"
       showHomeLink={!page.retry}
       prefetchHome={prefetchLinks}
+      waitSeconds={code === "429" ? waitSeconds : 0}
       action={
         <>
           {page.retry ? <ReloadButton href={retryHref} waitSeconds={code === "429" ? waitSeconds : 0} /> : null}

@@ -422,37 +422,40 @@ export async function getDisplayName(userId: string): Promise<string> {
   return workspace.displayName || "You";
 }
 
+async function readDashboardResumeRows(userId: string) {
+  return withUserDb(userId, async (db) => {
+    const [profileRows, resumeRows] = await Promise.all([
+      db
+        .select({
+          displayName: profiles.displayName,
+          activeResumeId: profiles.activeResumeId,
+        })
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .limit(1),
+      db
+        .select({
+          id: resumes.id,
+          label: resumes.label,
+          filename: resumes.filename,
+          fileMime: resumes.fileMime,
+          hasFile: sql<boolean>`(${resumes.fileMime} <> '' OR substr(${resumes.fileBase64}, 1, 1) <> '')`,
+          hasText: sql<boolean>`(${resumes.text} <> '')`,
+          updatedAt: resumes.updatedAt,
+        })
+        .from(resumes)
+        .where(eq(resumes.userId, userId))
+        .orderBy(desc(resumes.updatedAt)),
+    ]);
+    return { profileRows, resumeRows };
+  });
+}
+
 export async function getDashboardProfile(
   userId: string,
 ): Promise<DashboardProfileSummary> {
   if (isDatabaseConfigured()) {
-    const [profileRows, resumeRows] = await Promise.all([
-      withUserDb(userId, (db) =>
-        db
-          .select({
-            displayName: profiles.displayName,
-            activeResumeId: profiles.activeResumeId,
-          })
-          .from(profiles)
-          .where(eq(profiles.id, userId))
-          .limit(1),
-      ),
-      withUserDb(userId, (db) =>
-        db
-          .select({
-            id: resumes.id,
-            label: resumes.label,
-            filename: resumes.filename,
-            fileMime: resumes.fileMime,
-            hasFile: sql<boolean>`(${resumes.fileMime} <> '' OR substr(${resumes.fileBase64}, 1, 1) <> '')`,
-            hasText: sql<boolean>`(${resumes.text} <> '')`,
-            updatedAt: resumes.updatedAt,
-          })
-          .from(resumes)
-          .where(eq(resumes.userId, userId))
-          .orderBy(desc(resumes.updatedAt)),
-      ),
-    ]);
+    const { profileRows, resumeRows } = await readDashboardResumeRows(userId);
 
     const profile = profileRows[0];
     const items: StoredResumeMeta[] = resumeRows.map((row) => ({
@@ -512,21 +515,30 @@ export async function getDashboardProfile(
   };
 }
 
+async function readProfileAndResumes(userId: string) {
+  return withUserDb(userId, async (db) => {
+    const [profileRows, resumeRows] = await Promise.all([
+      db
+        .select({
+          displayName: profiles.displayName,
+          activeResumeId: profiles.activeResumeId,
+        })
+        .from(profiles)
+        .where(eq(profiles.id, userId))
+        .limit(1),
+      db
+        .select(resumeSummaryColumns)
+        .from(resumes)
+        .where(eq(resumes.userId, userId))
+        .orderBy(desc(resumes.updatedAt)),
+    ]);
+    return { profileRows, items: resumeRows.map(toResume) };
+  });
+}
+
 export async function getProfile(userId: string): Promise<ProfileSummary> {
   if (isDatabaseConfigured()) {
-    const [profileRows, items] = await Promise.all([
-      withUserDb(userId, (db) =>
-        db
-          .select({
-            displayName: profiles.displayName,
-            activeResumeId: profiles.activeResumeId,
-          })
-          .from(profiles)
-          .where(eq(profiles.id, userId))
-          .limit(1),
-      ),
-      listResumes(userId),
-    ]);
+    const { profileRows, items } = await readProfileAndResumes(userId);
 
     let profile = profileRows[0];
     if (!profile) {
@@ -715,7 +727,7 @@ export function dashboardStatsFrom(
 
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
   const [profile, items] = await Promise.all([
-    getProfile(userId),
+    getDashboardProfile(userId),
     listAnalyses(userId),
   ]);
   return dashboardStatsFrom(profile, items);

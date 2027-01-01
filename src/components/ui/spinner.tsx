@@ -1,4 +1,4 @@
-import { Loader2Icon } from "lucide-react"
+import { Loader2Icon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
 import { sx, type XStyle } from "@/lib/sx"
 
@@ -20,17 +20,21 @@ const styles = stylex.create({
 function Spinner({
   className,
   xstyle,
-  ...props
-}: React.ComponentProps<"svg"> & { xstyle?: XStyle }) {
+  "aria-hidden": ariaHidden,
+}: {
+  className?: string
+  xstyle?: XStyle
+  "aria-hidden"?: boolean | "true" | "false"
+}) {
   const compiled = sx(className, styles.spinner, xstyle)
   return (
     <Loader2Icon
       data-slot="spinner"
       role="status"
       aria-label="Loading"
+      aria-hidden={ariaHidden}
       className={compiled.className}
       style={compiled.style}
-      {...props}
     />
   )
 }

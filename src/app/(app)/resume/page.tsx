@@ -20,7 +20,7 @@ import { ScoreMeter } from "@/components/analysis/score-meter";
 import { inspectResume } from "@/lib/resume/inspect";
 import { verdictLabel } from "@/lib/match/score";
 import {
-  getAnalysis,
+  getAnalysisPage,
   getProfile,
   listAnalyses,
   listResumeRevisions,
@@ -207,7 +207,7 @@ async function ResumeContent() {
   const latest = analyses[0] ?? null;
   const [revisions, latestDetail] = await Promise.all([
     resume ? listResumeRevisions(user.id, resume.id) : Promise.resolve([]),
-    latest ? getAnalysis(user.id, latest.id) : Promise.resolve(null),
+    latest ? getAnalysisPage(user.id, latest.id) : Promise.resolve(null),
   ]);
   const stillMissing =
     resume && latestDetail

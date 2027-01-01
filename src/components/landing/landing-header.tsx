@@ -3,7 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/icons";
 import { useState } from "react";
 import { LandingTourButton } from "@/components/app/product-tour";
 import { BrandMark } from "@/components/brand/brand-mark";

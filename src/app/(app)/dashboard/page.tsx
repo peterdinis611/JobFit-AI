@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { io } from "next/cache";
 import Link from "next/link";
 import { privatePageMetadata } from "@/lib/seo";
 import { RecentAnalysesTable } from "@/components/analysis/recent-analyses-table";
@@ -299,11 +300,13 @@ async function DashboardContent() {
     getDashboardProfile(user.id),
     listAnalyses(user.id),
   ]);
+  await io();
+  const now = new Date();
   const stats = dashboardStatsFrom(profile, analyses);
   const resume = profile.resume;
   const hasResume = Boolean(resume?.hasText);
   const recent = analyses.slice(0, 6);
-  const week = weekQueue(analyses).slice(0, 5);
+  const week = weekQueue(analyses, now).slice(0, 5);
   const fitCount = analyses.filter((item) => item.verdict === "fit").length;
 
   return (

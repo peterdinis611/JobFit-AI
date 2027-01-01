@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { io } from "next/cache";
 import Link from "next/link";
 import { privatePageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/app/page-header";
@@ -63,7 +64,8 @@ async function AuthenticatedPipeline() {
 async function PipelineContent() {
   const user = await requireUser();
   const analyses = await listAnalyses(user.id);
-  const week = weekQueue(analyses);
+  await io();
+  const week = weekQueue(analyses, new Date());
 
   return (
     <div {...stylex.props(styles.stack)}>

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
-import { Check, FileText, Upload, X } from "lucide-react";
+import { Check, FileText, Upload, X } from "@/components/icons";
 import { usePdfDropRegistration } from "@/components/forms/pdf-drop-scope";
 import { EmbeddedPdf } from "@/components/pdf/embedded-pdf";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";

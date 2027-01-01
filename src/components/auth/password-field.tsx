@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";

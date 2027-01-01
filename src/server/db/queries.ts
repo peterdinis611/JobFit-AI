@@ -20,63 +20,63 @@ import {
 } from "@/lib/workspace";
 
 async function cachedProfile(userId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId), dashboardTag(userId));
   return readProfile(userId);
 }
 
 async function cachedDashboardStats(userId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId), analysesTag(userId), dashboardTag(userId));
   return readDashboardStats(userId);
 }
 
 async function cachedAnalyses(userId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(analysesTag(userId), dashboardTag(userId));
   return readAnalyses(userId);
 }
 
 async function cachedAnalysis(userId: string, id: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("hours");
   cacheTag(analysisTag(userId, id), analysesTag(userId));
   return readAnalysis(userId, id);
 }
 
 async function cachedAnalysisPage(userId: string, id: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("hours");
   cacheTag(analysisTag(userId, id), analysesTag(userId));
   return readAnalysisPage(userId, id);
 }
 
 async function cachedResumes(userId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId), dashboardTag(userId));
   return readResumes(userId);
 }
 
 async function cachedResumeRevisions(userId: string, resumeId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId));
   return readResumeRevisions(userId, resumeId);
 }
 
 async function cachedDisplayName(userId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId));
   return readDisplayName(userId);
 }
 
 async function cachedDashboardProfile(userId: string) {
-  "use cache: private";
+  "use cache";
   cacheLife("minutes");
   cacheTag(profileTag(userId), dashboardTag(userId));
   return readDashboardProfile(userId);

@@ -1,7 +1,7 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { Spinner } from "@/components/ui/spinner";
 import { color } from "@/styles/tokens.stylex";
 

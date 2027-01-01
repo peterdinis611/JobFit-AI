@@ -65,7 +65,7 @@ export function weekQueue(items: PipelineItem[], now = new Date()): WeekItem[] {
       continue;
     }
 
-    const followUp = item.followUpAt || (item.status === "applied" ? defaultFollowUpAt(item.appliedAt) : null);
+    const followUp = item.followUpAt || (item.status === "applied" ? defaultFollowUpAt(item.appliedAt, now) : null);
     if (followUp && dueSoon(followUp, today, weekEnd)) {
       queued.push({
         ...item,

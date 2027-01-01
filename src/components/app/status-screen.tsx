@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { StatusWait } from "@/components/app/retry-wait";
 import { sx } from "@/lib/sx";
 
 const styles = stylex.create({
@@ -28,6 +29,7 @@ export function StatusScreen({
   homeLabel = "Back to home",
   showHomeLink = true,
   prefetchHome = true,
+  waitSeconds = 0,
 }: {
   code: string;
   title: string;
@@ -38,6 +40,7 @@ export function StatusScreen({
   homeLabel?: string;
   showHomeLink?: boolean;
   prefetchHome?: boolean;
+  waitSeconds?: number;
 }) {
   return (
     <div {...sx("miss-screen", styles.screen)}>
@@ -45,7 +48,17 @@ export function StatusScreen({
         <span className="miss-scan" aria-hidden />
         <div className="miss-stage-top miss-rise">
           <BrandMark />
-          <p className="miss-code miss-stamp">{code}</p>
+          <p className="miss-code miss-stamp" aria-label={code}>
+            {code.split("").map((digit, index) => (
+              <span
+                key={`${digit}-${index}`}
+                className="miss-digit"
+                style={{ animationDelay: `${70 + index * 80}ms` }}
+              >
+                {digit}
+              </span>
+            ))}
+          </p>
         </div>
         <div className="miss-stage-body">
           <div className="miss-mark miss-rise miss-rise-2" aria-hidden>
@@ -59,6 +72,7 @@ export function StatusScreen({
             <p className="miss-digest miss-rise miss-rise-4">Reference {digest}</p>
           ) : null}
         </div>
+        {waitSeconds > 0 ? <StatusWait seconds={waitSeconds} /> : null}
         <div className="miss-stage-actions miss-rise miss-rise-5">
           {action}
           {showHomeLink ? (

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
 import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"

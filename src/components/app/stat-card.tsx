@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import * as stylex from "@stylexjs/stylex";
 import { sx } from "@/lib/sx";
 import { color } from "@/styles/tokens.stylex";

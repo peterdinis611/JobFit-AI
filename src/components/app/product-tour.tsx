@@ -28,7 +28,7 @@ import {
   type TourStepDef,
 } from "@/lib/workspace-tour";
 import { Button } from "@/components/ui/button";
-import { Map } from "lucide-react";
+import { Map } from "@/components/icons";
 import * as stylex from "@stylexjs/stylex";
 import { color, radius } from "@/styles/tokens.stylex";
 

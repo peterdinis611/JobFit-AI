@@ -64,10 +64,12 @@ describe("parameterized SQL", () => {
 
   it("keeps JWT scope values in bound parameters", () => {
     const query = dialect.sqlToQuery(
-      sql`select set_config('request.jwt.claim.sub', ${INJECTION}, true)`,
+      sql`select set_config('request.jwt.claim.sub', ${INJECTION}, true), set_config('request.jwt.claims', ${INJECTION}, true), set_config('role', 'authenticated', true)`,
     );
     assert.equal(query.sql.includes("drop table"), false);
     assert.equal(query.params.includes(INJECTION), true);
+    assert.match(query.sql, /\$1/);
+    assert.match(query.sql, /\$2/);
   });
 });
 

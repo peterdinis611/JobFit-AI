@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Select as SelectPrimitive } from "radix-ui"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
 import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"

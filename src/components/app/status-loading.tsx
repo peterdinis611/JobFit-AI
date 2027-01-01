@@ -44,7 +44,17 @@ export function StatusLoading({
         <span className="miss-scan" aria-hidden />
         <div className="miss-stage-top miss-rise">
           <BrandMark />
-          <p className="miss-code miss-stamp">{code}</p>
+          <p className="miss-code miss-stamp" aria-label={code}>
+            {code.split("").map((digit, index) => (
+              <span
+                key={`${digit}-${index}`}
+                className="miss-digit"
+                style={{ animationDelay: `${70 + index * 80}ms` }}
+              >
+                {digit}
+              </span>
+            ))}
+          </p>
         </div>
         <div className="miss-stage-body">
           <div {...sx("miss-rise miss-rise-2", styles.statusRow)}>

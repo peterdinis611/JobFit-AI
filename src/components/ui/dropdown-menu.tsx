@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
 import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"

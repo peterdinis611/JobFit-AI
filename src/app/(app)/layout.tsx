@@ -4,7 +4,7 @@ import { io } from "next/cache";
 import { AppShell } from "@/components/app/app-shell";
 import { AppShellFallback } from "@/components/app/app-shell-fallback";
 import { WorkspaceProviders } from "@/components/providers/workspace-providers";
-import { getDisplayName } from "@/server/db/queries";
+import { getDashboardProfile, getDisplayName, listAnalyses } from "@/server/db/queries";
 import { getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 
@@ -32,6 +32,8 @@ async function AuthenticatedLayout({
   }
 
   await io();
+  void listAnalyses(user.id).catch(() => {});
+  void getDashboardProfile(user.id).catch(() => {});
   const displayName = await getDisplayName(user.id);
 
   return (

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot } from "radix-ui"
-import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import { ChevronRightIcon, MoreHorizontalIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
 import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"

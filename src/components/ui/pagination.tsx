@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
 import { sx, type XStyle } from "@/lib/sx"
 import { Button } from "@/components/ui/button"

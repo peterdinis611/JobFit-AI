@@ -11,7 +11,7 @@ import {
 import { SettingsFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
-import { getProfile } from "@/server/db/queries";
+import { getDisplayName } from "@/server/db/queries";
 import { appRouteFor } from "@/lib/app-routes";
 import { color, radius } from "@/styles/tokens.stylex";
 
@@ -75,7 +75,7 @@ async function AuthenticatedSettings() {
 
 async function SettingsContent() {
   const user = await requireUser();
-  const profile = await getProfile(user.id);
+  const displayName = await getDisplayName(user.id);
 
   return (
     <div {...stylex.props(styles.stack)}>
@@ -83,7 +83,7 @@ async function SettingsContent() {
         <h2 {...stylex.props(styles.title)}>Account</h2>
         <div {...stylex.props(styles.formWrap)}>
           <AccountSettingsForm
-            displayName={profile.displayName}
+            displayName={displayName}
             email={user.email ?? ""}
           />
         </div>
