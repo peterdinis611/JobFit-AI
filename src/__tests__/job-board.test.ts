@@ -252,6 +252,17 @@ describe("fetchBoardJob", () => {
     assert.equal(job.sourceUrl, "https://www.jobs.cz/rpd/2001612875/");
   });
 
+  it("refuses a job-board host that resolves to a private address", async () => {
+    await assert.rejects(
+      () =>
+        fetchBoardJob("https://www.profesia.sk/praca/slovenske-elektrarne/O5384606", {
+          lookup: async () => [{ address: "127.0.0.1" }],
+          fetch: async () => new Response(PROFESIA_HTML, { status: 200 }),
+        }),
+      /could not be opened/,
+    );
+  });
+
   it("refuses a redirect off the allowed job boards", async () => {
     await assert.rejects(
       () =>

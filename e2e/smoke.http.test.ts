@@ -12,6 +12,8 @@ const publicPages = [
   { path: "/forgot-password", text: /Enter the account email/ },
   { path: "/reset-password", text: /Set a new password for this account/ },
   { path: "/auth/error", text: /Open the latest confirmation email/ },
+  { path: "/forgot-password?expired=1", text: /Reset link expired/ },
+  { path: "/email-preview", text: /Auth email templates/ },
   { path: "/api", text: /These routes need a signed-in session/ },
 ] as const;
 
@@ -137,6 +139,15 @@ describe("jobfitAI HTTP smoke", () => {
 
     const llmsFull = await smokeFetch("/llms-full.txt");
     assert.equal(llmsFull.status, 200);
+  });
+
+  it("negotiates Slovak from Accept-Language when no locale cookie is set", async () => {
+    const response = await smokeFetch("/", {
+      headers: { "accept-language": "sk-SK,sk;q=0.9" },
+    });
+    assert.equal(response.status, 200);
+    assert.match(await readBody(response), /Preskočiť na obsah/);
+    assert.match(response.headers.get("set-cookie") ?? "", /jobfit\.locale=sk/);
   });
 
   it("sets the browser hardening headers on the home page", async () => {

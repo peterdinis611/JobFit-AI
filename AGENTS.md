@@ -1,3 +1,16 @@
+# jobfitAI agent notes
+
+Read these before changing the product:
+
+- [architecture.md](architecture.md) for routes, data, auth, match, and security
+- [design.md](design.md) for the live paper / ink / green UI
+- `.cursor/skills/jobfit-ui` for StyleX, i18n, and layout work
+- `.cursor/skills/jobfit-data` for Drizzle, RLS, and workspace queries
+- `.cursor/skills/jobfit-match` for resume match and job import
+- `.cursor/skills/jobfit-auth` for Supabase auth and recovery mail
+
+Reply to the user in Slovak unless they write in another language. Do not commit unless asked. Do not print secrets, cookies, database URLs, resume ids, user ids, or the Supabase project host.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

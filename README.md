@@ -181,10 +181,13 @@ src/app/                 routes, status pages, APIs
 src/components/          landing, workspace, analysis, resume, coach
 src/lib/                 match, job import, resume checks, auth helpers
 src/server/              database access and server actions
+src/styles/              StyleX
 agent/                   Eve coach instructions, tools, and skill
 emails/                  Supabase auth templates
 docs/screenshots/        README images
 e2e/                     Playwright and HTTP smoke tests
+architecture.md          runtime, data, auth, and match
+design.md                live UI direction and tokens
 ```
 
 ## Data and privacy
