@@ -4,6 +4,7 @@ import { unauthorizedHref } from "@/lib/auth-email";
 import { requestRetryPath, tooManyRequestsPath } from "@/lib/http-status";
 import { isConnectionError } from "@/lib/connection-error";
 import { isDatabaseError } from "@/lib/db-retry";
+import { MatchBusyError } from "@/lib/match/gate";
 import { RateLimitError } from "@/lib/rate-limit";
 import { rateLimitMessage } from "@/lib/rate-limit-copy";
 
@@ -61,6 +62,11 @@ export async function withApiErrors(
     console.error(label, error);
     if (error instanceof RateLimitError) {
       return rateLimitedApiResponse(error, request);
+    }
+    if (error instanceof MatchBusyError) {
+      return textResponse(error.message, 503, {
+        "Retry-After": String(error.retryAfter),
+      });
     }
     if (isDatabaseError(error) || isConnectionError(error)) {
       return textResponse("The workspace is temporarily unavailable. Try again.", 503);

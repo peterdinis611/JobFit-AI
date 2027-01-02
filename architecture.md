@@ -66,7 +66,9 @@ SQL rules:
 - Keep `postgres.js` on `prepare: false`
 - List queries must not detoast `file_base64`. `hasFile` uses `fileMime <> ''`
 
-Cached workspace loaders live in `src/server/db/queries.ts`. Read cookies outside the cache and pass `userId` in. Those loaders use `'use cache: remote'` so request-time dashboard, resume, analysis, and PDF reads survive reloads. Local and self-hosted runs keep that remote cache on disk in `.data/next-cache`. Vercel uses the platform remote handler. Writes expire the matching tags immediately.
+Cached workspace loaders live in `src/server/db/queries.ts`. Read cookies outside the cache and pass `userId` in. Those loaders use `'use cache: remote'` so request-time dashboard, resume, analysis, and PDF reads survive reloads. Local and self-hosted runs keep that remote cache on disk in `.data/next-cache`, with a small process memory layer in the file handler. The handler reloads tag timestamps on each request so another instance can see invalidations. Vercel uses the platform remote handler. Writes expire the matching tags immediately.
+
+The main Postgres pool defaults to 20 connections (`DATABASE_POOL_MAX`). Rate-limit writes use a separate pool of 4 (`RATE_LIMIT_POOL_MAX`) so a traffic spike cannot starve workspace queries. Expired `rate_limits` rows are pruned occasionally.
 
 Without `DATABASE_URL`, the same workspace API writes JSON under `.data/fits`.
 
@@ -76,9 +78,10 @@ PDF files also go to the private bucket as `{userId}/{resumeId}.pdf`. Default bu
 
 `executeMatch` in `src/lib/match/run.ts`:
 
-1. Load the chosen or active resume
-2. Call `analyzeMatch`
-3. Save the analysis
+1. Wait for a match slot (`MATCH_CONCURRENCY`, default 6)
+2. Load the chosen or active resume
+3. Call `analyzeMatch`
+4. Save the analysis
 
 `analyzeMatch` asks the model for a `MatchResult`: score 0–100, verdict `fit` / `partial` / `miss`, gaps, keywords, resume fixes, cover letter. Verdict bands: fit from 75, partial from 50. The onboarding search brief may shape the letter and tips. It must not change the score.
 
@@ -101,7 +104,10 @@ Eve reads only the signed-in user's resume and analyses. Tools: `get_resume`, `l
 - CSP nonce on scripts. Production styles use the nonce. Development allows `'unsafe-inline'` styles so the Next overlay can paint. `/email-preview` allows inline styles for `srcDoc`
 - `connect-src` includes `'self'`, `blob:`, and the Supabase origin
 - Rate limits include match 8 / 10 min, job import 10 / 10 min, burst 180 / 10 s, global 900 / min
+- Each request checks process memory first. A local block returns immediately. Shared Postgres still enforces the same keys across instances
+- Router prefetch GETs stay on process memory so a navigation burst does not write the shared table
 - Over-limit browser navigations go to `/429?wait=`
+- Workspace nav prefetches a route on hover. It does not full-prefetch every workspace page on mount
 
 ## Code map
 

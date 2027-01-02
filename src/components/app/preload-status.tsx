@@ -30,7 +30,7 @@ export function PreloadScreen({
   label?: string;
 }) {
   return (
-    <div {...stylex.props(styles.screen)} aria-busy="true">
+    <div {...stylex.props(styles.screen)} aria-busy="true" data-view-loading="true">
       <PreloadStatus label={label} />
     </div>
   );

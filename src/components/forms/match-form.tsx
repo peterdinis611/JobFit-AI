@@ -27,6 +27,7 @@ import {
   type CoverTone,
 } from "@/lib/cover-letter";
 import { fill } from "@/lib/i18n/config";
+import { localizeMessage } from "@/lib/i18n/messages";
 import { coverLanguageCopy, coverLengthCopy, coverToneCopy } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
 import { layout } from "@/styles/layout.stylex";
@@ -210,9 +211,12 @@ export function MatchForm({
         ? dict.common.matchTimeout
         : isConnectionError(error)
           ? dict.common.connectionTimeout
-          : publicErrorMessage(
-              error instanceof Error ? error.message : undefined,
-              MATCH_FAILED,
+          : localizeMessage(
+              dict,
+              publicErrorMessage(
+                error instanceof Error ? error.message : undefined,
+                MATCH_FAILED,
+              ),
             );
       setFormError(message);
       toast.error(message);

@@ -3,6 +3,7 @@
 import { createElement, type ReactNode } from "react";
 import { sileo, type SileoOptions } from "sileo";
 import { Check, Info, Loader2Icon, X } from "@/components/icons";
+import { localizeMessage } from "@/lib/i18n/messages";
 import { currentDictionary } from "@/lib/i18n/provider";
 
 const QUEUE_KEY = "jobfit.toast";
@@ -84,8 +85,12 @@ function toastDetail(kind: ToastKind | "loading", description?: string) {
 
 function showToast(kind: ToastKind | "loading", options: ToastShowOptions) {
   const id = options.id ?? toastId(kind);
+  const dict = currentDictionary();
+  const title =
+    typeof options.title === "string" ? localizeMessage(dict, options.title) : options.title;
   const payload: ToastShowOptions = {
     ...options,
+    title,
     id,
     icon: options.icon === undefined ? toastIcon(kind) : options.icon,
     description:
@@ -95,16 +100,14 @@ function showToast(kind: ToastKind | "loading", options: ToastShowOptions) {
           ? toastDetail(kind, options.description)
           : options.description,
   };
-  if (kind !== "loading") {
-    payload.button = {
-      title: currentDictionary().toast.dismiss,
-      onClick: () => sileo.dismiss(id),
-    };
-  }
+  payload.button = {
+    title: dict.toast.dismiss,
+    onClick: () => sileo.dismiss(id),
+  };
+  // Sileo loading toasts stay collapsed and hide the detail, so progress uses info.
   if (kind === "success") return sileo.success(payload);
   if (kind === "error") return sileo.error(payload);
-  if (kind === "info") return sileo.info(payload);
-  return sileo.show({ ...payload, type: "loading" });
+  return sileo.info(payload);
 }
 
 export const toast = {

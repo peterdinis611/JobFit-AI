@@ -234,7 +234,7 @@ export function watchBusyFallback(timeoutMs = STALL_MS) {
   let seenAt = 0;
   let offered = false;
   const timer = window.setInterval(() => {
-    const busy = document.querySelector("[aria-busy='true']");
+    const busy = document.querySelector("[data-view-loading='true']");
     if (!busy) {
       seenAt = 0;
       offered = false;

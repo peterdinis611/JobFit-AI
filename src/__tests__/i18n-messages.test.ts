@@ -8,6 +8,11 @@ describe("localized messages", () => {
   it("translates known workspace notices", () => {
     const sk = getDictionary("sk");
     assert.equal(localizeMessage(sk, "Sign in to continue."), sk.common.signInContinue);
+    assert.equal(localizeMessage(sk, "Email or password does not match."), sk.extra.badCredentials);
+    assert.equal(
+      localizeMessage(sk, "The comparison queue is full. Retry in a few seconds."),
+      sk.common.matchBusy,
+    );
     assert.equal(localizeMessage(sk, "Save a resume first."), sk.extra.saveResumeFirst);
     assert.equal(
       localizeMessage(sk, "This reset link expired after 15 minutes. Request another."),

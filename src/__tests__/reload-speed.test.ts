@@ -38,5 +38,21 @@ describe("slow reload shortcuts", () => {
     assert.equal(workspace.includes("resumePdfCache"), false);
     assert.match(config, /cache-handlers\/file\.cjs/);
   });
+
+  it("keeps a larger pool, a match gate, and hover prefetch under load", () => {
+    const db = read("src/server/db/index.ts");
+    const cache = read("cache-handlers/file.cjs");
+    const shell = read("src/components/app/app-shell.tsx");
+    const rateLimit = read("src/lib/rate-limit.ts");
+    const run = read("src/lib/match/run.ts");
+    assert.match(db, /DATABASE_POOL_MAX/);
+    assert.match(db, /getRateLimitDb/);
+    assert.match(cache, /MAX_ENTRIES = 4_000/);
+    assert.match(cache, /refreshTags/);
+    assert.equal(shell.includes('kind: "full"'), true);
+    assert.equal(shell.includes("for (const route of appNavRoutes)"), false);
+    assert.match(rateLimit, /consumeRateLimits\(checks\)/);
+    assert.match(run, /withMatchSlot/);
+  });
 });
 

@@ -31,7 +31,7 @@ export function MatchProgress({ stage }: { stage: MatchProgressStage | null }) {
           <Spinner xstyle={styles.spinner} aria-hidden="true" />
         </span>
         <div>
-          <strong>{dict.match.comparingOpening}</strong>
+          <strong>{copy[current].title}</strong>
           <p>{copy[current].detail}</p>
         </div>
       </header>

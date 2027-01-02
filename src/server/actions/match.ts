@@ -7,6 +7,7 @@ import { analyzeMatch, rewriteCoverLetter } from "@/lib/match/analyze";
 import { coverLanguages, coverLengths, coverTones } from "@/lib/cover-letter";
 import { pastedResumeText } from "@/lib/resume/pasted-text";
 import { stampDate } from "@/lib/week-queue";
+import { withMatchSlot } from "@/lib/match/gate";
 import { executeMatch } from "@/lib/match/run";
 import { extractResume } from "@/lib/match/extract-resume";
 import { RESUME_ERRORS } from "@/lib/resume/errors";
@@ -229,23 +230,25 @@ export const applyResumeFixAction = authAction
     });
 
     const profile = await getProfile(ctx.user.id);
-    const result = await analyzeMatch({
-      cvText: nextText,
-      jobText: analysis.jobText,
-      jobTitle: analysis.jobTitle,
-      company: analysis.company,
-      searchBrief: jobSearchBrief(profile.onboarding),
-    });
-    const id = await saveAnalysis(ctx.user.id, {
-      resumeId: savedId ?? resume.id,
-      jobTitle: analysis.jobTitle,
-      company: analysis.company,
-      jobUrl: analysis.jobUrl,
-      jobText: analysis.jobText,
-      cvText: nextText,
-      score: result.score,
-      verdict: result.verdict,
-      result,
+    const id = await withMatchSlot(async () => {
+      const result = await analyzeMatch({
+        cvText: nextText,
+        jobText: analysis.jobText,
+        jobTitle: analysis.jobTitle,
+        company: analysis.company,
+        searchBrief: jobSearchBrief(profile.onboarding),
+      });
+      return saveAnalysis(ctx.user.id, {
+        resumeId: savedId ?? resume.id,
+        jobTitle: analysis.jobTitle,
+        company: analysis.company,
+        jobUrl: analysis.jobUrl,
+        jobText: analysis.jobText,
+        cvText: nextText,
+        score: result.score,
+        verdict: result.verdict,
+        result,
+      });
     });
 
     refreshProfileCache(ctx.user.id);
@@ -305,18 +308,20 @@ export const regenerateCoverLetterAction = authAction
     const analysis = await getAnalysis(ctx.user.id, parsedInput.id);
     if (!analysis) throw new Error("That analysis is no longer available.");
     const profile = await getProfile(ctx.user.id);
-    const coverLetter = await rewriteCoverLetter({
-      cvText: analysis.cvText,
-      jobText: analysis.jobText,
-      jobTitle: analysis.jobTitle,
-      company: analysis.company,
-      present: analysis.result.keywordsPresent,
-      missing: analysis.result.keywordsMissing,
-      tone: parsedInput.tone,
-      length: parsedInput.length,
-      language: parsedInput.language,
-      searchBrief: jobSearchBrief(profile.onboarding),
-    });
+    const coverLetter = await withMatchSlot(() =>
+      rewriteCoverLetter({
+        cvText: analysis.cvText,
+        jobText: analysis.jobText,
+        jobTitle: analysis.jobTitle,
+        company: analysis.company,
+        present: analysis.result.keywordsPresent,
+        missing: analysis.result.keywordsMissing,
+        tone: parsedInput.tone,
+        length: parsedInput.length,
+        language: parsedInput.language,
+        searchBrief: jobSearchBrief(profile.onboarding),
+      }),
+    );
     await updateAnalysisCoverLetter(ctx.user.id, parsedInput.id, coverLetter);
     refreshAnalysesCache(ctx.user.id, parsedInput.id);
     return { ok: true, coverLetter };

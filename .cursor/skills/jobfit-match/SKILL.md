@@ -22,6 +22,7 @@ Read the match and import sections in [architecture.md](../../../architecture.md
 - The model must not invent resume experience.
 - If the model call fails or times out, keep the local comparison path.
 - Rate limits: match 8 / 10 min, job import 10 / 10 min.
+- Model work goes through `withMatchSlot` so one instance runs a bounded number of comparisons at once.
 - Do not log resume text, job text, or analysis ids in user-facing replies.
 
 ## Done when

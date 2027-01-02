@@ -37,12 +37,6 @@ export function AppHotkeys() {
   const { begin } = useNavIntent();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    for (const route of appNavRoutes) {
-      router.prefetch(route.href, { kind: "full" });
-    }
-  }, [router]);
-
   function go(href: string) {
     begin(href);
     router.push(href);

@@ -20,12 +20,12 @@ export function ThemeSileo() {
     <Toaster
       key={dark ? "dark" : "light"}
       position="top-center"
-      offset={20}
+      offset={72}
       options={{
         fill: dark ? "#25221d" : "#fcfaf5",
         roundness: 16,
-        duration: 6800,
-        autopilot: { expand: 120, collapse: 4600 },
+        duration: 9000,
+        autopilot: { expand: 80, collapse: 7200 },
       }}
     />
   );

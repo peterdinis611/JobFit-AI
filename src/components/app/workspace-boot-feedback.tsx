@@ -1,41 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
+import { ProgressStatus } from "@/components/app/progress-status";
 import { useI18n } from "@/lib/i18n/provider";
-import { toast } from "@/lib/toast";
-
-const BOOT_TOAST_ID = "workspace-boot";
 
 export function WorkspaceBootFeedback() {
   const { dict } = useI18n();
-  const toastId = useRef<string | null>(null);
+  const [slow, setSlow] = useState(false);
 
   useEffect(() => {
-    const show = window.setTimeout(() => {
-      toastId.current = toast.loading(
-        dict.loading.workspace,
-        dict.loading.workspaceDetail,
-        BOOT_TOAST_ID,
-      );
-    }, 180);
-    const slow = window.setTimeout(() => {
-      if (toastId.current) toast.dismiss(toastId.current);
-      toastId.current = toast.loading(
-        dict.loading.workspaceSlow,
-        dict.loading.slow,
-        BOOT_TOAST_ID,
-      );
-    }, 3200);
+    const timer = window.setTimeout(() => setSlow(true), 3200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-    return () => {
-      window.clearTimeout(show);
-      window.clearTimeout(slow);
-      if (toastId.current) {
-        toast.dismiss(toastId.current);
-        toastId.current = null;
-      }
-    };
-  }, [dict]);
-
-  return null;
+  return (
+    <ProgressStatus
+      title={slow ? dict.loading.workspaceSlow : dict.loading.workspace}
+      detail={slow ? dict.loading.slow : dict.loading.workspaceDetail}
+    />
+  );
 }

@@ -3,7 +3,7 @@
 import * as stylex from "@stylexjs/stylex";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { PreloadStatus } from "@/components/app/preload-status";
+import { ProgressStatus } from "@/components/app/progress-status";
 import { currentDictionary } from "@/lib/i18n/provider";
 import { PdfErrorBoundary } from "@/components/pdf/pdf-error-boundary";
 import { sx } from "@/lib/sx";
@@ -15,7 +15,11 @@ const PDFViewer = dynamic(
     ssr: false,
     loading: () => (
       <div {...stylex.props(styles.loading)}>
-        <PreloadStatus label={currentDictionary().loading.pdf} />
+        <ProgressStatus
+          compact
+          title={currentDictionary().loading.pdf}
+          detail={currentDictionary().loading.viewDetail}
+        />
       </div>
     ),
   },
@@ -59,7 +63,7 @@ export function EmbeddedPdf({
           <header {...stylex.props(styles.header)}>
             <h2 {...stylex.props(styles.title)}>{title}</h2>
             <p {...stylex.props(styles.copy)}>
-              Scroll, zoom, and search the PDF without leaving the workspace.
+              {currentDictionary().extra.pdfViewerCopy}
             </p>
           </header>
         )}
@@ -80,7 +84,11 @@ export function EmbeddedPdf({
             />
           ) : (
             <div {...stylex.props(styles.loading)}>
-              <PreloadStatus label={currentDictionary().loading.pdf} />
+              <ProgressStatus
+                compact
+                title={currentDictionary().loading.pdf}
+                detail={currentDictionary().loading.viewDetail}
+              />
             </div>
           )}
         </div>

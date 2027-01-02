@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
+import { ProgressStatus } from "@/components/app/progress-status";
+import { useNavIntent } from "@/components/app/nav-intent";
 import { fill } from "@/lib/i18n/config";
 import { navTitle } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
-import { toast } from "@/lib/toast";
-import { useNavIntent } from "@/components/app/nav-intent";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 
 function loadingCopy(href: string, dict: Dictionary) {
@@ -31,40 +31,23 @@ function loadingCopy(href: string, dict: Dictionary) {
 export function NavigationFeedback() {
   const { dict } = useI18n();
   const { pending } = useNavIntent();
-  const toastId = useRef<string | null>(null);
+  const [slow, setSlow] = useState(false);
 
   useEffect(() => {
-    function clearToast() {
-      if (!toastId.current) return;
-      toast.dismiss(toastId.current);
-      toastId.current = null;
-    }
+    setSlow(false);
+    if (!pending) return;
+    const timer = window.setTimeout(() => setSlow(true), 3200);
+    return () => window.clearTimeout(timer);
+  }, [pending]);
 
-    if (!pending) {
-      clearToast();
-      return;
-    }
+  if (!pending) return null;
 
-    const copy = loadingCopy(pending, dict);
-    const show = window.setTimeout(() => {
-      clearToast();
-      toastId.current = toast.loading(copy.title, copy.detail, "nav-loading");
-    }, 180);
-    const slow = window.setTimeout(() => {
-      clearToast();
-      toastId.current = toast.loading(
-        fill(dict.loading.still, { name: navTitle(dict, pending) }),
-        dict.loading.slow,
-        "nav-loading",
-      );
-    }, 3200);
-
-    return () => {
-      window.clearTimeout(show);
-      window.clearTimeout(slow);
-      clearToast();
-    };
-  }, [pending, dict]);
-
-  return null;
+  const copy = loadingCopy(pending, dict);
+  return (
+    <ProgressStatus
+      compact
+      title={slow ? fill(dict.loading.still, { name: navTitle(dict, pending) }) : copy.title}
+      detail={slow ? dict.loading.slow : copy.detail}
+    />
+  );
 }

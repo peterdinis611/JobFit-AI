@@ -23,7 +23,8 @@ Read [architecture.md](../../../architecture.md) before changing persistence.
 - Do not select `file_base64` for list views. Use `fileMime <> ''` for `hasFile`.
 - Read cookies outside the cache and pass `userId` into the cached function.
 - Keep request-time workspace reads on `'use cache: remote'` in `src/server/db/queries.ts`.
-- Local and self-hosted cache files stay in `.data/next-cache`. Do not add a second in-memory Map cache beside the Next handlers.
+- Local and self-hosted cache files stay in `.data/next-cache`. Keep hot entries inside that Next handler. Do not add a second workspace Map cache beside it.
+- Workspace queries use `getDb`. Shared rate-limit writes use `getRateLimitDb`.
 - Keep local `.data/fits` behavior working when `DATABASE_URL` is empty.
 - Never print `DATABASE_URL`, cookies, user ids, or resume ids in logs or replies.
 

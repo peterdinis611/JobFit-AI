@@ -47,6 +47,7 @@ export function localizeMessage(dict: Dictionary, message: string | null | undef
     return dict.extra.resetExpired;
   }
   if (text === "The connection timed out") return dict.common.timedOut;
+  if (text === "The comparison queue is full. Retry in a few seconds.") return dict.common.matchBusy;
   if (text === "The request did not finish. Retry to load this view again.") {
     return dict.common.timedOutDetail;
   }
@@ -61,6 +62,19 @@ export function localizeMessage(dict: Dictionary, message: string | null | undef
   if (text === "Resume name saved.") return dict.resume.nameSaved;
   if (text === "Earlier resume text restored.") return dict.resume.restored;
   if (text === "Resume removed. Upload your own PDF when you are ready.") return dict.resume.removed;
+  if (text === "Email or password does not match.") return dict.extra.badCredentials;
+  if (text === "Confirm your email, then sign in.") return dict.extra.emailUnconfirmed;
+  if (text === "This email already has an account. Sign in.") return dict.extra.emailTaken;
+  if (text === "Supabase rejected this email. Use a real address.") return dict.extra.emailRejected;
+  if (text === "The confirmation email limit is used up. Wait, then try again.") {
+    return dict.extra.confirmLimit;
+  }
+  if (text === "The confirmation email could not be sent. Check Auth SMTP in Supabase.") {
+    return dict.extra.confirmSendFailed;
+  }
+  if (text === "Supabase will not send mail to this address yet. Add custom SMTP, or use a team email.") {
+    return dict.extra.mailNotAuthorized;
+  }
 
   const wait = parseRateLimitWait(text);
   if (wait > 0) return fill(dict.extra.rateLimitWait, { seconds: wait });

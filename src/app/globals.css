@@ -1439,15 +1439,16 @@ button:not(:disabled), [role="button"]:not(:disabled) {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: 3px;
   overflow: hidden;
   pointer-events: none;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
 }
 
 .nav-progress::after {
   content: "";
   display: block;
-  width: 38%;
+  width: 42%;
   height: 100%;
   background: var(--primary);
   animation: nav-progress 1.05s ease-in-out infinite;
@@ -2756,6 +2757,10 @@ button:not(:disabled), [role="button"]:not(:disabled) {
   z-index: 80;
 }
 
+:root {
+  --sileo-width: min(22rem, calc(100vw - 2rem));
+}
+
 [data-sileo-viewport][data-position^="top"] [data-sileo-toast]:not([data-ready="true"]) {
   transform: translateY(-34px) scale(0.78) rotate(-1.4deg);
 }
@@ -2817,9 +2822,18 @@ button:not(:disabled), [role="button"]:not(:disabled) {
   height: 2px;
   border-radius: 999px;
   transform-origin: left center;
-  background: color-mix(in srgb, var(--sileo-tone, var(--toast-kicker)) 72%, var(--toast-paper));
-  animation: sileo-life 6800ms linear both;
+  background: color-mix(in srgb, var(--toast-kicker) 72%, var(--toast-paper));
+  animation: sileo-life 9000ms linear both;
   pointer-events: none;
+}
+
+[data-sileo-toast][data-state="error"][data-ready="true"]:not([data-exiting="true"])::after {
+  background: color-mix(in srgb, var(--toast-error) 78%, var(--toast-paper));
+}
+
+[data-sileo-toast][data-state="info"][data-ready="true"]:not([data-exiting="true"])::after,
+[data-sileo-toast][data-state="loading"][data-ready="true"]:not([data-exiting="true"])::after {
+  background: color-mix(in srgb, var(--toast-note) 72%, var(--toast-paper));
 }
 
 [data-sileo-toast][data-state="loading"][data-ready="true"]:not([data-exiting="true"])::after {
@@ -3056,8 +3070,9 @@ button:not(:disabled), [role="button"]:not(:disabled) {
 }
 
 .match-progress-rail {
-  height: 0.28rem;
+  height: 0.42rem;
   overflow: hidden;
+  border-radius: 999px;
   background: var(--muted);
 }
 
@@ -3065,6 +3080,7 @@ button:not(:disabled), [role="button"]:not(:disabled) {
   display: block;
   width: 33%;
   height: 100%;
+  border-radius: 999px;
   background: var(--primary);
   transition: width 280ms ease;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLinkStatus } from "next/link";
@@ -81,12 +81,6 @@ function AppNav() {
     "/analyses": dict.nav.analyses,
     "/settings": dict.nav.settings,
   } as const;
-
-  useEffect(() => {
-    for (const route of appNavRoutes) {
-      router.prefetch(route.href, { kind: "full" });
-    }
-  }, [router]);
 
   return (
     <nav aria-label={dict.nav.workspaceNav}>
@@ -180,7 +174,9 @@ function AppMain({ children }: { children: ReactNode }) {
       tabIndex={-1}
       {...stylex.props(styles.main)}
       aria-busy={showPending}
+      data-view-loading={showPending ? "true" : undefined}
     >
+      <NavigationFeedback />
       <div hidden={showPending}>{children}</div>
       {showPending && pending ? <RouteShell href={pending} /> : null}
     </div>
@@ -224,7 +220,6 @@ export function AppShell({
           </Sidebar>
           <SidebarInset xstyle={styles.inset}>
             <AppHotkeys />
-            <NavigationFeedback />
             <WorkspaceTour />
             <AppHeader />
             <AppMain>{children}</AppMain>

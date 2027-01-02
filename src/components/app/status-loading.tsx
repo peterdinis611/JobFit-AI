@@ -28,7 +28,7 @@ export function StatusLoading({
               ? dict.extra.checkingConnection
               : dict.extra.checkingAvailability);
   return (
-    <div {...sx("miss-screen", styles.screen)} aria-busy="true">
+    <div {...sx("miss-screen", styles.screen)} aria-busy="true" data-view-loading="true">
       <div {...sx("miss-panel miss-card miss-stage", styles.panel)}>
         <span className="miss-scan" aria-hidden />
         <div className="miss-stage-top miss-rise">

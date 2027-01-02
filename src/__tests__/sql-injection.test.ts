@@ -71,6 +71,15 @@ describe("parameterized SQL", () => {
     assert.match(query.sql, /\$1/);
     assert.match(query.sql, /\$2/);
   });
+
+  it("keeps expired rate-limit cleanup free of interpolated keys", () => {
+    const query = dialect.sqlToQuery(sql`
+      delete from rate_limits
+      where reset_at < now() - interval '1 hour'
+    `);
+    assert.equal(query.sql.includes("drop table"), false);
+    assert.equal(query.params.length, 0);
+  });
 });
 
 describe("rate-limit keys", () => {

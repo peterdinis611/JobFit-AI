@@ -148,6 +148,10 @@ Variables live in `.env.example`. Secrets belong only in `.env.local`.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public Supabase key |
 | `SUPABASE_RESUME_BUCKET` | Private PDF bucket, default `jobfitaibucket` |
 | `DATABASE_URL` | Pooled Postgres URL |
+| `DATABASE_POOL_MAX` | Optional workspace pool size, default 20 |
+| `RATE_LIMIT_POOL_MAX` | Optional rate-limit pool size, default 4 |
+| `MATCH_CONCURRENCY` | Optional concurrent comparisons per instance, default 6 |
+| `RATE_LIMIT_STORE` | `postgres` or `memory`. Production defaults to the shared table |
 | `AI_GATEWAY_API_KEY` | Needed only when Vercel OIDC is not available locally |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL, sitemap, and auth emails |
 | `E2E_EMAIL`, `E2E_PASSWORD` | Optional signed-in Playwright flow |

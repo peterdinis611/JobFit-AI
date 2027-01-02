@@ -169,14 +169,14 @@ function sharedRows(result: unknown): SharedRateLimitRow[] {
 
 async function upsertSharedRateLimits(checks: RateLimitCheck[], now: number) {
   const { sql } = await import("drizzle-orm");
-  const { getDb } = await import("@/server/db");
+  const { getRateLimitDb } = await import("@/server/db");
   const nowAt = new Date(now).toISOString();
   const values = checks.map((check) => {
     const resetAt = new Date(now + check.windowMs).toISOString();
     return sql`(${check.key}, 1, ${resetAt})`;
   });
 
-  return getDb().execute(sql`
+  return getRateLimitDb().execute(sql`
     insert into rate_limits (key, count, reset_at)
     values ${sql.join(values, sql`, `)}
     on conflict (key) do update set
@@ -192,34 +192,44 @@ async function upsertSharedRateLimits(checks: RateLimitCheck[], now: number) {
   `);
 }
 
+async function pruneExpiredRateLimits() {
+  if (Math.random() > 0.02) return;
+  const { sql } = await import("drizzle-orm");
+  const { getRateLimitDb } = await import("@/server/db");
+  await getRateLimitDb().execute(sql`
+    delete from rate_limits
+    where reset_at < now() - interval '1 hour'
+  `);
+}
+
 async function consumeSharedRateLimits(checks: RateLimitCheck[], now = Date.now()) {
   const safeChecks = checks.map((check) => ({
     ...check,
     key: safeRateLimitKey(check.key),
   }));
+  const local = consumeRateLimits(safeChecks, now);
+  if (!local.ok) return local;
+
   const { isDatabaseConfigured } = await import("@/server/db");
   if (!sharedStoreEnabled() || !isDatabaseConfigured() || safeChecks.length === 0) {
-    return consumeRateLimits(safeChecks, now);
+    return local;
   }
 
   try {
     const rows = sharedRows(
       await withTimeout(upsertSharedRateLimits(safeChecks, now), sharedStoreTimeoutMs()),
     );
-    if (rows.length === 0) return consumeRateLimits(safeChecks, now);
+    if (rows.length === 0) return local;
 
     globalForRateLimit.jobfitRateLimitReady = true;
     globalForRateLimit.jobfitRateLimitLoggedFallback = false;
+    void pruneExpiredRateLimits().catch(() => {});
 
     const byKey = new Map(rows.map((row) => [row.key, row]));
     let retryAfter = 0;
     for (const check of safeChecks) {
       const row = byKey.get(check.key);
-      if (!row) {
-        const fallback = consumeRateLimit(check.key, check.limit, check.windowMs, now);
-        if (!fallback.ok) retryAfter = Math.max(retryAfter, fallback.retryAfter);
-        continue;
-      }
+      if (!row) continue;
       if (row.count > check.limit) {
         const resetMs = new Date(row.reset_at).getTime();
         retryAfter = Math.max(retryAfter, Math.max(1, Math.ceil((resetMs - now) / 1000)));
@@ -232,7 +242,7 @@ async function consumeSharedRateLimits(checks: RateLimitCheck[], now = Date.now(
   } catch (error) {
     markSharedStoreUnavailable();
     logSharedStoreFallback(error);
-    return consumeRateLimits(safeChecks, now);
+    return local;
   }
 }
 
@@ -363,6 +373,10 @@ export async function limitIncomingRequest(input: {
       limit: RATE_LIMITS.authPage.limit,
       windowMs: RATE_LIMITS.authPage.windowMs,
     });
+  }
+
+  if (input.prefetch && (input.method === "GET" || input.method === "HEAD")) {
+    return consumeRateLimits(checks);
   }
 
   return consumeSharedRateLimits(checks);
