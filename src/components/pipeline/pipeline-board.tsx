@@ -45,12 +45,34 @@ const columnOverTone = {
   rejected: styles.columnOverRejected,
 } as const;
 
-const statusDot = {
-  saved: styles.dot,
-  applied: styles.dotApplied,
-  interview: styles.dotInterview,
-  rejected: styles.dotRejected,
+const statusMark = {
+  saved: styles.mark,
+  applied: styles.markApplied,
+  interview: styles.markInterview,
+  rejected: styles.markRejected,
 } as const;
+
+const statusMarkDot = {
+  saved: styles.markDot,
+  applied: styles.markDotApplied,
+  interview: styles.markDotInterview,
+  rejected: styles.markDotRejected,
+} as const;
+
+const statusTrigger = {
+  saved: styles.triggerSaved,
+  applied: styles.triggerApplied,
+  interview: styles.triggerInterview,
+  rejected: styles.triggerRejected,
+} as const;
+
+function StatusMark({ status }: { status: ApplicationStatus }) {
+  return (
+    <span aria-hidden="true" {...stylex.props(styles.mark, statusMark[status])}>
+      <span {...stylex.props(styles.markDot, statusMarkDot[status])} />
+    </span>
+  );
+}
 
 const statusTone = {
   saved: styles.toneSaved,
@@ -229,19 +251,23 @@ function PipelineCard({
         >
           <SelectTrigger
             size="sm"
-            xstyle={styles.trigger}
+            xstyle={[styles.trigger, statusTrigger[item.status]]}
             aria-label={`${dict.pipeline.statusFor} ${title}`}
           >
             <SelectValue>
-              <span aria-hidden="true" {...stylex.props(styles.dot, statusDot[item.status])} />
-              {statusCopy(dict, item.status)}
+              <span {...stylex.props(styles.statusValue)}>
+                <StatusMark status={item.status} />
+                {statusCopy(dict, item.status)}
+              </span>
             </SelectValue>
           </SelectTrigger>
           <SelectContent position="popper" align="start" xstyle={styles.menu}>
             {applicationStatuses.map((value) => (
-              <SelectItem key={value} value={value}>
-                <span aria-hidden="true" {...stylex.props(styles.dot, statusDot[value])} />
-                {statusCopy(dict, value)}
+              <SelectItem key={value} value={value} xstyle={styles.menuItem}>
+                <span {...stylex.props(styles.statusValue)}>
+                  <StatusMark status={value} />
+                  {statusCopy(dict, value)}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>

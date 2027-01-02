@@ -17,11 +17,14 @@ export function ThemeSileo() {
 
   return (
     <Toaster
+      key={dark ? "dark" : "light"}
       position="top-center"
-      offset={18}
+      offset={20}
       options={{
-        fill: dark ? "#f4efe6" : "#fcfaf5",
+        fill: dark ? "#25221d" : "#fcfaf5",
         roundness: 16,
+        duration: 6800,
+        autopilot: { expand: 120, collapse: 4600 },
       }}
     />
   );

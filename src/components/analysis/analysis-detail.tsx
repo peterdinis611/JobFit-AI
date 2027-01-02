@@ -2,10 +2,10 @@
 
 import { Activity, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
-import { ApplyFixButton } from "@/components/analysis/apply-fix-button";
+import { FixTable, GapTable } from "@/components/analysis/analysis-tables";
 import { CopyButton } from "@/components/analysis/copy-button";
 import { CoverLetterForm } from "@/components/analysis/cover-letter-form";
-import { Badge } from "@/components/ui/badge";
+import { TermTable } from "@/components/table/term-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -83,20 +83,7 @@ export function AnalysisOverview({ result }: { result: MatchResult }) {
             {result.gaps.length === 0 ? (
               <p {...stylex.props(styles.muted)}>{dict.extra.noGap}</p>
             ) : (
-              <ul {...stylex.props(styles.gapList)}>
-                {result.gaps.map((gap) => (
-                  <li key={gap.skill} {...stylex.props(styles.rowStart)}>
-                    <span
-                      aria-hidden="true"
-                      {...stylex.props(styles.dotMiss)}
-                    />
-                    <span>
-                      <strong {...stylex.props(styles.skill)}>{gap.skill}.</strong> {gap.why}{" "}
-                      {gap.howToClose}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <GapTable gaps={result.gaps} />
             )}
           </CardContent>
         </Card>
@@ -133,14 +120,7 @@ export function AnalysisTabs({
               />
             </CardHeader>
             <CardContent>
-              <ol {...stylex.props(styles.fixes)}>
-                {result.cvFixes.map((item) => (
-                  <li key={item} {...stylex.props(styles.fixItem)}>
-                    <span>{item}</span>
-                    {analysisId ? <ApplyFixButton analysisId={analysisId} fix={item} /> : null}
-                  </li>
-                ))}
-              </ol>
+              <FixTable fixes={result.cvFixes} analysisId={analysisId} />
             </CardContent>
           </Card>
         </div>
@@ -167,32 +147,26 @@ export function AnalysisTabs({
             <CardHeader>
               <CardTitle>{dict.extra.alreadyOn}</CardTitle>
             </CardHeader>
-            <CardContent xstyle={styles.wrapBadges}>
-              {result.keywordsPresent.map((word) => (
-                <Badge
-                  key={word}
-                  variant="outline"
-                  xstyle={styles.present}
-                >
-                  {word}
-                </Badge>
-              ))}
+            <CardContent>
+              <TermTable
+                items={result.keywordsPresent}
+                empty={dict.extra.noTerms}
+                caption={dict.extra.alreadyOn}
+                tone="present"
+              />
             </CardContent>
           </Card>
           <Card>
             <CardHeader>
               <CardTitle>{dict.extra.missingFrom}</CardTitle>
             </CardHeader>
-            <CardContent xstyle={styles.wrapBadges}>
-              {result.keywordsMissing.map((word) => (
-                <Badge
-                  key={word}
-                  variant="outline"
-                  xstyle={styles.missing}
-                >
-                  {word}
-                </Badge>
-              ))}
+            <CardContent>
+              <TermTable
+                items={result.keywordsMissing}
+                empty={dict.extra.noTerms}
+                caption={dict.extra.missingFrom}
+                tone="missing"
+              />
             </CardContent>
           </Card>
         </div>

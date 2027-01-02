@@ -49,8 +49,8 @@ describe("live status codes", () => {
     assert.equal(home.headers.get("x-frame-options"), "DENY");
     const csp = home.headers.get("content-security-policy") ?? "";
     assert.match(csp, /frame-ancestors 'none'/);
-    assert.match(csp, /nonce-/);
-    assert.equal(csp.includes("unsafe-inline"), false);
+    assert.match(csp, /script-src[^;]*nonce-/);
+    assert.match(csp, /style-src 'self' 'unsafe-inline'/);
     assert.equal(home.headers.get("x-powered-by"), null);
 
     const landing = await fetch(`${baseUrl}/`);

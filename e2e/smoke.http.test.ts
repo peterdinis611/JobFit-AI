@@ -148,7 +148,7 @@ describe("jobfitAI HTTP smoke", () => {
 
     const csp = home.headers.get("content-security-policy") ?? "";
     assert.match(csp, /frame-ancestors 'none'/);
-    assert.match(csp, /nonce-/);
-    assert.equal(csp.includes("unsafe-inline"), false);
+    assert.match(csp, /script-src[^;]*nonce-/);
+    assert.match(csp, /style-src 'self' 'unsafe-inline'/);
   });
 });

@@ -14,6 +14,8 @@ export const styles = stylex.create({
     borderWidth: 1,
     borderStyle: "solid",
     borderColor: color.input,
+    backgroundColor: color.card,
+    appearance: "none",
     outline: "none",
     ":focus-visible": {
       borderColor: color.ring,

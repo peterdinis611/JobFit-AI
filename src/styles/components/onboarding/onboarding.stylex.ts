@@ -142,11 +142,11 @@ export const styles = stylex.create({
   },
   form: {
     display: "grid",
-    gap: 16,
+    gap: 24,
   },
   field: {
     display: "grid",
-    gap: 8,
+    gap: 12,
     margin: 0,
     padding: 0,
     borderWidth: 0,
@@ -171,12 +171,13 @@ export const styles = stylex.create({
   chips: {
     display: "flex",
     flexWrap: "wrap",
-    gap: 8,
+    gap: 12,
   },
   chip: {
     position: "relative",
     display: "inline-flex",
     alignItems: "center",
+    marginTop: 2,
     minHeight: 36,
     paddingInline: 12,
     borderWidth: 1,

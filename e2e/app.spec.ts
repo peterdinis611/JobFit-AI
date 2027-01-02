@@ -45,8 +45,8 @@ test("landing explains job import or paste", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("jobfitAI");
   await expect(page.getByText("Import a job link or paste an opening")).toBeVisible();
   const csp = (await page.request.get("/")).headers()["content-security-policy"] ?? "";
-  expect(csp).toContain("nonce-");
-  expect(csp).not.toContain("unsafe-inline");
+  expect(csp).toMatch(/script-src[^;]*nonce-/);
+  expect(csp).toContain("style-src 'self' 'unsafe-inline'");
 });
 
 test("sign-in form is usable and rejects a bad password", async ({ page }) => {

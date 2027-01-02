@@ -19,8 +19,12 @@ function SelectGroup({
   return <SelectPrimitive.Group data-slot="select-group" {...sx(className, styles.group, xstyle)} {...props} />
 }
 
-function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  return <SelectPrimitive.Value data-slot="select-value" {...props} />
+function SelectValue({
+  className,
+  xstyle,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Value> & { xstyle?: XStyle }) {
+  return <SelectPrimitive.Value data-slot="select-value" {...sx(className, styles.value, xstyle)} {...props} />
 }
 
 function SelectTrigger({
@@ -42,7 +46,9 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon {...stylex.props(styles.icon)} />
+        <span data-slot="select-icon" {...stylex.props(styles.icon)}>
+          <ChevronDownIcon />
+        </span>
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

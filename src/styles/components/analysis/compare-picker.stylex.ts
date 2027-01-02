@@ -20,6 +20,11 @@ export const styles = stylex.create({
     display: "grid",
     gap: "0.5rem",
   },
+  search: {
+    display: "grid",
+    gap: "0.5rem",
+    gridColumn: "1 / -1",
+  },
   trigger: {
     height: "2.75rem",
     width: "100%",

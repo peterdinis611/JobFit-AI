@@ -5,7 +5,7 @@ import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { isDatabaseConfigured } from "@/server/db";
 import { withUserScope, type UserDb } from "@/server/db/user-scope";
 import {
-  analyses,
+  analyses as analysesTable,
   profiles,
   resumeRevisions,
   resumes,
@@ -395,19 +395,19 @@ const resumeSummaryColumns = {
 };
 
 const analysisListColumns = {
-  id: analyses.id,
-  jobTitle: analyses.jobTitle,
-  company: analyses.company,
-  jobUrl: analyses.jobUrl,
-  score: analyses.score,
-  verdict: analyses.verdict,
-  headline: sql<string>`coalesce(${analyses.result}->>'headline', '')`,
-  status: analyses.status,
-  createdAt: analyses.createdAt,
-  appliedAt: analyses.appliedAt,
-  followUpAt: analyses.followUpAt,
-  interviewAt: analyses.interviewAt,
-  deadlineAt: analyses.deadlineAt,
+  id: analysesTable.id,
+  jobTitle: analysesTable.jobTitle,
+  company: analysesTable.company,
+  jobUrl: analysesTable.jobUrl,
+  score: analysesTable.score,
+  verdict: analysesTable.verdict,
+  headline: sql<string>`coalesce(${analysesTable.result}->>'headline', '')`,
+  status: analysesTable.status,
+  createdAt: analysesTable.createdAt,
+  appliedAt: analysesTable.appliedAt,
+  followUpAt: analysesTable.followUpAt,
+  interviewAt: analysesTable.interviewAt,
+  deadlineAt: analysesTable.deadlineAt,
 };
 
 export type WorkspaceIndex = {
@@ -490,9 +490,9 @@ async function readWorkspaceIndexUncached(userId: string): Promise<WorkspaceInde
         .orderBy(desc(resumes.updatedAt)),
       db
         .select(analysisListColumns)
-        .from(analyses)
-        .where(eq(analyses.userId, userId))
-        .orderBy(desc(analyses.createdAt)),
+        .from(analysesTable)
+        .where(eq(analysesTable.userId, userId))
+        .orderBy(desc(analysesTable.createdAt)),
     ]);
     return { profileRows, resumeRows, analysisRows };
   });
@@ -771,8 +771,8 @@ export async function getAnalysis(userId: string, id: string) {
     const [row] = await withUserDb(userId, (db) =>
       db
         .select()
-        .from(analyses)
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+        .from(analysesTable)
+        .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, id)))
         .limit(1),
     );
     if (!row) return null;
@@ -797,32 +797,32 @@ export async function getAnalysisPage(userId: string, id: string): Promise<Analy
       const [[row], [other]] = await Promise.all([
         db
           .select({
-            id: analyses.id,
-            jobTitle: analyses.jobTitle,
-            company: analyses.company,
-            jobUrl: analyses.jobUrl,
-            score: analyses.score,
-            verdict: analyses.verdict,
-            status: analyses.status,
-            notes: analyses.notes,
-            appliedAt: analyses.appliedAt,
-            followUpAt: analyses.followUpAt,
-            interviewAt: analyses.interviewAt,
-            deadlineAt: analyses.deadlineAt,
-            resumeId: analyses.resumeId,
-            result: analyses.result,
-            createdAt: analyses.createdAt,
-            jobLen: sql<number>`length(${analyses.jobText})`,
-            cvLen: sql<number>`length(${analyses.cvText})`,
+            id: analysesTable.id,
+            jobTitle: analysesTable.jobTitle,
+            company: analysesTable.company,
+            jobUrl: analysesTable.jobUrl,
+            score: analysesTable.score,
+            verdict: analysesTable.verdict,
+            status: analysesTable.status,
+            notes: analysesTable.notes,
+            appliedAt: analysesTable.appliedAt,
+            followUpAt: analysesTable.followUpAt,
+            interviewAt: analysesTable.interviewAt,
+            deadlineAt: analysesTable.deadlineAt,
+            resumeId: analysesTable.resumeId,
+            result: analysesTable.result,
+            createdAt: analysesTable.createdAt,
+            jobLen: sql<number>`length(${analysesTable.jobText})`,
+            cvLen: sql<number>`length(${analysesTable.cvText})`,
           })
-          .from(analyses)
-          .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
+          .from(analysesTable)
+          .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, id)))
           .limit(1),
         db
-          .select({ id: analyses.id })
-          .from(analyses)
-          .where(and(eq(analyses.userId, userId), ne(analyses.id, id)))
-          .orderBy(desc(analyses.createdAt))
+          .select({ id: analysesTable.id })
+          .from(analysesTable)
+          .where(and(eq(analysesTable.userId, userId), ne(analysesTable.id, id)))
+          .orderBy(desc(analysesTable.createdAt))
           .limit(1),
       ]);
       if (!row) return null;
@@ -884,9 +884,9 @@ export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspac
         .orderBy(desc(resumes.updatedAt)),
       db
         .select(analysisListColumns)
-        .from(analyses)
-        .where(eq(analyses.userId, userId))
-        .orderBy(desc(analyses.createdAt)),
+        .from(analysesTable)
+        .where(eq(analysesTable.userId, userId))
+        .orderBy(desc(analysesTable.createdAt)),
     ]);
 
     const items = resumeRows.map(toResume);
@@ -915,34 +915,34 @@ export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspac
       latest
         ? db
             .select({
-              id: analyses.id,
-              jobTitle: analyses.jobTitle,
-              company: analyses.company,
-              jobUrl: analyses.jobUrl,
-              score: analyses.score,
-              verdict: analyses.verdict,
-              status: analyses.status,
-              notes: analyses.notes,
-              appliedAt: analyses.appliedAt,
-              followUpAt: analyses.followUpAt,
-              interviewAt: analyses.interviewAt,
-              deadlineAt: analyses.deadlineAt,
-              resumeId: analyses.resumeId,
-              result: analyses.result,
-              createdAt: analyses.createdAt,
-              jobLen: sql<number>`length(${analyses.jobText})`,
-              cvLen: sql<number>`length(${analyses.cvText})`,
+              id: analysesTable.id,
+              jobTitle: analysesTable.jobTitle,
+              company: analysesTable.company,
+              jobUrl: analysesTable.jobUrl,
+              score: analysesTable.score,
+              verdict: analysesTable.verdict,
+              status: analysesTable.status,
+              notes: analysesTable.notes,
+              appliedAt: analysesTable.appliedAt,
+              followUpAt: analysesTable.followUpAt,
+              interviewAt: analysesTable.interviewAt,
+              deadlineAt: analysesTable.deadlineAt,
+              resumeId: analysesTable.resumeId,
+              result: analysesTable.result,
+              createdAt: analysesTable.createdAt,
+              jobLen: sql<number>`length(${analysesTable.jobText})`,
+              cvLen: sql<number>`length(${analysesTable.cvText})`,
             })
-            .from(analyses)
-            .where(and(eq(analyses.userId, userId), eq(analyses.id, latest.id)))
+            .from(analysesTable)
+            .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, latest.id)))
             .limit(1)
         : Promise.resolve([]),
       latest
         ? db
-            .select({ id: analyses.id })
-            .from(analyses)
-            .where(and(eq(analyses.userId, userId), ne(analyses.id, latest.id)))
-            .orderBy(desc(analyses.createdAt))
+            .select({ id: analysesTable.id })
+            .from(analysesTable)
+            .where(and(eq(analysesTable.userId, userId), ne(analysesTable.id, latest.id)))
+            .orderBy(desc(analysesTable.createdAt))
             .limit(1)
         : Promise.resolve([]),
     ]);
@@ -955,7 +955,7 @@ export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspac
     return getResumeWorkspace(userId);
   }
 
-  const analyses = snapshot.analysisRows.map(toSummary);
+  const analysisSummaries = snapshot.analysisRows.map(toSummary);
   const detail = snapshot.detailRows[0];
   return {
     profile: {
@@ -964,7 +964,7 @@ export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspac
       resumes: snapshot.items,
       onboarding: parseJobSearchProfile(snapshot.profile.onboarding),
     },
-    analyses,
+    analyses: analysisSummaries,
     revisions: snapshot.revisionRows.map((row) => ({
       id: row.id,
       resumeId: row.resumeId,
@@ -1269,7 +1269,7 @@ export async function saveAnalysis(
     await ensureProfile(userId, "You");
     const [row] = await withUserDb(userId, (db) =>
       db
-        .insert(analyses)
+        .insert(analysesTable)
         .values({
           userId,
           resumeId: analysis.resumeId,
@@ -1285,7 +1285,7 @@ export async function saveAnalysis(
           notes: analysis.notes ?? "",
           createdAt,
         })
-        .returning({ id: analyses.id }),
+        .returning({ id: analysesTable.id }),
     );
     return row.id;
   }
@@ -1335,7 +1335,7 @@ export async function updateAnalysisTracking(
   if (isDatabaseConfigured()) {
     await withUserDb(userId, (db) =>
       db
-        .update(analyses)
+        .update(analysesTable)
         .set({
           status: input.status,
           notes: input.notes,
@@ -1344,7 +1344,7 @@ export async function updateAnalysisTracking(
           interviewAt: input.interviewAt ? new Date(input.interviewAt) : null,
           deadlineAt: input.deadlineAt ? new Date(input.deadlineAt) : null,
         })
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
+        .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, id))),
     );
     return;
   }
@@ -1395,9 +1395,9 @@ export async function updateAnalysisCoverLetter(
   if (isDatabaseConfigured()) {
     await withUserDb(userId, (db) =>
       db
-        .update(analyses)
+        .update(analysesTable)
         .set({ result })
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id))),
+        .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, id))),
     );
     return;
   }
@@ -1417,9 +1417,9 @@ export async function deleteAnalysis(userId: string, id: string) {
   if (isDatabaseConfigured()) {
     const deleted = await withUserDb(userId, (db) =>
       db
-        .delete(analyses)
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
-        .returning({ id: analyses.id }),
+        .delete(analysesTable)
+        .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, id)))
+        .returning({ id: analysesTable.id }),
     );
     if (!deleted.length) throw new Error("That analysis is no longer available.");
     return;
@@ -1442,10 +1442,10 @@ export async function clearAnalysisSources(userId: string, id: string) {
   if (isDatabaseConfigured()) {
     const cleared = await withUserDb(userId, (db) =>
       db
-        .update(analyses)
+        .update(analysesTable)
         .set({ jobText: "", cvText: "" })
-        .where(and(eq(analyses.userId, userId), eq(analyses.id, id)))
-        .returning({ id: analyses.id }),
+        .where(and(eq(analysesTable.userId, userId), eq(analysesTable.id, id)))
+        .returning({ id: analysesTable.id }),
     );
     if (!cleared.length) throw new Error("That analysis is no longer available.");
     return;
@@ -1519,8 +1519,8 @@ export async function countAnalyses(userId: string) {
     const [row] = await withUserDb(userId, (db) =>
       db
         .select({ count: sql<number>`count(*)` })
-        .from(analyses)
-        .where(eq(analyses.userId, userId)),
+        .from(analysesTable)
+        .where(eq(analysesTable.userId, userId)),
     );
     return Number(row?.count ?? 0);
   }

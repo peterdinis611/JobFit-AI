@@ -10,14 +10,18 @@ import { sx, type XStyle } from "@/lib/sx"
 function Progress({
   className,
   xstyle,
+  indicatorXstyle,
   value,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root> & { xstyle?: XStyle }) {
+}: React.ComponentProps<typeof ProgressPrimitive.Root> & {
+  xstyle?: XStyle
+  indicatorXstyle?: XStyle
+}) {
   return (
     <ProgressPrimitive.Root data-slot="progress" {...sx(className, styles.root, xstyle)} {...props}>
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        {...stylex.props(styles.indicator)}
+        {...stylex.props(styles.indicator, indicatorXstyle)}
         ref={(node) => {
           node?.style.setProperty("transform", `translateX(-${100 - (value || 0)}%)`)
         }}

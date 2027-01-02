@@ -1,8 +1,11 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as stylex from "@stylexjs/stylex";
+import { useDebouncedValue } from "@tanstack/react-pacer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -32,6 +35,16 @@ export function ComparePicker({
 }) {
   const router = useRouter();
   const { dict } = useI18n();
+  const [query, setQuery] = useState("");
+  const [debouncedQuery] = useDebouncedValue(query, { wait: 180 });
+  const visible = useMemo(() => {
+    const needle = debouncedQuery.trim().toLowerCase();
+    if (!needle) return analyses;
+    return analyses.filter((item) => {
+      if (item.id === leftId || item.id === rightId) return true;
+      return `${item.jobTitle} ${item.company} ${item.headline}`.toLowerCase().includes(needle);
+    });
+  }, [analyses, debouncedQuery, leftId, rightId]);
 
   function go(nextLeft: string, nextRight: string) {
     const params = new URLSearchParams({ left: nextLeft, right: nextRight });
@@ -46,6 +59,17 @@ export function ComparePicker({
 
   return (
     <div {...stylex.props(styles.form)}>
+      <div {...stylex.props(styles.search)}>
+        <Label htmlFor="compare-search">{dict.extra.searchCompare}</Label>
+        <Input
+          id="compare-search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={dict.extra.searchCompare}
+          aria-label={dict.extra.searchCompareAria}
+          xstyle={styles.trigger}
+        />
+      </div>
       <div {...stylex.props(styles.field)}>
         <Label htmlFor="compare-left">{dict.extra.leftOpening}</Label>
         <Select value={leftId} onValueChange={(value) => go(value, rightId === value ? leftId : rightId)}>
@@ -53,7 +77,7 @@ export function ComparePicker({
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="start" xstyle={styles.content}>
-            {analyses.map((item) => (
+            {visible.map((item) => (
               <SelectItem key={item.id} value={item.id} disabled={item.id === rightId}>
                 {openingLabel(item, dict)}
               </SelectItem>
@@ -68,7 +92,7 @@ export function ComparePicker({
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="start" xstyle={styles.content}>
-            {analyses.map((item) => (
+            {visible.map((item) => (
               <SelectItem key={item.id} value={item.id} disabled={item.id === leftId}>
                 {openingLabel(item, dict)}
               </SelectItem>

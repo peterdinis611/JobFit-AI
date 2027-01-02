@@ -45,7 +45,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Table,
@@ -207,7 +206,12 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("score", {
           header: dict.extra.score,
           sortFn: "basic",
-          cell: ({ row }) => <ScoreMeter score={row.original.score} />,
+          cell: ({ row }) => (
+            <ScoreMeter
+              score={row.original.score}
+              className={`analyses-score ${stylex.props(styles.scoreMeter).className ?? ""}`}
+            />
+          ),
         }),
         helper.accessor("verdict", {
           header: dict.analyses.verdict,
@@ -219,12 +223,36 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
         helper.accessor("status", {
           header: dict.extra.status,
           filterFn: "equals",
-          cell: ({ getValue }) => statusCopy(dict, getValue()),
+          cell: ({ getValue }) => {
+            const value = getValue();
+            return (
+              <span
+                {...stylex.props(
+                  styles.statusPill,
+                  value === "applied" ? styles.statusApplied : null,
+                  value === "interview" ? styles.statusInterview : null,
+                  value === "rejected" ? styles.statusRejected : null,
+                )}
+              >
+                <span
+                  {...stylex.props(
+                    styles.statusDot,
+                    value === "applied" ? styles.dotApplied : null,
+                    value === "interview" ? styles.dotInterview : null,
+                    value === "rejected" ? styles.dotRejected : null,
+                  )}
+                />
+                {statusCopy(dict, value)}
+              </span>
+            );
+          },
         }),
         helper.accessor("createdAt", {
           header: dict.extra.when,
           sortFn: "datetime",
-          cell: ({ getValue }) => formatWhen(getValue(), locale),
+          cell: ({ getValue }) => (
+            <span {...stylex.props(styles.when)}>{formatWhen(getValue(), locale)}</span>
+          ),
         }),
         helper.display({
           id: "actions",
@@ -233,6 +261,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           cell: ({ row }) => (
             <DeleteAnalysisButton
               id={row.original.id}
+              quiet
               onDeleted={() => removeOptimistic(row.original.id)}
             />
           ),
@@ -353,8 +382,8 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
 
   return (
     <div {...stylex.props(styles.stack)} data-tour="analyses-main">
-      <div {...stylex.props(styles.filters)}>
-        <div {...stylex.props(styles.filters)} data-tour="analyses-filters">
+      <section {...stylex.props(styles.panel)}>
+        <div {...stylex.props(styles.toolbar)} data-tour="analyses-filters">
           <div {...stylex.props(styles.searchWrap)} data-tour="analyses-search">
             <Input
               ref={searchRef}
@@ -368,147 +397,161 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
               <HotkeyLabel hotkey="Mod+K" />
             </span>
           </div>
-          <ToggleGroup
-            type="single"
-            value={verdict}
-            onValueChange={(value) => {
-              if (value) setVerdict(value as typeof verdict);
-            }}
-            variant="outline"
-            xstyle={styles.wrap}
-          >
-            {verdictFilters.map((filter) => (
-              <ToggleGroupItem key={filter.id} value={filter.id} xstyle={styles.verdictItem}>
-                {filter.label}
-                <HotkeyLabel hotkey={filter.hotkey} />
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <div {...stylex.props(styles.filterRow)}>
+            <ToggleGroup
+              type="single"
+              value={verdict}
+              onValueChange={(value) => {
+                if (value) setVerdict(value as typeof verdict);
+              }}
+              variant="outline"
+              xstyle={styles.wrap}
+            >
+              {verdictFilters.map((filter) => (
+                <ToggleGroupItem key={filter.id} value={filter.id} xstyle={styles.verdictItem}>
+                  {filter.label}
+                  <HotkeyLabel hotkey={filter.hotkey} />
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <ToggleGroup
+              type="single"
+              value={status}
+              onValueChange={(value) => {
+                if (value) setStatus(value as typeof status);
+              }}
+              variant="outline"
+              size="sm"
+              xstyle={styles.wrap}
+            >
+              {statusFilters.map((filter) => (
+                <ToggleGroupItem key={filter.id} value={filter.id} xstyle={styles.statusItem}>
+                  {filter.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
         </div>
-        <Separator />
-        <ToggleGroup
-          type="single"
-          value={status}
-          onValueChange={(value) => {
-            if (value) setStatus(value as typeof status);
-          }}
-          variant="outline"
-          size="sm"
-          xstyle={styles.wrap}
-        >
-          {statusFilters.map((filter) => (
-            <ToggleGroupItem key={filter.id} value={filter.id} xstyle={styles.statusItem}>
-              {filter.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
 
-      {picked.length > 0 ? (
-        <div {...stylex.props(styles.picked)}>
-          <p {...stylex.props(styles.pickedCopy)}>
-            {picked.length === 1 ? dict.analyses.pickMore : dict.analyses.twoSelected}
-          </p>
-          <div {...stylex.props(styles.pickedActions)}>
-            <Button type="button" variant="outline" xstyle={styles.tall} onClick={() => setPicked([])}>
-              {dict.extra.clear}
-            </Button>
-            {picked.length === 2 ? (
-              <Button asChild xstyle={styles.tall}>
-                <Link
-                  href={`/analyses/compare?left=${picked[0]}&right=${picked[1]}`}
-                  prefetch={true}
-                >
+        {picked.length > 0 ? (
+          <div {...stylex.props(styles.picked)}>
+            <p {...stylex.props(styles.pickedCopy)}>
+              {picked.length === 1 ? dict.analyses.pickMore : dict.analyses.twoSelected}
+            </p>
+            <div {...stylex.props(styles.pickedActions)}>
+              <Button type="button" variant="outline" xstyle={styles.tall} onClick={() => setPicked([])}>
+                {dict.extra.clear}
+              </Button>
+              {picked.length === 2 ? (
+                <Button asChild xstyle={styles.tall}>
+                  <Link
+                    href={`/analyses/compare?left=${picked[0]}&right=${picked[1]}`}
+                    prefetch={true}
+                  >
+                    {dict.extra.compareSelected}
+                  </Link>
+                </Button>
+              ) : (
+                <Button type="button" xstyle={styles.tall} disabled>
                   {dict.extra.compareSelected}
-                </Link>
-              </Button>
-            ) : (
-              <Button type="button" xstyle={styles.tall} disabled>
-                {dict.extra.compareSelected}
-              </Button>
-            )}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {rows.length === 0 ? (
-        <Empty className="miss-empty miss-card" xstyle={styles.missBorder}>
-          <span className="miss-scan" aria-hidden />
-          <div className="miss-mark miss-rise" aria-hidden>
-            <span />
-            <span />
-            <span />
+        {rows.length === 0 ? (
+          <Empty className="miss-empty miss-card" xstyle={styles.missBorder}>
+            <span className="miss-scan" aria-hidden />
+            <div className="miss-mark miss-rise" aria-hidden>
+              <span />
+              <span />
+              <span />
+            </div>
+            <EmptyHeader>
+              <EmptyTitle className="miss-rise miss-rise-2">{dict.extra.nothingMatches}</EmptyTitle>
+              <EmptyDescription className="miss-rise miss-rise-3">
+                {activeFilters.length
+                  ? fill(dict.extra.activeFilters, { filters: activeFilters.join(" · ") })
+                  : dict.analyses.noMatch}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent className="miss-rise miss-rise-4">
+              <Button type="button" variant="outline" xstyle={styles.tall} onClick={clearFilters}>
+                {dict.extra.clearFilters}
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <div {...stylex.props(styles.tableShell, searching && styles.searching)}>
+            <Table xstyle={styles.table}>
+              <TableHeader>
+                {table.getHeaderGroups().map((group) => (
+                  <TableRow key={group.id}>
+                    {group.headers.map((header) => (
+                      <SortHeader
+                        key={header.id}
+                        label={
+                          header.isPlaceholder ? null : (
+                            <table.FlexRender header={header} />
+                          )
+                        }
+                        canSort={header.column.getCanSort()}
+                        sorted={header.column.getIsSorted()}
+                        onToggle={header.column.getToggleSortingHandler()}
+                        align={header.column.id === "score" ? "right" : "left"}
+                        xstyle={styles.head}
+                        buttonXstyle={styles.sortBtn}
+                      />
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    xstyle={[
+                      styles.rowHover,
+                      picked.includes(row.original.id) ? styles.rowPicked : null,
+                    ]}
+                  >
+                    {row.getAllCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className={cell.column.id === "score" ? "num" : undefined}
+                        xstyle={[
+                          styles.cell,
+                          cell.column.id === "score" ? styles.scoreCell : null,
+                        ]}
+                      >
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
-          <EmptyHeader>
-            <EmptyTitle className="miss-rise miss-rise-2">{dict.extra.nothingMatches}</EmptyTitle>
-            <EmptyDescription className="miss-rise miss-rise-3">
-              {activeFilters.length
-                ? fill(dict.extra.activeFilters, { filters: activeFilters.join(" · ") })
-                : dict.analyses.noMatch}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="miss-rise miss-rise-4">
-            <Button type="button" variant="outline" xstyle={styles.tall} onClick={clearFilters}>
-              {dict.extra.clearFilters}
-            </Button>
-          </EmptyContent>
-        </Empty>
-      ) : (
-        <div {...stylex.props(searching && styles.searching)}>
-          <Table>
-            <TableHeader>
-              {table.getHeaderGroups().map((group) => (
-                <TableRow key={group.id}>
-                  {group.headers.map((header) => (
-                    <SortHeader
-                      key={header.id}
-                      label={
-                        header.isPlaceholder ? null : (
-                          <table.FlexRender header={header} />
-                        )
-                      }
-                      canSort={header.column.getCanSort()}
-                      sorted={header.column.getIsSorted()}
-                      onToggle={header.column.getToggleSortingHandler()}
-                      align={header.column.id === "score" ? "right" : "left"}
-                    />
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={row.id} xstyle={styles.rowHover}>
-                  {row.getAllCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cell.column.id === "score" ? "num" : undefined}
-                      xstyle={cell.column.id === "score" ? styles.scoreCell : undefined}
-                    >
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+        )}
 
-      <TablePager
-        from={from}
-        to={to}
-        total={filteredCount}
-        extra={filteredCount !== items.length ? fill(dict.extra.savedCount, { count: items.length }) : undefined}
-        pageIndex={pageIndex}
-        pageCount={table.getPageCount()}
-        pageSize={pageSize}
-        canPrevious={table.getCanPreviousPage()}
-        canNext={table.getCanNextPage()}
-        onPrevious={() => table.previousPage()}
-        onNext={() => table.nextPage()}
-        onPageSize={(size) => table.setPageSize(size)}
-      />
+        <div {...stylex.props(styles.pager)}>
+          <TablePager
+            from={from}
+            to={to}
+            total={filteredCount}
+            extra={filteredCount !== items.length ? fill(dict.extra.savedCount, { count: items.length }) : undefined}
+            pageIndex={pageIndex}
+            pageCount={table.getPageCount()}
+            pageSize={pageSize}
+            canPrevious={table.getCanPreviousPage()}
+            canNext={table.getCanNextPage()}
+            onPrevious={() => table.previousPage()}
+            onNext={() => table.nextPage()}
+            onPageSize={(size) => table.setPageSize(size)}
+          />
+        </div>
+      </section>
     </div>
   );
 }

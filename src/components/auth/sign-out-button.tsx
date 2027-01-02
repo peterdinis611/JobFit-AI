@@ -14,9 +14,14 @@ function leaveForHome() {
   window.location.replace("/");
 }
 
-function signOutFormAction(copy: { signedOut: string; signOutFailed: string; timeout: string }) {
+function signOutFormAction(copy: {
+  signedOut: string;
+  signedOutDetail: string;
+  signOutFailed: string;
+  timeout: string;
+}) {
   return async function run() {
-    queueToast("success", copy.signedOut);
+    queueToast("success", copy.signedOut, copy.signedOutDetail);
     try {
       const result = await signOutAction();
       if (result?.serverError) {
@@ -47,6 +52,7 @@ export function SignOutButton({
   const guardedSignOut = guardFormAction(
     signOutFormAction({
       signedOut: dict.common.signedOut,
+      signedOutDetail: dict.toast.signedOutDetail,
       signOutFailed: dict.common.signOutFailed,
       timeout: dict.common.connectionTimeout,
     }),

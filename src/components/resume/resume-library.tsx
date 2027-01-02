@@ -1,14 +1,19 @@
 "use client";
 
-import { useActionState, useId, useMemo } from "react";
+import { useActionState, useEffect, useId, useMemo, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
+import { useDebouncedValue } from "@tanstack/react-pacer";
 import { ResumeRevisionDiffButton } from "@/components/resume/resume-revision-diff";
 import { TablePager } from "@/components/table/table-pager";
 import { toast } from "@/lib/toast";
 import {
+  columnFilteringFeature,
   createColumnHelper,
+  createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
   rowPaginationFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
@@ -17,6 +22,7 @@ import {
   sortFn_text,
   tableFeatures,
   useTable,
+  type FilterFn,
 } from "@tanstack/react-table";
 import {
   renameResumeAction,
@@ -46,10 +52,16 @@ import { styles } from "@/styles/components/resume/resume-library.stylex";
 const initialState: FormActionState = {};
 
 const features = tableFeatures({
+  columnFilteringFeature,
+  globalFilteringFeature,
   rowSortingFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+  },
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
     text: sortFn_text,
@@ -115,6 +127,28 @@ export function ResumeLibrary({
 }) {
   const { dict, locale } = useI18n();
   const labelId = useId();
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, searchDebouncer] = useDebouncedValue(
+    query,
+    { wait: 180 },
+    (state) => ({ isPending: state.isPending }),
+  );
+  const resumeSearch: FilterFn<typeof features, StoredResume> = (row, _columnId, filterValue) => {
+    const needle = String(filterValue ?? "")
+      .trim()
+      .toLowerCase();
+    if (!needle) return true;
+    return `${row.original.label} ${row.original.filename}`.toLowerCase().includes(needle);
+  };
+  const revisionSearch: FilterFn<typeof features, ResumeRevision> = (row, _columnId, filterValue) => {
+    const needle = String(filterValue ?? "")
+      .trim()
+      .toLowerCase();
+    if (!needle) return true;
+    return `${row.original.note} ${row.original.source} ${row.original.filename}`
+      .toLowerCase()
+      .includes(needle);
+  };
   const [, activate] = useActionState(guardFormAction(activateAction), initialState);
   const [, rename] = useActionState(guardFormAction(renameAction), initialState);
   const [, restore] = useActionState(guardFormAction(restoreAction), initialState);
@@ -230,6 +264,7 @@ export function ResumeLibrary({
     columns: resumeColumns,
     data: resumes,
     getRowId: (row) => row.id,
+    globalFilterFn: resumeSearch,
     initialState: {
       sorting: [{ id: "updatedAt", desc: true }],
       pagination: { pageIndex: 0, pageSize: 8 },
@@ -241,11 +276,20 @@ export function ResumeLibrary({
     columns: revisionColumns,
     data: revisions,
     getRowId: (row) => row.id,
+    globalFilterFn: revisionSearch,
     initialState: {
       sorting: [{ id: "createdAt", desc: true }],
       pagination: { pageIndex: 0, pageSize: 8 },
     },
   });
+
+  useEffect(() => {
+    resumeTable.setGlobalFilter(debouncedQuery);
+    revisionTable.setGlobalFilter(debouncedQuery);
+  }, [debouncedQuery, resumeTable, revisionTable]);
+
+  const searching = searchDebouncer.state.isPending || query !== debouncedQuery;
+  const revisionCount = revisionTable.getFilteredRowModel().rows.length;
 
   return (
     <div {...stylex.props(styles.stack)}>
@@ -256,7 +300,16 @@ export function ResumeLibrary({
             {dict.extra.libraryCopy}
           </p>
         </header>
-        <div {...stylex.props(styles.tablePad)}>
+        <div {...stylex.props(styles.searchPad)}>
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={dict.extra.searchVersions}
+            aria-label={dict.extra.searchVersionsAria}
+            xstyle={styles.input}
+          />
+        </div>
+        <div {...stylex.props(styles.tablePad, searching && styles.searching)}>
           <Table>
             <TableHeader>
               {resumeTable.getHeaderGroups().map((group) => (
@@ -329,7 +382,7 @@ export function ResumeLibrary({
           <p {...stylex.props(styles.empty)}>{dict.extra.noEarlier}</p>
         ) : (
           <>
-            <div {...stylex.props(styles.tablePad)}>
+            <div {...stylex.props(styles.tablePad, searching && styles.searching)}>
               <Table>
                 <TableHeader>
                   {revisionTable.getHeaderGroups().map((group) => (
@@ -385,7 +438,7 @@ export function ResumeLibrary({
                     (revisionTable.state.pagination.pageIndex + 1) *
                       revisionTable.state.pagination.pageSize,
                   )}
-                  total={revisions.length}
+                  total={revisionCount}
                   pageIndex={revisionTable.state.pagination.pageIndex}
                   pageCount={revisionTable.getPageCount()}
                   pageSize={revisionTable.state.pagination.pageSize}

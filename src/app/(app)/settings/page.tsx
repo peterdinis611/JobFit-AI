@@ -64,7 +64,7 @@ async function SettingsContent() {
         <h2 id="settings-language" {...stylex.props(styles.title)}>{dict.settings.language}</h2>
         <p {...stylex.props(styles.copy)}>{dict.settings.languageCopy}</p>
         <div {...stylex.props(styles.formWrap)}>
-          <LanguageSwitcher />
+          <LanguageSwitcher compact={false} />
         </div>
       </section>
       <section aria-labelledby="settings-search" {...stylex.props(styles.panel)}>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import * as stylex from "@stylexjs/stylex";
 import { ScoreStamp } from "@/components/analysis/score-stamp";
+import { TermTable } from "@/components/table/term-table";
 import { TextDiffView } from "@/components/diff/text-diff-view";
 import {
   Accordion,
@@ -10,7 +11,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -63,19 +63,13 @@ function KeywordColumn({
           {items.length} {items.length === 1 ? dict.extra.term : dict.extra.terms}
         </CardDescription>
       </CardHeader>
-      <CardContent xstyle={styles.wrapBadges}>
-        {items.length === 0 ? (
-          <p {...stylex.props(styles.emptyTerms)}>{empty}</p>
-        ) : (
-          items.map((item) => (
-            <Badge
-              key={item}
-              variant={tone === "shared" ? "secondary" : tone === "left" ? "outline" : "default"}
-            >
-              {item}
-            </Badge>
-          ))
-        )}
+      <CardContent>
+        <TermTable
+          items={items}
+          empty={empty}
+          caption={title}
+          tone={tone === "shared" ? undefined : tone === "left" ? "missing" : "present"}
+        />
       </CardContent>
     </Card>
   );

@@ -26,11 +26,26 @@ export const styles = stylex.create({
   },
   triggerDefault: { height: "2rem" },
   triggerSm: { height: "1.75rem" },
+  value: {
+    display: "inline-flex",
+    minWidth: 0,
+    alignItems: "center",
+    gap: "0.5rem",
+  },
   icon: {
     pointerEvents: "none",
+    display: "inline-flex",
     width: "1rem",
     height: "1rem",
+    alignItems: "center",
+    justifyContent: "center",
     color: color.mutedForeground,
+    transitionProperty: "transform",
+    transitionDuration: "180ms",
+    transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+    "@media (prefers-reduced-motion: reduce)": {
+      transitionDuration: "0ms",
+    },
   },
   content: {
     position: "relative",
@@ -67,6 +82,13 @@ export const styles = stylex.create({
     ":focus": {
       backgroundColor: color.accent,
       color: color.accentForeground,
+    },
+    ":is([data-highlighted])": {
+      backgroundColor: color.accent,
+      color: color.accentForeground,
+    },
+    ":is([data-state='checked'])": {
+      backgroundColor: "color-mix(in srgb, var(--primary) 10%, var(--paper-2))",
     },
   },
   itemIndicator: {

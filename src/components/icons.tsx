@@ -16,6 +16,7 @@ export {
   FileText,
   FileUser,
   GripVertical,
+  Info,
   Kanban,
   Keyboard,
   LayoutDashboard,

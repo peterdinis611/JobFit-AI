@@ -1,14 +1,7 @@
-import type { CSSProperties } from "react";
 import { Progress } from "@/components/ui/progress";
 import { scoreVerdict } from "@/lib/match/score";
 import { sx } from "@/lib/sx";
 import { styles } from "@/styles/components/analysis/score-meter.stylex";
-
-const fill = {
-  fit: "var(--fit)",
-  partial: "var(--partial)",
-  miss: "var(--destructive)",
-} as const;
 
 export function ScoreMeter({
   score,
@@ -29,7 +22,13 @@ export function ScoreMeter({
         value={score}
         aria-label={label ?? `Score ${score}`}
         xstyle={styles.bar}
-        style={{ "--primary": fill[verdict] } as CSSProperties}
+        indicatorXstyle={
+          verdict === "fit"
+            ? styles.barFit
+            : verdict === "partial"
+              ? styles.barPartial
+              : styles.barMiss
+        }
       />
     </div>
   );

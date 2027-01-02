@@ -35,6 +35,13 @@ export const styles = stylex.create({
     paddingInline: "0.5rem",
     paddingBlock: "0.25rem",
   },
+  searchPad: {
+    paddingInline: "1.25rem",
+    paddingTop: "0.85rem",
+  },
+  searching: {
+    opacity: 0.72,
+  },
   name: {
     fontWeight: 500,
   },

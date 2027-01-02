@@ -29,10 +29,12 @@ export function DeleteAnalysisButton({
   id,
   redirectTo,
   onDeleted,
+  quiet = false,
 }: {
   id: string;
   redirectTo?: string;
   onDeleted?: () => void;
+  quiet?: boolean;
 }) {
   const router = useRouter();
   const { dict } = useI18n();
@@ -56,7 +58,11 @@ export function DeleteAnalysisButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="destructive" xstyle={styles.tall}>
+        <Button
+          type="button"
+          variant={quiet ? "ghost" : "destructive"}
+          xstyle={quiet ? styles.quiet : styles.tall}
+        >
           {dict.common.delete}
         </Button>
       </AlertDialogTrigger>
