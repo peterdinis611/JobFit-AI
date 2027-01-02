@@ -10,6 +10,7 @@ describe("security headers", () => {
     assert.match(csp, /object-src 'none'/);
     assert.match(csp, /form-action 'self'/);
     assert.equal(csp.includes("'unsafe-inline'"), false);
+    assert.match(csp, /connect-src 'self' blob:/);
   });
 
   it("uses a nonce for scripts when one is provided", () => {
