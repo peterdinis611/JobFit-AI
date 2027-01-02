@@ -9,75 +9,9 @@ import { Progress } from "@/components/ui/progress";
 import { fill } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Dictionary } from "@/lib/i18n/dictionary";
-import { color } from "@/styles/tokens.stylex";
-import { layout } from "@/styles/layout";
+import { layout } from "@/styles/layout.stylex";
 import { sx } from "@/lib/sx";
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "0.5rem",
-  },
-  wrap: {
-    position: "relative",
-  },
-  fieldSurface: {
-    paddingRight: "2.75rem",
-    backgroundColor: {
-      default: color.card,
-      [stylex.when.ancestor(":is(.dark)")]:
-        "color-mix(in srgb, var(--input) 30%, transparent)",
-    },
-  },
-  toggle: {
-    position: "absolute",
-    top: "50%",
-    right: "0.375rem",
-    transform: "translateY(-50%)",
-  },
-  meterHead: {
-    display: "flex",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    gap: "0.75rem",
-  },
-  meterHint: {
-    fontSize: "0.75rem",
-    color: color.mutedForeground,
-  },
-  score: {
-    fontSize: "0.875rem",
-    letterSpacing: "-0.04em",
-    color: color.foreground,
-  },
-  scoreUnit: {
-    marginLeft: "0.25rem",
-    fontSize: 11,
-    textTransform: "uppercase",
-    letterSpacing: "0.14em",
-    color: color.mutedForeground,
-  },
-  checks: {
-    display: "grid",
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-    columnGap: "0.75rem",
-    rowGap: "0.375rem",
-  },
-  check: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.375rem",
-    fontSize: "0.75rem",
-    color: {
-      default: color.mutedForeground,
-      ':is([data-passed="true"])': color.foreground,
-    },
-  },
-  checkIcon: {
-    width: "0.75rem",
-    height: "0.75rem",
-  },
-});
+import { styles } from "@/styles/components/auth/password-field.stylex";
 
 const checks = [
   { id: "length", test: (value: string) => value.length >= 8 },

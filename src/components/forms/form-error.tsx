@@ -1,6 +1,5 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
 import { retryWaitLabel, useRetryWait } from "@/components/app/retry-wait";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,17 +10,7 @@ import { localizeMessage } from "@/lib/i18n/messages";
 import { useI18n } from "@/lib/i18n/provider";
 import { MATCH_TIMEOUT_MESSAGE } from "@/lib/match/timeout";
 import { parseRateLimitWait } from "@/lib/rate-limit-copy";
-
-const styles = stylex.create({
-  description: {
-    display: "grid",
-    gap: "0.75rem",
-  },
-  retry: {
-    height: "2.25rem",
-    width: "fit-content",
-  },
-});
+import { styles } from "@/styles/components/forms/form-error.stylex";
 
 export function FormError({
   result,

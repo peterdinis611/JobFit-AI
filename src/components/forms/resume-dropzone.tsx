@@ -25,22 +25,7 @@ import {
   validatePdfFile,
   type NativePdfDropItem,
 } from "@/lib/resume/pdf-file";
-
-const styles = stylex.create({
-  root: {
-    display: "grid",
-    gap: "0.75rem",
-  },
-  actions: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: "0.5rem",
-  },
-  action: {
-    height: "2.25rem",
-  },
-});
+import { styles } from "@/styles/components/forms/resume-dropzone.stylex";
 
 function attachFile(input: HTMLInputElement | null, next: File | null) {
   if (!input) return;

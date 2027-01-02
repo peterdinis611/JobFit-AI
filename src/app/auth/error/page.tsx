@@ -5,27 +5,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
-import { color, radius } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  underline: {
-    textDecoration: "underline",
-    textUnderlineOffset: 4,
-  },
-  action: {
-    display: "inline-flex",
-    height: "2.75rem",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.xl,
-    backgroundColor: color.primary,
-    paddingInline: "1rem",
-    fontSize: "0.875rem",
-    fontWeight: 500,
-    color: color.primaryForeground,
-    textDecoration: "none",
-  },
-});
+import { styles } from "@/styles/app/auth/error/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();

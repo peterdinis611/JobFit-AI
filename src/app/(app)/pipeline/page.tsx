@@ -15,6 +15,7 @@ import { requireUser } from "@/lib/auth";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { localizedRoute } from "@/lib/i18n/labels";
 import { weekQueue } from "@/lib/week-queue";
+import { styles } from "@/styles/app/(app)/pipeline/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();
@@ -23,16 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: dict.nav.pipelineDescription,
   });
 }
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "1.5rem",
-  },
-  btnH10: {
-    height: "2.5rem",
-  },
-});
 
 export default function PipelinePage() {
   return (

@@ -1,25 +1,10 @@
 "use client"
 
 import { Loader2Icon } from "@/components/icons"
-import * as stylex from "@stylexjs/stylex"
 import { useI18n } from "@/lib/i18n/provider"
 import { sx, type XStyle } from "@/lib/sx"
 
-const spin = stylex.keyframes({
-  to: { transform: "rotate(360deg)" },
-})
-
-const styles = stylex.create({
-  spinner: {
-    width: "1rem",
-    height: "1rem",
-    animationName: spin,
-    animationDuration: "1s",
-    animationTimingFunction: "linear",
-    animationIterationCount: "infinite",
-  },
-})
-
+import { styles } from "@/styles/components/ui/spinner.stylex";
 function Spinner({
   className,
   xstyle,

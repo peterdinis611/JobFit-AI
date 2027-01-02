@@ -27,33 +27,7 @@ import {
 } from "@/components/ui/table";
 import type { AnalysisSummary } from "@/lib/workspace";
 import { useI18n } from "@/lib/i18n/provider";
-import { color } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  opening: {
-    display: "grid",
-    gap: "0.25rem",
-  },
-  link: {
-    textUnderlineOffset: 4,
-    textDecoration: {
-      default: "none",
-      ":hover": "underline",
-    },
-  },
-  posting: {
-    fontSize: "0.75rem",
-    color: color.mutedForeground,
-    textUnderlineOffset: 4,
-    textDecoration: {
-      default: "none",
-      ":hover": "underline",
-    },
-  },
-  scoreCell: {
-    textAlign: "right",
-  },
-});
+import { styles } from "@/styles/components/analysis/recent-analyses-table.stylex";
 
 const features = tableFeatures({
   rowSortingFeature,

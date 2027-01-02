@@ -5,15 +5,7 @@ import * as stylex from "@stylexjs/stylex";
 import { verdictCopy } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Verdict } from "@/lib/match/score";
-
-const styles = stylex.create({
-  label: {
-    fontSize: 12,
-    textTransform: "uppercase",
-    letterSpacing: "0.16em",
-    opacity: 0.8,
-  },
-});
+import { styles } from "@/styles/components/analysis/score-stamp.stylex";
 
 export function ScoreStamp({
   score,

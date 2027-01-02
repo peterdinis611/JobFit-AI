@@ -2,25 +2,9 @@
 
 import * as React from "react"
 import { Separator as SeparatorPrimitive } from "radix-ui"
-import * as stylex from "@stylexjs/stylex"
-import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"
 
-const styles = stylex.create({
-  base: {
-    flexShrink: 0,
-    backgroundColor: color.border,
-  },
-  horizontal: {
-    height: 1,
-    width: "100%",
-  },
-  vertical: {
-    width: 1,
-    alignSelf: "stretch",
-  },
-})
-
+import { styles } from "@/styles/components/ui/separator.stylex";
 function Separator({
   className,
   xstyle,

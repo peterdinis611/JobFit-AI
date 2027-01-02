@@ -1,17 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { retryWaitLabel, useRetryWait } from "@/components/app/retry-wait";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/provider";
-
-const styles = stylex.create({
-  button: {
-    height: "2.75rem",
-  },
-});
+import { styles } from "@/styles/components/app/reload-button.stylex";
 
 export function ReloadButton({
   label,

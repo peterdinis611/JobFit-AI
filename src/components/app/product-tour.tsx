@@ -33,36 +33,7 @@ import { applyTourCopy } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import * as stylex from "@stylexjs/stylex";
-import { color, radius } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  tourButton: {
-    height: "2.25rem",
-    gap: "0.5rem",
-    paddingInline: "0.5rem",
-    color: color.mutedForeground,
-  },
-  tourLabel: {
-    display: {
-      default: "none",
-      "@media (min-width: 640px)": "inline",
-    },
-  },
-  landingTour: {
-    height: "2.75rem",
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: color.border,
-    backgroundColor: color.card,
-    paddingInline: "0.75rem",
-    color: color.foreground,
-  },
-  onboardingTour: {
-    height: "2.5rem",
-    paddingInline: "0.75rem",
-  },
-});
+import { styles } from "@/styles/components/app/product-tour.stylex";
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;

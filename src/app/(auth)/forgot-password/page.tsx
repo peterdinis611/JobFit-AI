@@ -5,13 +5,7 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/password-reset-forms";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
-
-const styles = stylex.create({
-  underline: {
-    textDecoration: "underline",
-    textUnderlineOffset: 4,
-  },
-});
+import { styles } from "@/styles/app/(auth)/forgot-password/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();

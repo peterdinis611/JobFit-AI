@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Dictionary } from "@/lib/i18n/dictionary";
+import { styles } from "@/styles/components/eve/eve-coach.stylex";
 
 function prompts(dict: Dictionary) {
   return [
@@ -22,23 +23,6 @@ type EveCoachProps = {
   hasResume: boolean;
   hasAnalysis: boolean;
 };
-
-const styles = stylex.create({
-  srOnly: {
-    position: "absolute",
-    width: 1,
-    height: 1,
-    padding: 0,
-    margin: -1,
-    overflow: "hidden",
-    clip: "rect(0, 0, 0, 0)",
-    whiteSpace: "nowrap",
-    borderWidth: 0,
-  },
-  btnH10: {
-    height: "2.5rem",
-  },
-});
 
 function messageText(message: EveMessage) {
   return message.parts

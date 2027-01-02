@@ -12,13 +12,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { useI18n } from "@/lib/i18n/provider";
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "1.5rem",
-  },
-});
+import { styles } from "@/styles/app/(app)/analyses/[id]/loading.stylex";
 
 export default function AnalysisDetailLoading() {
   const { dict } = useI18n();

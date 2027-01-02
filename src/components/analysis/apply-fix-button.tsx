@@ -19,32 +19,7 @@ import { guardFormAction } from "@/lib/form/guard-action";
 import { localizeMessage } from "@/lib/i18n/messages";
 import { currentDictionary, useI18n } from "@/lib/i18n/provider";
 import { toast } from "@/lib/toast";
-
-const styles = stylex.create({
-  previewBtn: {
-    height: "2.25rem",
-  },
-  dialog: {
-    maxHeight: "90vh",
-    overflow: "hidden",
-    maxWidth: {
-      default: "calc(100% - 2rem)",
-      "@media (min-width: 640px)": "64rem",
-    },
-  },
-  checkRow: {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: "0.5rem",
-    fontSize: "0.875rem",
-  },
-  check: {
-    marginTop: "0.25rem",
-  },
-  submit: {
-    height: "2.5rem",
-  },
-});
+import { styles } from "@/styles/components/analysis/apply-fix-button.stylex";
 
 const initialState: FormActionState = {};
 

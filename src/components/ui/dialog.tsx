@@ -4,93 +4,10 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import { XIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
-import { color, radius } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"
-import { Button } from "@/components/ui/button"
 
-const styles = stylex.create({
-  overlay: {
-    position: "fixed",
-    inset: 0,
-    isolation: "isolate",
-    zIndex: 50,
-    backgroundColor: "rgb(0 0 0 / 0.1)",
-    backdropFilter: "blur(4px)",
-  },
-  content: {
-    position: "fixed",
-    top: "50%",
-    left: "50%",
-    zIndex: 50,
-    display: "grid",
-    width: "100%",
-    maxWidth: {
-      default: "calc(100% - 2rem)",
-      "@media (min-width: 640px)": "24rem",
-    },
-    transform: "translate(-50%, -50%)",
-    gap: "1rem",
-    borderRadius: radius.xl,
-    backgroundColor: color.popover,
-    padding: "1rem",
-    fontSize: "0.875rem",
-    color: color.popoverForeground,
-    boxShadow: "0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent)",
-    outline: "none",
-  },
-  close: {
-    position: "absolute",
-    top: "0.5rem",
-    right: "0.5rem",
-  },
-  header: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
-  },
-  footer: {
-    marginInline: "-1rem",
-    marginBottom: "-1rem",
-    display: "flex",
-    flexDirection: {
-      default: "column-reverse",
-      "@media (min-width: 640px)": "row",
-    },
-    justifyContent: {
-      default: null,
-      "@media (min-width: 640px)": "flex-end",
-    },
-    gap: "0.5rem",
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.border,
-    backgroundColor: "color-mix(in srgb, var(--muted) 50%, transparent)",
-    padding: "1rem",
-  },
-  title: {
-    fontFamily: "var(--font-heading)",
-    fontSize: "1rem",
-    lineHeight: 1,
-    fontWeight: 500,
-  },
-  description: {
-    fontSize: "0.875rem",
-    color: color.mutedForeground,
-  },
-  srOnly: {
-    position: "absolute",
-    width: 1,
-    height: 1,
-    padding: 0,
-    margin: -1,
-    overflow: "hidden",
-    clip: "rect(0, 0, 0, 0)",
-    whiteSpace: "nowrap",
-    borderWidth: 0,
-  },
-})
+import { styles } from "@/styles/components/ui/dialog.stylex";
+import { Button } from "@/components/ui/button"
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />

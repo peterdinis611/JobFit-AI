@@ -8,16 +8,7 @@ import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
 import * as stylex from "@stylexjs/stylex";
-
-const styles = stylex.create({
-  toggle: {
-    position: "relative",
-    overflow: "hidden",
-  },
-  icon: {
-    display: "inline-flex",
-  },
-});
+import { styles } from "@/styles/components/theme/theme-toggle.stylex";
 
 function useMounted() {
   return useSyncExternalStore(

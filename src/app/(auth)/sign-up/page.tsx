@@ -8,13 +8,7 @@ import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { publicPageMetadata, signUpJsonLd } from "@/lib/seo";
-
-const styles = stylex.create({
-  underline: {
-    textDecoration: "underline",
-    textUnderlineOffset: 4,
-  },
-});
+import { styles } from "@/styles/app/(auth)/sign-up/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict, locale } = await getRequestI18n();

@@ -2,27 +2,10 @@
 
 import * as React from "react"
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
-import * as stylex from "@stylexjs/stylex"
 import { sx, type XStyle } from "@/lib/sx"
-import { Toggle, type ToggleSize, type ToggleVariant } from "@/components/ui/toggle"
 
-const styles = stylex.create({
-  group: {
-    display: "flex",
-    width: "fit-content",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: "0.25rem",
-    borderRadius: "0.5rem",
-  },
-  vertical: {
-    flexDirection: "column",
-    alignItems: "stretch",
-  },
-  item: {
-    flexShrink: 0,
-  },
-})
+import { styles } from "@/styles/components/ui/toggle-group.stylex";
+import { Toggle, type ToggleSize, type ToggleVariant } from "@/components/ui/toggle"
 
 const ToggleGroupContext = React.createContext<{
   size?: ToggleSize

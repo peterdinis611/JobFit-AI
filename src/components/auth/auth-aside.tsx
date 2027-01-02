@@ -1,18 +1,9 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
-
-const styles = stylex.create({
-  aside: {
-    display: {
-      default: "none",
-      "@media (min-width: 1024px)": "flex",
-    },
-  },
-});
+import { styles } from "@/styles/components/auth/auth-aside.stylex";
 
 export function AuthAside() {
   const { dict } = useI18n();

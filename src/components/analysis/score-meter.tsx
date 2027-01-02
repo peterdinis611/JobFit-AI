@@ -1,22 +1,8 @@
 import type { CSSProperties } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Progress } from "@/components/ui/progress";
 import { scoreVerdict } from "@/lib/match/score";
 import { sx } from "@/lib/sx";
-
-const styles = stylex.create({
-  wrap: {
-    display: "grid",
-    gap: "0.25rem",
-  },
-  value: {
-    textAlign: "right",
-    fontSize: "0.875rem",
-  },
-  bar: {
-    height: "0.25rem",
-  },
-});
+import { styles } from "@/styles/components/analysis/score-meter.stylex";
 
 const fill = {
   fit: "var(--fit)",

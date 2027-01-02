@@ -1,29 +1,10 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
 import { Badge } from "@/components/ui/badge";
 import { verdictCopy } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Verdict } from "@/lib/match/score";
-import { color } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  fit: {
-    borderColor: "transparent",
-    backgroundColor: "color-mix(in srgb, var(--fit) 16%, var(--card))",
-    color: color.fit,
-  },
-  partial: {
-    borderColor: "transparent",
-    backgroundColor: "color-mix(in srgb, var(--partial) 16%, var(--card))",
-    color: color.partial,
-  },
-  miss: {
-    borderColor: "transparent",
-    backgroundColor: "color-mix(in srgb, var(--destructive) 14%, var(--card))",
-    color: color.destructive,
-  },
-});
+import { styles } from "@/styles/components/analysis/verdict-badge.stylex";
 
 const tones = {
   fit: styles.fit,

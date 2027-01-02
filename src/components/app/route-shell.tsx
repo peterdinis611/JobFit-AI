@@ -24,21 +24,7 @@ import { Button } from "@/components/ui/button";
 import { appRouteFor, type AppNavHref } from "@/lib/app-routes";
 import { localizedRoute } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "1.5rem",
-  },
-  action: {
-    height: "2.5rem",
-  },
-  actions: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "0.5rem",
-  },
-});
+import { styles } from "@/styles/components/app/route-shell.stylex";
 
 export function RouteShell({ href }: { href: AppNavHref | string }) {
   const { dict } = useI18n();

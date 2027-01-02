@@ -1,0 +1,103 @@
+import * as stylex from "@stylexjs/stylex";
+import { color, radius } from "@/styles/tokens.stylex";
+
+export const styles = stylex.create({
+  page: {
+    display: "grid",
+    minHeight: "100svh",
+    placeItems: "center",
+    backgroundColor: color.background,
+    paddingInline: "1rem",
+    paddingBlock: "2.5rem",
+  },
+  card: {
+    display: "grid",
+    width: "100%",
+    maxWidth: "42rem",
+    gap: "1.5rem",
+    borderRadius: radius.xxl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    backgroundColor: color.card,
+    padding: {
+      default: "1.5rem",
+      "@media (min-width: 768px)": "2rem",
+    },
+  },
+  kicker: {
+    marginTop: "2rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  title: {
+    marginTop: "0.5rem",
+    fontSize: "1.875rem",
+    fontWeight: 600,
+    letterSpacing: "-0.04em",
+  },
+  lead: {
+    marginTop: "0.75rem",
+    maxWidth: "36rem",
+    fontSize: "0.875rem",
+    lineHeight: 1.625,
+    color: color.mutedForeground,
+  },
+  list: {
+    display: "grid",
+    gap: "0.75rem",
+  },
+  item: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    paddingInline: "1rem",
+    paddingBlock: "0.75rem",
+  },
+  itemTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+  },
+  method: {
+    color: color.primary,
+  },
+  itemDetail: {
+    marginTop: "0.25rem",
+    fontSize: "0.875rem",
+    color: color.mutedForeground,
+  },
+  actions: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "0.75rem",
+  },
+  primaryLink: {
+    display: "inline-flex",
+    height: "2.75rem",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.xl,
+    backgroundColor: color.primary,
+    paddingInline: "1rem",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    color: color.primaryForeground,
+    textDecoration: "none",
+  },
+  outlineLink: {
+    display: "inline-flex",
+    height: "2.75rem",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: color.border,
+    paddingInline: "1rem",
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    textDecoration: "none",
+    color: color.foreground,
+  },
+});

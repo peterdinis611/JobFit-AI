@@ -12,6 +12,7 @@ import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { localizedRoute } from "@/lib/i18n/labels";
+import { styles } from "@/styles/app/(app)/analyses/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();
@@ -20,21 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: dict.nav.analysesDescription,
   });
 }
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "1.5rem",
-  },
-  actions: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "0.5rem",
-  },
-  btnH10: {
-    height: "2.5rem",
-  },
-});
 
 export default function AnalysesPage() {
   return (

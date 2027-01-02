@@ -2,26 +2,12 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { StatusWait } from "@/components/app/retry-wait";
 import { fill } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
-
-const styles = stylex.create({
-  screen: {
-    display: "grid",
-    minHeight: "100svh",
-    placeItems: "center",
-    paddingInline: "1rem",
-    paddingBlock: "2.5rem",
-  },
-  panel: {
-    width: "100%",
-    maxWidth: "36rem",
-  },
-});
+import { styles } from "@/styles/components/app/status-screen.stylex";
 
 export function StatusScreen({
   code,

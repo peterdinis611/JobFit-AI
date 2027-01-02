@@ -1,18 +1,9 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
 import { Check } from "@/components/icons";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/provider";
-import { color } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  spinner: {
-    width: "1rem",
-    height: "1rem",
-    color: color.primary,
-  },
-});
+import { styles } from "@/styles/components/forms/match-progress.stylex";
 
 export type MatchProgressStage = "resume" | "compare" | "save";
 

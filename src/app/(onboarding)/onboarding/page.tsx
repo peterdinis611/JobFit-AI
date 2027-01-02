@@ -1,4 +1,3 @@
-import * as stylex from "@stylexjs/stylex";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -14,6 +13,7 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { requireUser } from "@/lib/auth";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { getProfile } from "@/server/db/queries";
+import { styles } from "@/styles/app/(onboarding)/onboarding/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();
@@ -26,13 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
-
-const styles = stylex.create({
-  signOut: {
-    height: "2.5rem",
-    paddingInline: "0.75rem",
-  },
-});
 
 export default function OnboardingPage() {
   return (

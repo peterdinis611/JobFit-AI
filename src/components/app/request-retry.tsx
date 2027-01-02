@@ -1,15 +1,9 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/provider";
-
-const styles = stylex.create({
-  button: {
-    height: "2.75rem",
-  },
-});
+import { styles } from "@/styles/components/app/request-retry.stylex";
 
 export function RequestRetry({
   title,

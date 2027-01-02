@@ -6,18 +6,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/auth-form";
 import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
-import { color } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  underline: {
-    textDecoration: "underline",
-    textUnderlineOffset: 4,
-  },
-  forgot: {
-    fontSize: "0.875rem",
-    color: color.mutedForeground,
-  },
-});
+import { styles } from "@/styles/app/(auth)/sign-in/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();

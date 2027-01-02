@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { homeJsonLd, publicPageMetadata } from "@/lib/seo";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
+import { styles } from "@/styles/app/(marketing)/page.stylex";
 
 export async function generateMetadata() {
   const { dict, locale } = await getRequestI18n();
@@ -28,12 +29,6 @@ async function HomeJsonLd() {
   const { locale } = await getRequestI18n();
   return <JsonLd data={homeJsonLd(locale)} />;
 }
-
-const styles = stylex.create({
-  outlineNone: {
-    outline: "none",
-  },
-});
 
 export default function HomePage() {
   return (

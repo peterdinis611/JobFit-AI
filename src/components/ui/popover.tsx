@@ -2,35 +2,9 @@
 
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "radix-ui"
-import * as stylex from "@stylexjs/stylex"
-import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"
 
-const styles = stylex.create({
-  content: {
-    zIndex: 50,
-    display: "flex",
-    width: "18rem",
-    flexDirection: "column",
-    gap: "0.625rem",
-    borderRadius: "0.5rem",
-    backgroundColor: color.popover,
-    padding: "0.625rem",
-    fontSize: "0.875rem",
-    color: color.popoverForeground,
-    boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
-    outline: "none",
-  },
-  header: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.125rem",
-    fontSize: "0.875rem",
-  },
-  title: { fontWeight: 500 },
-  description: { color: color.mutedForeground },
-})
-
+import { styles } from "@/styles/components/ui/popover.stylex";
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }

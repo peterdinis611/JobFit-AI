@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import * as stylex from "@stylexjs/stylex";
 import {
   Select,
   SelectContent,
@@ -9,21 +8,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { color, radius } from "@/styles/tokens.stylex";
-import { layout } from "@/styles/layout";
+import { layout } from "@/styles/layout.stylex";
 import { type XStyle } from "@/lib/sx";
-
-const styles = stylex.create({
-  trigger: {
-    height: "2.75rem",
-    width: "100%",
-    borderRadius: radius.xl,
-    backgroundColor: color.card,
-  },
-  content: {
-    width: "var(--radix-select-trigger-width)",
-  },
-});
+import { styles } from "@/styles/components/forms/form-select.stylex";
 
 export function FormSelect({
   id,

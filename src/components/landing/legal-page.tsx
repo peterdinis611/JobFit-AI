@@ -1,4 +1,3 @@
-import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { LandingSkip } from "@/components/landing/landing-home-copy";
@@ -8,12 +7,7 @@ import {
 } from "@/components/landing/landing-session";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { sx } from "@/lib/sx";
-
-const styles = stylex.create({
-  outlineNone: {
-    outline: "none",
-  },
-});
+import { styles } from "@/styles/components/landing/legal-page.stylex";
 
 export function LegalPage({
   kicker,

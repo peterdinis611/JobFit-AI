@@ -12,7 +12,7 @@ import { getAnalysis, listAnalyses } from "@/server/db/queries";
 import { CompareFallback } from "@/components/app/page-fallback";
 import { requireUser } from "@/lib/auth";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
-import { color, radius } from "@/styles/tokens.stylex";
+import { styles } from "@/styles/app/(app)/analyses/compare/page.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();
@@ -21,39 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: dict.nav.compareDescription,
   });
 }
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "1.5rem",
-  },
-  btnH10: {
-    height: "2.5rem",
-  },
-  empty: {
-    borderRadius: radius.xxl,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: color.border,
-    paddingInline: "1.25rem",
-    paddingBlock: "2.5rem",
-    textAlign: "center",
-  },
-  medium: {
-    fontWeight: 500,
-  },
-  emptyCopy: {
-    marginInline: "auto",
-    marginTop: "0.5rem",
-    maxWidth: "28rem",
-    fontSize: "0.875rem",
-    color: color.mutedForeground,
-  },
-  emptyCta: {
-    marginTop: "1.25rem",
-    height: "2.5rem",
-  },
-});
 
 export default function CompareAnalysesPage({
   searchParams,

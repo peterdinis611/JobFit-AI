@@ -4,106 +4,10 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 import { XIcon } from "@/components/icons"
 import * as stylex from "@stylexjs/stylex"
-import { color } from "@/styles/tokens.stylex"
 import { sx, type XStyle } from "@/lib/sx"
-import { Button } from "@/components/ui/button"
 
-const styles = stylex.create({
-  overlay: {
-    position: "fixed",
-    inset: 0,
-    zIndex: 50,
-    backgroundColor: "rgb(0 0 0 / 0.1)",
-  },
-  content: {
-    position: "fixed",
-    zIndex: 50,
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-    backgroundColor: color.popover,
-    fontSize: "0.875rem",
-    color: color.popoverForeground,
-    boxShadow: "0 10px 30px rgb(0 0 0 / 0.12)",
-    transitionProperty: "transform, opacity",
-    transitionDuration: "200ms",
-  },
-  right: {
-    insetBlock: 0,
-    right: 0,
-    height: "100%",
-    width: "75%",
-    maxWidth: { default: null, "@media (min-width: 640px)": "24rem" },
-    borderLeftWidth: 1,
-    borderLeftStyle: "solid",
-    borderLeftColor: color.border,
-  },
-  left: {
-    insetBlock: 0,
-    left: 0,
-    height: "100%",
-    width: "75%",
-    maxWidth: { default: null, "@media (min-width: 640px)": "24rem" },
-    borderRightWidth: 1,
-    borderRightStyle: "solid",
-    borderRightColor: color.border,
-  },
-  top: {
-    insetInline: 0,
-    top: 0,
-    height: "auto",
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: color.border,
-  },
-  bottom: {
-    insetInline: 0,
-    bottom: 0,
-    height: "auto",
-    borderTopWidth: 1,
-    borderTopStyle: "solid",
-    borderTopColor: color.border,
-  },
-  close: {
-    position: "absolute",
-    top: "0.75rem",
-    right: "0.75rem",
-  },
-  header: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.125rem",
-    padding: "1rem",
-  },
-  footer: {
-    marginTop: "auto",
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
-    padding: "1rem",
-  },
-  title: {
-    fontFamily: "var(--font-heading)",
-    fontSize: "1rem",
-    fontWeight: 500,
-    color: color.foreground,
-  },
-  description: {
-    fontSize: "0.875rem",
-    color: color.mutedForeground,
-  },
-  srOnly: {
-    position: "absolute",
-    width: 1,
-    height: 1,
-    padding: 0,
-    margin: -1,
-    overflow: "hidden",
-    clip: "rect(0, 0, 0, 0)",
-    whiteSpace: "nowrap",
-    borderWidth: 0,
-  },
-})
+import { styles } from "@/styles/components/ui/sheet.stylex";
+import { Button } from "@/components/ui/button"
 
 const sideStyles = {
   top: styles.top,

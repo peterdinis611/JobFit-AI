@@ -1,18 +1,8 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useI18n } from "@/lib/i18n/provider";
-import { color } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  avatarFallback: {
-    backgroundColor: color.sidebarPrimary,
-    fontSize: "0.75rem",
-    fontWeight: 700,
-    color: color.sidebarPrimaryForeground,
-  },
-});
+import { styles } from "@/styles/components/app/workspace-account-fallback.stylex";
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);

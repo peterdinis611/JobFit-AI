@@ -4,35 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { useI18n } from "@/lib/i18n/provider";
 import { sx } from "@/lib/sx";
-import { color } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  screen: {
-    display: "grid",
-    minHeight: "100svh",
-    placeItems: "center",
-    paddingInline: "1rem",
-    paddingBlock: "2.5rem",
-  },
-  panel: {
-    width: "100%",
-    maxWidth: "36rem",
-  },
-  statusRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "1rem",
-  },
-  label: {
-    fontSize: "0.875rem",
-    lineHeight: 1.625,
-    color: color.mutedForeground,
-  },
-  ghosts: {
-    display: "grid",
-    gap: "0.75rem",
-  },
-});
+import { styles } from "@/styles/components/app/status-loading.stylex";
 
 export function StatusLoading({
   code,

@@ -3,24 +3,8 @@
 import * as stylex from "@stylexjs/stylex";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/provider";
-import { color } from "@/styles/tokens.stylex";
-import { layout } from "@/styles/layout";
-
-const styles = stylex.create({
-  status: {
-    color: color.mutedForeground,
-  },
-  spinner: {
-    color: color.primary,
-  },
-  screen: {
-    display: "grid",
-    minHeight: "100svh",
-    placeItems: "center",
-    backgroundColor: color.background,
-    paddingInline: "1rem",
-  },
-});
+import { layout } from "@/styles/layout.stylex";
+import { styles } from "@/styles/components/app/preload-status.stylex";
 
 export function PreloadStatus({
   label,

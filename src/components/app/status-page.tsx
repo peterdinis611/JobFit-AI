@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import * as stylex from "@stylexjs/stylex";
 import { ReloadButton } from "@/components/app/reload-button";
 import { StatusScreen } from "@/components/app/status-screen";
 import { Button } from "@/components/ui/button";
@@ -8,12 +7,7 @@ import { safeAuthNext, signInHref } from "@/lib/auth-email";
 import { safeRetryPath } from "@/lib/http-status";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { statusPages, type StatusPageCode, type StatusPageCopy } from "@/lib/status-pages";
-
-const styles = stylex.create({
-  action: {
-    height: "2.75rem",
-  },
-});
+import { styles } from "@/styles/components/app/status-page.stylex";
 
 export async function generateStatusMetadata(
   code: StatusPageCode,

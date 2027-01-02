@@ -15,53 +15,7 @@ import { formatWhen } from "@/lib/format-date";
 import { fill } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/provider";
 import type { ResumeRevision } from "@/lib/workspace";
-import { color, radius } from "@/styles/tokens.stylex";
-
-const styles = stylex.create({
-  tall: {
-    height: "2.5rem",
-  },
-  dialog: {
-    maxHeight: "90vh",
-    overflow: "hidden",
-    maxWidth: {
-      default: "calc(100% - 2rem)",
-      "@media (min-width: 640px)": "64rem",
-    },
-  },
-  frame: {
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: color.border,
-  },
-  article: {
-    overflow: "hidden",
-    borderRadius: radius.xxl,
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: color.border,
-    backgroundColor: color.card,
-  },
-  head: {
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: color.border,
-    paddingInline: "1.25rem",
-    paddingBlock: "1rem",
-  },
-  title: {
-    fontSize: "1rem",
-    fontWeight: 600,
-    letterSpacing: "-0.03em",
-  },
-  lead: {
-    marginTop: "0.25rem",
-    fontSize: "0.875rem",
-    color: color.mutedForeground,
-  },
-});
+import { styles } from "@/styles/components/resume/resume-revision-diff.stylex";
 
 export function ResumeRevisionDiffButton({
   revision,

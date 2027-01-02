@@ -21,50 +21,10 @@ import { toFormActionState, type FormActionState } from "@/lib/form/action-state
 import { guardFormAction } from "@/lib/form/guard-action";
 import { localizeMessage } from "@/lib/i18n/messages";
 import { currentDictionary, useI18n } from "@/lib/i18n/provider";
-import { color } from "@/styles/tokens.stylex";
-import { layout } from "@/styles/layout";
+import { layout } from "@/styles/layout.stylex";
+import { styles } from "@/styles/components/settings/settings-forms.stylex";
 
 const initialState: FormActionState = {};
-
-const styles = stylex.create({
-  stack: {
-    display: "grid",
-    gap: "1rem",
-  },
-  deleteStack: {
-    display: "grid",
-    gap: "0.75rem",
-  },
-  field: {
-    display: "grid",
-    gap: "0.5rem",
-  },
-  fieldSurface: {
-    backgroundColor: {
-      default: color.card,
-      [stylex.when.ancestor(":is(.dark)")]:
-        "color-mix(in srgb, var(--input) 30%, transparent)",
-    },
-  },
-  submit: {
-    height: "2.5rem",
-    width: "fit-content",
-  },
-  confirmRow: {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: "0.5rem",
-    fontSize: "0.875rem",
-  },
-  checkbox: {
-    marginTop: "0.125rem",
-  },
-  confirmLabel: {
-    alignItems: "flex-start",
-    fontWeight: 400,
-    lineHeight: 1.625,
-  },
-});
 
 async function accountFormAction(
   _prev: FormActionState,
