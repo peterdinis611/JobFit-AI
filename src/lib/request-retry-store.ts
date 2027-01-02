@@ -14,7 +14,9 @@ let prompt: RequestRetryPrompt | null = null;
 const listeners = new Set<Listener>();
 
 function emit() {
-  listeners.forEach((listener) => listener());
+  listeners.forEach((listener) => {
+    listener();
+  });
 }
 
 export function subscribeRequestRetry(listener: Listener) {

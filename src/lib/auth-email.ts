@@ -15,6 +15,7 @@ const AUTH_NEXT_BLOCKLIST = new Set([
 function isSafeInternalPath(value: string) {
   if (!value.startsWith("/") || value.startsWith("//")) return false;
   if (value.includes("\\") || value.includes("://") || value.includes("@")) return false;
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: reject control characters in auth paths
   if (/[\u0000-\u001F\u007F]/.test(value)) return false;
   try {
     const decoded = decodeURIComponent(value);

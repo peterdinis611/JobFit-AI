@@ -31,8 +31,6 @@ function BreadcrumbPage({ className, xstyle, ...props }: React.ComponentProps<"s
   return (
     <span
       data-slot="breadcrumb-page"
-      role="link"
-      aria-disabled="true"
       aria-current="page"
       {...sx(className, styles.page, xstyle)}
       {...props}

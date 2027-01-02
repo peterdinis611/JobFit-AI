@@ -12,6 +12,7 @@ export function ThemeSileo() {
   const dark = resolvedTheme === "dark";
 
   useEffect(() => {
+    void pathname;
     consumeQueuedToast();
   }, [pathname]);
 

@@ -29,6 +29,7 @@ export function ScrollToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    void pathname;
     const update = () => setVisible(window.scrollY > SHOW_AFTER);
     update();
     window.addEventListener("scroll", update, { passive: true });

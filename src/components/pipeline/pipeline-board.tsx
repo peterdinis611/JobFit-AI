@@ -124,7 +124,7 @@ export function PipelineBoard({ items }: { items: PipelineItem[] }) {
   }
 
   return (
-    <div
+    <section
       {...stylex.props(styles.board)}
       aria-busy={pending}
       aria-label={dict.pipeline.boardLabel}
@@ -137,7 +137,7 @@ export function PipelineBoard({ items }: { items: PipelineItem[] }) {
           onMove={move}
         />
       ))}
-    </div>
+    </section>
   );
 }
 
@@ -240,11 +240,7 @@ function PipelineCard({
           </span>
         </Link>
       </div>
-      <div
-        {...stylex.props(styles.status)}
-        onPointerDown={(event) => event.stopPropagation()}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+      <div {...stylex.props(styles.status)}>
         <Select
           value={item.status}
           onValueChange={(value) => onMove(item.id, value as ApplicationStatus)}
@@ -253,6 +249,8 @@ function PipelineCard({
             size="sm"
             xstyle={[styles.trigger, statusTrigger[item.status]]}
             aria-label={`${dict.pipeline.statusFor} ${title}`}
+            onPointerDown={(event) => event.stopPropagation()}
+            onMouseDown={(event) => event.stopPropagation()}
           >
             <SelectValue>
               <span {...stylex.props(styles.statusValue)}>

@@ -28,7 +28,7 @@ import {
   type TourStepDef,
 } from "@/lib/workspace-tour";
 import { Button } from "@/components/ui/button";
-import { Map } from "@/components/icons";
+import { Map as TourMap } from "@/components/icons";
 import { applyTourCopy } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Dictionary } from "@/lib/i18n/dictionary";
@@ -302,7 +302,7 @@ export function TourButton({ className }: { className?: string }) {
       }}
       aria-label={onDashboard ? dict.tourUi.walkWorkspace : dict.tourUi.describePage}
     >
-      <Map />
+      <TourMap />
       <span {...stylex.props(styles.tourLabel)}>{dict.common.tour}</span>
     </Button>
   );
@@ -320,7 +320,7 @@ export function LandingTourButton() {
       }}
       aria-label={dict.landing.describe}
     >
-      <Map />
+      <TourMap />
       <span {...stylex.props(styles.tourLabel)}>{dict.common.tour}</span>
     </Button>
   );

@@ -76,7 +76,9 @@ export function PdfDropScope({
   }, [resolvedHint]);
 
   const notifyIncoming = useCallback(() => {
-    incomingRef.current.forEach((listener) => listener());
+    incomingRef.current.forEach((listener) => {
+      listener();
+    });
   }, []);
 
   const deliver = useCallback(

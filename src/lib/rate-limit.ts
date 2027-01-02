@@ -26,6 +26,7 @@ const MAX_RATE_LIMIT_KEY = 512;
 const SHARED_STORE_TIMEOUT_MS = 1_500;
 const SHARED_STORE_FIRST_TIMEOUT_MS = 4_000;
 const SHARED_STORE_COOLDOWN_MS = 15_000;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: rate-limit keys must reject control characters
 const RATE_LIMIT_CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
 
 export function safeRateLimitKey(key: string) {

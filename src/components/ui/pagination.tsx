@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 
 function Pagination({ className, xstyle, ...props }: React.ComponentProps<"nav"> & { xstyle?: XStyle }) {
   return (
-    <nav role="navigation" aria-label="pagination" data-slot="pagination" {...sx(className, styles.nav, xstyle)} {...props} />
+    <nav aria-label="pagination" data-slot="pagination" {...sx(className, styles.nav, xstyle)} {...props} />
   )
 }
 

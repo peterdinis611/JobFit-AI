@@ -68,6 +68,8 @@ export function EveCoach({ analysisId, page, hasResume, hasAnalysis }: EveCoachP
   const canAsk = hasResume || hasAnalysis;
 
   useEffect(() => {
+    void agent.messages;
+    void activity;
     const node = listRef.current;
     if (!node) return;
     node.scrollTop = node.scrollHeight;

@@ -87,6 +87,8 @@ export function ResumeDropzone({
   }, []);
 
   useEffect(() => {
+    void file;
+    void checking;
     attachFile(inputRef.current, fileRef.current);
   }, [file, checking]);
 

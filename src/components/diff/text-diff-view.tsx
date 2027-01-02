@@ -22,13 +22,18 @@ import { styles } from "@/styles/components/diff/text-diff-view.stylex";
 
 function Tokens({ tokens, fallback }: { tokens?: DiffToken[]; fallback: string }) {
   if (!tokens?.length) return <span>{fallback || " "}</span>;
+  let offset = 0;
   return (
     <>
-      {tokens.map((token, index) => (
-        <span key={`${token.kind}-${index}`} className={`diff-token diff-token-${token.kind}`}>
-          {token.text}
-        </span>
-      ))}
+      {tokens.map((token) => {
+        const key = `${token.kind}-${offset}`;
+        offset += token.text.length;
+        return (
+          <span key={key} className={`diff-token diff-token-${token.kind}`}>
+            {token.text}
+          </span>
+        );
+      })}
     </>
   );
 }
@@ -190,7 +195,7 @@ export function TextDiffView({
 }) {
   const { dict } = useI18n();
   const uid = useId();
-  const shellRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLElement>(null);
   const [split, setSplit] = useState(true);
   const narrow = useSyncExternalStore(
     (onStoreChange) => {
@@ -243,7 +248,7 @@ export function TextDiffView({
     node?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "n" || event.key === "j") {
       event.preventDefault();
       jump(activeChange + 1);
@@ -265,7 +270,7 @@ export function TextDiffView({
   }
 
   return (
-    <div
+    <section
       ref={shellRef}
       className="diff-shell"
       tabIndex={0}
@@ -380,7 +385,12 @@ export function TextDiffView({
               </div>
             ) : null}
             {showUnchanged
-              ? diff.lines.map((line, index) => renderLine(line, `${line.kind}-${index}`))
+              ? diff.lines.map((line) =>
+                  renderLine(
+                    line,
+                    `${line.kind}-${line.leftNumber ?? "x"}-${line.rightNumber ?? "x"}`,
+                  ),
+                )
               : blocks.map((block) => {
                   if (block.type === "gap" && !expandedGaps.includes(block.id)) {
                     return (
@@ -394,13 +404,16 @@ export function TextDiffView({
                       </button>
                     );
                   }
-                  return block.lines.map((line, index) =>
-                    renderLine(line, `${block.id}-${line.kind}-${index}`),
+                  return block.lines.map((line) =>
+                    renderLine(
+                      line,
+                      `${block.id}-${line.kind}-${line.leftNumber ?? "x"}-${line.rightNumber ?? "x"}`,
+                    ),
                   );
                 })}
           </div>
         </ScrollArea>
       )}
-    </div>
+    </section>
   );
 }

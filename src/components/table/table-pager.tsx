@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import * as stylex from "@stylexjs/stylex";
 import {
   Pagination,
@@ -51,6 +52,7 @@ export function TablePager({
   onPageSize?: (size: number) => void;
 }) {
   const { dict } = useI18n();
+  const rowsLabelId = useId();
   return (
     <div {...stylex.props(styles.bar)}>
       <p {...sx("num", styles.range)}>
@@ -59,13 +61,13 @@ export function TablePager({
       </p>
       <div {...stylex.props(styles.controls)}>
         {onPageSize ? (
-          <label {...stylex.props(styles.rows)}>
-            {dict.extra.rows}
+          <div {...stylex.props(styles.rows)}>
+            <span id={rowsLabelId}>{dict.extra.rows}</span>
             <Select
               value={String(pageSize)}
               onValueChange={(value) => onPageSize(Number(value))}
             >
-              <SelectTrigger size="sm" xstyle={styles.trigger}>
+              <SelectTrigger size="sm" xstyle={styles.trigger} aria-labelledby={rowsLabelId}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -76,7 +78,7 @@ export function TablePager({
                 ))}
               </SelectContent>
             </Select>
-          </label>
+          </div>
         ) : null}
         <Pagination xstyle={styles.pager}>
           <PaginationContent>

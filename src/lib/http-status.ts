@@ -18,6 +18,7 @@ const RETRY_BLOCKLIST = new Set(["/429", "/401", "/404", "/500", "/502", "/503"]
 function isSafeRetryPath(value: string) {
   if (!value.startsWith("/") || value.startsWith("//")) return false;
   if (value.includes("\\") || value.includes("://") || value.includes("@")) return false;
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: reject control characters in retry paths
   if (/[\u0000-\u001F\u007F]/.test(value)) return false;
   try {
     const decoded = decodeURIComponent(value);

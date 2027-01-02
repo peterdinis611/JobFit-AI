@@ -16,6 +16,7 @@ function extension(name: string) {
 }
 
 function clean(text: string) {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: strip NUL bytes from extracted resume text
   return text.replace(/\u0000/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 

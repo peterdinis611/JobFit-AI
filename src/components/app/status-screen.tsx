@@ -39,16 +39,16 @@ export function StatusScreen({
         <span className="miss-scan" aria-hidden />
         <div className="miss-stage-top miss-rise">
           <BrandMark />
-          <p className="miss-code miss-stamp" aria-label={code}>
-            {code.split("").map((digit, index) => (
-              <span
-                key={`${digit}-${index}`}
-                className="miss-digit"
-                style={{ animationDelay: `${70 + index * 80}ms` }}
-              >
-                {digit}
-              </span>
-            ))}
+          <p className="miss-code miss-stamp">
+            <span className="miss-digit" style={{ animationDelay: "70ms" }}>
+              {code[0]}
+            </span>
+            <span className="miss-digit" style={{ animationDelay: "150ms" }}>
+              {code[1]}
+            </span>
+            <span className="miss-digit" style={{ animationDelay: "230ms" }}>
+              {code[2]}
+            </span>
           </p>
         </div>
         <div className="miss-stage-body">

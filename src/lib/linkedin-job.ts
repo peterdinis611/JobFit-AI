@@ -282,7 +282,9 @@ function innerHtmlByClass(html: string, className: string) {
   token.lastIndex = start;
   let depth = 1;
   let match: RegExpExecArray | null;
-  while ((match = token.exec(html))) {
+  for (;;) {
+    match = token.exec(html);
+    if (!match) break;
     if (match[0].startsWith("</")) depth -= 1;
     else if (!match[0].endsWith("/>")) depth += 1;
     if (depth === 0) return html.slice(start, match.index);

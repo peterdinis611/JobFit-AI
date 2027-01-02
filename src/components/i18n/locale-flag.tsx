@@ -21,7 +21,7 @@ export function LocaleFlag({
 
 function EnglishFlag() {
   return (
-    <svg viewBox="0 0 60 40" focusable="false" {...stylex.props(styles.svg)}>
+    <svg viewBox="0 0 60 40" focusable="false" aria-hidden="true" {...stylex.props(styles.svg)}>
       <rect width="60" height="40" fill="#012169" />
       <path d="M0 0 60 40M60 0 0 40" stroke="#fff" strokeWidth="8" />
       <path d="M0 0 60 40" stroke="#C8102E" strokeWidth="3.2" />
@@ -34,7 +34,7 @@ function EnglishFlag() {
 
 function SlovakFlag() {
   return (
-    <svg viewBox="0 0 60 40" focusable="false" {...stylex.props(styles.svg)}>
+    <svg viewBox="0 0 60 40" focusable="false" aria-hidden="true" {...stylex.props(styles.svg)}>
       <rect width="60" height="40" fill="#fff" />
       <rect y="13.34" width="60" height="13.33" fill="#0B4EA2" />
       <rect y="26.67" width="60" height="13.33" fill="#EE1C25" />
@@ -57,7 +57,7 @@ function SlovakFlag() {
 
 function CzechFlag() {
   return (
-    <svg viewBox="0 0 60 40" focusable="false" {...stylex.props(styles.svg)}>
+    <svg viewBox="0 0 60 40" focusable="false" aria-hidden="true" {...stylex.props(styles.svg)}>
       <rect width="60" height="20" fill="#fff" />
       <rect y="20" width="60" height="20" fill="#D7141A" />
       <path d="M0 0 30 20 0 40Z" fill="#11457E" />

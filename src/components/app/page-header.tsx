@@ -29,7 +29,7 @@ export function PageHeader({
           <Breadcrumb {...stylex.props(styles.crumbs)}>
             <BreadcrumbList>
               {crumbs.map((crumb, index) => (
-                <Fragment key={`${crumb.label}-${index}`}>
+                <Fragment key={crumb.href ?? crumb.label}>
                   {index > 0 ? <BreadcrumbSeparator /> : null}
                   <BreadcrumbItem>
                     {crumb.href ? (

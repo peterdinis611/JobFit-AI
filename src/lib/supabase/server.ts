@@ -11,7 +11,9 @@ export async function createServerSupabase() {
       getAll: () => jar.getAll(),
       setAll: (list) => {
         try {
-          list.forEach(({ name, value, options }) => jar.set(name, value, options));
+          list.forEach(({ name, value, options }) => {
+            jar.set(name, value, options);
+          });
         } catch {
           /* Server Component cannot always write cookies */
         }

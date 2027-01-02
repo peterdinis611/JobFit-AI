@@ -8,10 +8,13 @@ import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/provider";
 import { styles } from "@/styles/components/pdf/pdf-error-boundary.stylex";
 
-function PdfErrorFallback(
-  { title }: { title: string },
-  { retry }: ErrorInfo,
-) {
+function PdfErrorFallbackView({
+  title,
+  retry,
+}: {
+  title: string;
+  retry: ErrorInfo["retry"];
+}) {
   const { dict } = useI18n();
   const [pending, startTransition] = useTransition();
 
@@ -39,6 +42,13 @@ function PdfErrorFallback(
       </div>
     </section>
   );
+}
+
+function PdfErrorFallback(
+  { title }: { title: string },
+  { retry }: ErrorInfo,
+) {
+  return <PdfErrorFallbackView title={title} retry={retry} />;
 }
 
 export const PdfErrorBoundary = catchError(PdfErrorFallback);

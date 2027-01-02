@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useOptimistic, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useOptimistic, useRef, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useHotkeys } from "@tanstack/react-hotkeys";
@@ -119,13 +119,13 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
   const [status, setStatus] = useState<"all" | ApplicationStatus>("all");
   const [picked, setPicked] = useState<string[]>([]);
 
-  function togglePicked(id: string) {
+  const togglePicked = useCallback((id: string) => {
     setPicked((current) => {
       if (current.includes(id)) return current.filter((item) => item !== id);
       if (current.length < 2) return [...current, id];
       return [current[1]!, id];
     });
-  }
+  }, []);
   const [debouncedQuery, searchDebouncer] = useDebouncedValue(
     query,
     { wait: 220 },
@@ -267,7 +267,7 @@ export function AnalysisBrowser({ items }: { items: AnalysisSummary[] }) {
           ),
         }),
       ]),
-    [dict, locale, picked, removeOptimistic],
+    [dict, locale, picked, removeOptimistic, togglePicked],
   );
 
   const table = useTable({
