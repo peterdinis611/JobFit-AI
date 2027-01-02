@@ -6,11 +6,6 @@ const scan = stylex.keyframes({
   to: { transform: "translateY(220%)" },
 });
 
-const pulse = stylex.keyframes({
-  "0%, 100%": { opacity: 0.35 },
-  "50%": { opacity: 0.9 },
-});
-
 export const styles = stylex.create({
   root: {
     display: "grid",
@@ -19,7 +14,7 @@ export const styles = stylex.create({
   zone: {
     position: "relative",
     display: "grid",
-    minHeight: 248,
+    minHeight: 292,
     placeItems: "center",
     overflow: "hidden",
     padding: "28px 22px 24px",
@@ -63,15 +58,15 @@ export const styles = stylex.create({
   },
   crop: {
     position: "absolute",
-    width: 16,
-    height: 16,
+    width: 22,
+    height: 22,
     pointerEvents: "none",
   },
   cropTl: {
     top: 10,
     left: 10,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1.5,
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
     borderTopStyle: "solid",
     borderLeftStyle: "solid",
     borderTopColor: color.primary,
@@ -80,8 +75,8 @@ export const styles = stylex.create({
   cropTr: {
     top: 10,
     right: 10,
-    borderTopWidth: 1.5,
-    borderRightWidth: 1.5,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
     borderTopStyle: "solid",
     borderRightStyle: "solid",
     borderTopColor: color.primary,
@@ -90,8 +85,8 @@ export const styles = stylex.create({
   cropBl: {
     bottom: 10,
     left: 10,
-    borderBottomWidth: 1.5,
-    borderLeftWidth: 1.5,
+    borderBottomWidth: 2,
+    borderLeftWidth: 2,
     borderBottomStyle: "solid",
     borderLeftStyle: "solid",
     borderBottomColor: color.primary,
@@ -100,8 +95,8 @@ export const styles = stylex.create({
   cropBr: {
     right: 10,
     bottom: 10,
-    borderRightWidth: 1.5,
-    borderBottomWidth: 1.5,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
     borderRightStyle: "solid",
     borderBottomStyle: "solid",
     borderRightColor: color.primary,
@@ -113,12 +108,25 @@ export const styles = stylex.create({
     borderBottomColor: color.destructive,
     borderLeftColor: color.destructive,
   },
+  backSheet: {
+    position: "absolute",
+    width: "min(78%, 26rem)",
+    height: 210,
+    borderWidth: 1,
+    borderStyle: "solid",
+    borderColor: "color-mix(in srgb, var(--foreground) 8%, var(--border))",
+    borderRadius: 6,
+    backgroundColor: "color-mix(in srgb, var(--card) 82%, var(--secondary))",
+    boxShadow: "0 10px 24px color-mix(in srgb, var(--foreground) 8%, transparent)",
+    transform: "rotate(3.4deg) translate(10px, 8px)",
+    pointerEvents: "none",
+  },
   sheet: {
     position: "relative",
     display: "grid",
     justifyItems: "center",
     gap: 10,
-    width: "min(100%, 28rem)",
+    width: "min(100%, 32rem)",
     padding: "28px 24px 22px",
     borderWidth: 1,
     borderStyle: "solid",
@@ -144,8 +152,8 @@ export const styles = stylex.create({
     height: 0,
     borderStyle: "solid",
     borderWidth: "0 26px 26px 0",
-    borderColor: `transparent ${color.secondary} transparent transparent`,
-    filter: "drop-shadow(-2px 2px 0 color-mix(in srgb, var(--foreground) 8%, transparent))",
+    borderColor: "transparent color-mix(in srgb, var(--foreground) 12%, var(--secondary)) transparent transparent",
+    filter: "drop-shadow(-3px 3px 0 color-mix(in srgb, var(--foreground) 10%, transparent))",
   },
   icon: {
     position: "relative",
@@ -187,6 +195,12 @@ export const styles = stylex.create({
     fontSize: 13,
     lineHeight: 1.45,
   },
+  hintLoose: {
+    display: "block",
+    color: color.mutedForeground,
+    fontSize: 13,
+    lineHeight: 1.45,
+  },
   formats: {
     display: "flex",
     flexWrap: "wrap",
@@ -211,17 +225,6 @@ export const styles = stylex.create({
       opacity: 0.35,
     },
   },
-  scanIdle: {
-    animationName: pulse,
-    animationDuration: "2.8s",
-    animationIterationCount: "infinite",
-    height: 2,
-    top: "auto",
-    bottom: 18,
-    insetInline: 28,
-    backgroundImage: "none",
-    backgroundColor: "color-mix(in srgb, var(--primary) 45%, transparent)",
-  },
   ready: {
     display: "grid",
     gridTemplateColumns: "auto minmax(0, 1fr)",
@@ -242,6 +245,10 @@ export const styles = stylex.create({
     borderRadius: radius.md,
     backgroundColor: color.primary,
     color: color.primaryForeground,
+  },
+  readySvg: {
+    width: 16,
+    height: 16,
   },
   readyTitle: {
     display: "block",

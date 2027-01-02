@@ -37,7 +37,7 @@ export function contentSecurityPolicy(
     "worker-src 'self' blob:",
     "child-src 'self' blob:",
     "frame-src 'self' blob:",
-    `connect-src 'self'${supabaseConnectSrc()}`,
+    `connect-src 'self' blob:${supabaseConnectSrc()}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -13,10 +13,14 @@ import {
 } from "react";
 import { useDrop } from "react-dnd";
 import { NativeTypes } from "react-dnd-html5-backend";
+import * as stylex from "@stylexjs/stylex";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FileText } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import { localizeMessage } from "@/lib/i18n/messages";
 import { useI18n } from "@/lib/i18n/provider";
+import { styles as dropStyles } from "@/styles/components/forms/resume-dropzone.stylex";
+import { styles } from "@/styles/components/forms/pdf-drop-scope.stylex";
 import {
   firstNativeFile,
   inspectNativePdfDrop,
@@ -53,6 +57,7 @@ export function PdfDropScope({
   hint?: string;
 }) {
   const { dict } = useI18n();
+  const reduce = useReducedMotion();
   const resolvedHint = hint ?? dict.resume.dropPage;
   const targetsRef = useRef(new Map<string, PdfDropTarget>());
   const orderRef = useRef<string[]>([]);
@@ -246,30 +251,48 @@ export function PdfDropScope({
           drop(node);
         }}
         data-pdf-drop-scope=""
-        className={`pdf-drop-scope ${showOverlay ? "is-dragging" : ""} ${blocked ? "is-blocked" : ""}`}
+        {...stylex.props(styles.scope)}
       >
         {children}
-        {showOverlay ? (
-          <div className="pdf-drop-overlay" aria-live="polite">
-            <div className="pdf-drop-overlay-sheet">
-              <span className="pdf-drop-crop pdf-drop-crop-tl" aria-hidden="true" />
-              <span className="pdf-drop-crop pdf-drop-crop-tr" aria-hidden="true" />
-              <span className="pdf-drop-crop pdf-drop-crop-bl" aria-hidden="true" />
-              <span className="pdf-drop-crop pdf-drop-crop-br" aria-hidden="true" />
-              <span className="pdf-drop-overlay-icon">
-                <FileText aria-hidden="true" />
-              </span>
-              <strong>
-                {overlayReason
-                  ? overlayReason
-                  : canDrop || !isOver
-                    ? dict.resume.dropPdf
-                    : dict.extra.errNotPdf}
-              </strong>
-              <small>{overlayReason ? dict.resume.singlePdf : activeLabel}</small>
-            </div>
-          </div>
-        ) : null}
+        <AnimatePresence>
+          {showOverlay ? (
+            <motion.div
+              key="pdf-drop-overlay"
+              aria-live="polite"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduce ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              {...stylex.props(styles.overlay, blocked && styles.overlayBlocked)}
+            >
+              <motion.div
+                initial={reduce ? false : { opacity: 0, y: 22, rotate: -2.4, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, rotate: blocked ? 1.2 : -1.2, scale: 1 }}
+                exit={reduce ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                {...stylex.props(styles.sheet, blocked && styles.sheetBlocked)}
+              >
+                <span aria-hidden="true" {...stylex.props(dropStyles.crop, dropStyles.cropTl)} />
+                <span aria-hidden="true" {...stylex.props(dropStyles.crop, dropStyles.cropTr)} />
+                <span aria-hidden="true" {...stylex.props(dropStyles.crop, dropStyles.cropBl)} />
+                <span aria-hidden="true" {...stylex.props(dropStyles.crop, dropStyles.cropBr)} />
+                <span {...stylex.props(styles.icon, blocked && styles.iconBlocked)}>
+                  <FileText aria-hidden="true" {...stylex.props(styles.iconSvg)} />
+                </span>
+                <strong {...stylex.props(styles.title)}>
+                  {overlayReason
+                    ? overlayReason
+                    : canDrop || !isOver
+                      ? dict.resume.dropPdf
+                      : dict.extra.errNotPdf}
+                </strong>
+                <small {...stylex.props(styles.hint)}>
+                  {overlayReason ? dict.resume.singlePdf : activeLabel}
+                </small>
+              </motion.div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
         {rejectReason && !showOverlay ? (
           <p className="sr-only" role="alert">
             {rejectReason}
