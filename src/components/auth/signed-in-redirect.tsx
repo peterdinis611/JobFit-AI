@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
-import { safeAuthNext } from "@/lib/auth-email";
 import { getUser } from "@/lib/auth";
-import { postAuthPath } from "@/lib/post-auth";
+import { signInReturnPath } from "@/lib/post-auth";
 
 export async function SignedInRedirect({
   nextPath,
@@ -10,6 +9,5 @@ export async function SignedInRedirect({
 }) {
   const user = await getUser();
   if (!user) return null;
-  const fallback = await postAuthPath(user.id);
-  redirect(safeAuthNext(nextPath, fallback));
+  redirect(signInReturnPath(nextPath));
 }

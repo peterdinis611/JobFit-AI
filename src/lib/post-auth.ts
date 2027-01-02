@@ -1,4 +1,5 @@
 import { getUser } from "@/lib/auth";
+import { safeAuthNext } from "@/lib/auth-email";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 import { getProfile } from "@/server/db/queries";
 import { isOnboardingComplete } from "@/lib/onboarding/profile";
@@ -9,10 +10,27 @@ export const signedOutLandingCtas = {
   accountLabel: "Sign in",
 } as const;
 
-export async function postAuthPath(userId: string) {
+export const signedInHomePath = "/dashboard";
+
+export async function postSignUpPath(userId: string) {
   const profile = await getProfile(userId);
   if (!isOnboardingComplete(profile.onboarding)) return "/onboarding";
-  return "/dashboard";
+  return signedInHomePath;
+}
+
+export async function postAuthPath(userId: string) {
+  return postSignUpPath(userId);
+}
+
+export function isFirstAccountConfirm(type: string | null | undefined) {
+  return type === "signup" || type === "email";
+}
+
+export function signInReturnPath(nextPath?: string | null) {
+  const path = safeAuthNext(nextPath, signedInHomePath);
+  const pathname = path.split("?")[0] ?? path;
+  if (pathname === "/onboarding") return signedInHomePath;
+  return path;
 }
 
 export async function landingCtas() {
@@ -22,11 +40,10 @@ export async function landingCtas() {
     const user = await getUser();
     if (!user) return signedOutLandingCtas;
 
-    const startHref = await postAuthPath(user.id);
     return {
-      startHref,
-      accountHref: startHref,
-      accountLabel: startHref === "/onboarding" ? "Continue" : "Dashboard",
+      startHref: signedInHomePath,
+      accountHref: signedInHomePath,
+      accountLabel: "Dashboard",
     };
   } catch {
     return signedOutLandingCtas;

@@ -9,6 +9,9 @@ import { clientIp } from "@/lib/request-ip";
 import { rateLimitMessage } from "@/lib/rate-limit-copy";
 import { hasAmbiguousRequestFraming } from "@/lib/http-guard";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/keys";
+import { SESSION_EMAIL_HEADER, SESSION_USER_HEADER } from "@/lib/session-headers";
+import { isRecordId } from "@/lib/record-id";
+import { normalizeEmail } from "@/lib/normalize";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -50,10 +53,41 @@ export async function proxy(request: NextRequest) {
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("x-pathname");
+  requestHeaders.delete(SESSION_USER_HEADER);
+  requestHeaders.delete(SESSION_EMAIL_HEADER);
   requestHeaders.set("x-pathname", `${path}${request.nextUrl.search}`);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
   const status = statusForPath(path);
+  const pendingCookies: Array<{
+    name: string;
+    value: string;
+    options?: Parameters<NextResponse["cookies"]["set"]>[2];
+  }> = [];
+
+  if (isSupabaseConfigured() && hasSupabaseAuthCookie(request)) {
+    const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (list) => {
+          list.forEach(({ name, value, options }) => {
+            request.cookies.set(name, value);
+            pendingCookies.push({ name, value, options });
+          });
+        },
+      },
+    });
+    const { data } = await supabase.auth.getClaims();
+    const userId = data?.claims.sub;
+    if (userId && isRecordId(userId)) {
+      requestHeaders.set(SESSION_USER_HEADER, userId);
+      const email = data.claims.email;
+      if (typeof email === "string" && email) {
+        requestHeaders.set(SESSION_EMAIL_HEADER, normalizeEmail(email));
+      }
+    }
+  }
+
   const response = NextResponse.next({
     request: { headers: requestHeaders },
     ...(status ? { status } : {}),
@@ -63,21 +97,10 @@ export async function proxy(request: NextRequest) {
     response.headers.set("Retry-After", "60");
   }
   persistLocaleCookie(request, response);
-  if (!isSupabaseConfigured() || !hasSupabaseAuthCookie(request)) return response;
-
-  const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        list.forEach(({ name, value, options }) => {
-          request.cookies.set(name, value);
-          response.cookies.set(name, value, options);
-        });
-      },
-    },
-  });
-  const { data } = await supabase.auth.getClaims();
-  if (data?.claims.sub) {
+  for (const cookie of pendingCookies) {
+    response.cookies.set(cookie.name, cookie.value, cookie.options);
+  }
+  if (requestHeaders.get(SESSION_USER_HEADER)) {
     clearSettledPkceCookies(request, response);
   }
   return response;

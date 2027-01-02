@@ -3,7 +3,7 @@ import { textResponse, unauthorizedApiResponse, withApiErrors } from "@/lib/api-
 import { contentDisposition } from "@/lib/http-filename";
 import { apiRateLimitChecks, assertRateLimits } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
-import { getResumeFile } from "@/lib/workspace";
+import { getResumeFile } from "@/server/db/queries";
 
 export async function GET(
   request: Request,

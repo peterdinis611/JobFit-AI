@@ -26,7 +26,7 @@ jobfitAI compares a saved resume with one job opening and stores the score, gaps
 3. Apply rate limits
 4. Issue a CSP nonce
 5. Persist `jobfit.locale`
-6. Refresh the Supabase session when auth cookies exist
+6. Refresh the Supabase session when auth cookies exist and forward the verified user on internal request headers
 
 Unsigned visits to workspace routes go to `/sign-in?next=...`. `/admin` goes to `/401`.
 
@@ -43,7 +43,7 @@ Unsigned visits to workspace routes go to `/sign-in?next=...`. `/admin` goes to 
 
 Root layout keeps `html lang="en"` so the shell can prerender. Request locale is applied later by `NonceProviders`. UI locales are `en`, `sk`, `cs`. Cookie: `jobfit.locale`. Cover-letter language is a separate `auto` / `en` / `sk` / `cs` choice.
 
-After sign-in, `postAuthPath` sends incomplete onboarding to `/onboarding` and everyone else to `/dashboard`.
+A new account, and the first signup confirmation, go to `/onboarding` while the search brief is unfinished. Later sign-in, password reset, and an already signed-in visit to the auth pages go to `/dashboard`.
 
 ## Data
 
@@ -66,7 +66,7 @@ SQL rules:
 - Keep `postgres.js` on `prepare: false`
 - List queries must not detoast `file_base64`. `hasFile` uses `fileMime <> ''`
 
-Cached workspace loaders live in `src/server/db/queries.ts`. Read cookies outside `'use cache'` and pass `userId` in. `'use cache: private'` does not persist across production requests.
+Cached workspace loaders live in `src/server/db/queries.ts`. Read cookies outside the cache and pass `userId` in. Those loaders use `'use cache: remote'` so request-time dashboard, resume, analysis, and PDF reads survive reloads. Local and self-hosted runs keep that remote cache on disk in `.data/next-cache`. Vercel uses the platform remote handler. Writes expire the matching tags immediately.
 
 Without `DATABASE_URL`, the same workspace API writes JSON under `.data/fits`.
 

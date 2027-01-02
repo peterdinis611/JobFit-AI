@@ -155,7 +155,7 @@ Variables live in `.env.example`. Secrets belong only in `.env.local`.
 
 ## Accounts
 
-Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Returning accounts with a saved resume go to the dashboard.
+Sign up and sign in go through Supabase Auth. A new account continues to `/onboarding` to save a resume and check the first opening. Later sign-in goes to the dashboard.
 
 Each person sees only their own resume, files, and analyses. Sign out returns to the home page.
 

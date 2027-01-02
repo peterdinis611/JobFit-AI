@@ -2,6 +2,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { PreloadStatus } from "@/components/app/preload-status";
 import { currentDictionary } from "@/lib/i18n/provider";
 import { PdfErrorBoundary } from "@/components/pdf/pdf-error-boundary";
@@ -25,12 +26,26 @@ export function EmbeddedPdf({
   title,
   height = 640,
   compact = false,
+  defer = false,
 }: {
   src: string;
   title: string;
   height?: number;
   compact?: boolean;
+  defer?: boolean;
 }) {
+  const [ready, setReady] = useState(!defer);
+
+  useEffect(() => {
+    if (!defer) return;
+    const idle = window.requestIdleCallback?.(() => setReady(true), { timeout: 700 });
+    if (idle) {
+      return () => window.cancelIdleCallback?.(idle);
+    }
+    const timer = window.setTimeout(() => setReady(true), 120);
+    return () => window.clearTimeout(timer);
+  }, [defer]);
+
   return (
     <PdfErrorBoundary title={title}>
       <section
@@ -54,14 +69,20 @@ export function EmbeddedPdf({
             node?.style.setProperty("height", `${height}px`);
           }}
         >
-          <PDFViewer
-            src={src}
-            theme="system"
-            readOnly
-            features={{ forms: false }}
-            fetch={(url) => fetch(url, { credentials: "include" })}
-            {...stylex.props(styles.viewer)}
-          />
+          {ready ? (
+            <PDFViewer
+              src={src}
+              theme="system"
+              readOnly
+              features={{ forms: false }}
+              fetch={(url) => fetch(url, { credentials: "include" })}
+              {...stylex.props(styles.viewer)}
+            />
+          ) : (
+            <div {...stylex.props(styles.loading)}>
+              <PreloadStatus label={currentDictionary().loading.pdf} />
+            </div>
+          )}
         </div>
       </section>
     </PdfErrorBoundary>

@@ -3,7 +3,7 @@ import { ensureProfile } from "@/lib/auth";
 import { safeAuthNext } from "@/lib/auth-email";
 import { normalizeDisplayName } from "@/lib/normalize";
 import { isRecoveryNext, rejectExpiredPasswordReset } from "@/lib/password-reset";
-import { postAuthPath } from "@/lib/post-auth";
+import { postSignUpPath } from "@/lib/post-auth";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     ? "/reset-password"
     : requestedNext
       ? safeAuthNext(requestedNext)
-      : await postAuthPath(data.user.id);
+      : await postSignUpPath(data.user.id);
 
   return NextResponse.redirect(new URL(next, url.origin));
 }

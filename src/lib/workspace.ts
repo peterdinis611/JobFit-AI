@@ -278,8 +278,27 @@ function isoOrNull(value: Date | string | null | undefined) {
   return typeof value === "string" ? value : value.toISOString();
 }
 
-async function migrateLegacyResume(userId: string) {
+async function syncActiveProfile(userId: string, resume: StoredResume | null) {
+  await withUserDb(userId, (db) =>
+    db
+      .update(profiles)
+      .set({
+        activeResumeId: resume?.id ?? null,
+        cvFilename: resume?.filename ?? "",
+        cvText: resume?.text ?? "",
+        updatedAt: new Date(),
+      })
+      .where(eq(profiles.id, userId)),
+  );
+}
+
+async function ensureDatabaseProfile(userId: string, displayName: string) {
+  const name = displayName.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) || "You";
   await withUserDb(userId, async (db) => {
+    await db
+      .insert(profiles)
+      .values({ id: userId, displayName: name })
+      .onConflictDoNothing();
     const [profile] = await db
       .select({
         cvFilename: profiles.cvFilename,
@@ -289,8 +308,7 @@ async function migrateLegacyResume(userId: string) {
       .from(profiles)
       .where(eq(profiles.id, userId))
       .limit(1);
-    if (!profile) return;
-    if (profile.activeResumeId) return;
+    if (!profile || profile.activeResumeId) return;
 
     const existing = await db
       .select({ id: resumes.id })
@@ -330,35 +348,6 @@ async function migrateLegacyResume(userId: string) {
         .where(eq(profiles.id, userId));
     }
   });
-}
-
-async function syncActiveProfile(userId: string, resume: StoredResume | null) {
-  await withUserDb(userId, (db) =>
-    db
-      .update(profiles)
-      .set({
-        activeResumeId: resume?.id ?? null,
-        cvFilename: resume?.filename ?? "",
-        cvText: resume?.text ?? "",
-        updatedAt: new Date(),
-      })
-      .where(eq(profiles.id, userId)),
-  );
-}
-
-const migrateLegacyResumeOnce = cache(async (userId: string) => {
-  await migrateLegacyResume(userId);
-});
-
-async function ensureDatabaseProfile(userId: string, displayName: string) {
-  const name = displayName.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, 80) || "You";
-  await withUserDb(userId, (db) =>
-    db
-      .insert(profiles)
-      .values({ id: userId, displayName: name })
-      .onConflictDoNothing(),
-  );
-  await migrateLegacyResumeOnce(userId);
 }
 
 async function ensureProfileUncached(userId: string, displayName: string) {
@@ -658,12 +647,71 @@ export async function getResume(userId: string, resumeId: string) {
   return items.find((item) => item.id === resumeId) ?? null;
 }
 
+export async function getResumePdfPayload(userId: string, resumeId: string) {
+  if (!isRecordId(resumeId)) return null;
+
+  let file: ResumeFile | null = null;
+  let source = "";
+  if (isDatabaseConfigured()) {
+    const snapshot = await withUserDb(userId, async (db) => {
+      const [row] = await db
+        .select({
+          filename: resumes.filename,
+          fileMime: resumes.fileMime,
+          fileBase64: resumes.fileBase64,
+          text: resumes.text,
+          label: resumes.label,
+        })
+        .from(resumes)
+        .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)))
+        .limit(1);
+      const [latest] = await db
+        .select({ source: resumeRevisions.source })
+        .from(resumeRevisions)
+        .where(and(eq(resumeRevisions.userId, userId), eq(resumeRevisions.resumeId, resumeId)))
+        .orderBy(desc(resumeRevisions.createdAt))
+        .limit(1);
+      return { row, source: latest?.source ?? "" };
+    });
+    if (!snapshot.row) return null;
+    const stored = snapshot.row.fileBase64
+      ? Uint8Array.from(Buffer.from(snapshot.row.fileBase64, "base64"))
+      : null;
+    const bytes =
+      stored ??
+      (snapshot.row.fileMime === "application/pdf" && isResumeStorageConfigured()
+        ? await downloadResumePdf(userId, resumeId)
+        : null);
+    file = {
+      filename: snapshot.row.filename || "resume",
+      mimeType: snapshot.row.fileMime,
+      bytes,
+      text: snapshot.row.text,
+      label: snapshot.row.label,
+    };
+    source = snapshot.source;
+  } else {
+    file = await getResumeFile(userId, resumeId);
+    if (!file) return null;
+    const revisions = await listResumeRevisions(userId, resumeId);
+    source = revisions[0]?.source ?? "";
+  }
+  if (!file) return null;
+  return { file, source };
+}
+
 export async function getResumeFile(userId: string, resumeId: string): Promise<ResumeFile | null> {
   if (!isRecordId(resumeId)) return null;
   if (isDatabaseConfigured()) {
     const [row] = await withUserDb(userId, (db) =>
       db
-        .select()
+        .select({
+          filename: resumes.filename,
+          fileMime: resumes.fileMime,
+          fileBase64: resumes.fileBase64,
+          text: resumes.text,
+          label: resumes.label,
+        })
         .from(resumes)
         .where(and(eq(resumes.userId, userId), eq(resumes.id, resumeId)))
         .limit(1),

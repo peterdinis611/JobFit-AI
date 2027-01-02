@@ -4,7 +4,7 @@ import { safeAuthNext } from "@/lib/auth-email";
 import { normalizeDisplayName } from "@/lib/normalize";
 import { parseEmailOtpType } from "@/lib/otp";
 import { isRecoveryNext, rejectExpiredPasswordReset } from "@/lib/password-reset";
-import { postAuthPath } from "@/lib/post-auth";
+import { isFirstAccountConfirm, postSignUpPath, signedInHomePath } from "@/lib/post-auth";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -59,7 +59,9 @@ export async function GET(request: Request) {
     ? "/reset-password"
     : requestedNext
       ? safeAuthNext(requestedNext)
-      : await postAuthPath(data.user.id);
+      : isFirstAccountConfirm(type)
+        ? await postSignUpPath(data.user.id)
+        : signedInHomePath;
 
   return NextResponse.redirect(new URL(next, url.origin));
 }

@@ -19,7 +19,14 @@ vi.mock("@/lib/supabase/keys", () => ({
   isSupabaseConfigured: isSupabaseConfiguredMock,
 }));
 
-const { landingCtas, postAuthPath, signedOutLandingCtas } = await import("@/lib/post-auth");
+const {
+  isFirstAccountConfirm,
+  landingCtas,
+  postSignUpPath,
+  signInReturnPath,
+  signedInHomePath,
+  signedOutLandingCtas,
+} = await import("@/lib/post-auth");
 
 describe("post-auth routing", () => {
   beforeEach(() => {
@@ -28,16 +35,16 @@ describe("post-auth routing", () => {
     isSupabaseConfiguredMock.mockReset();
   });
 
-  it("sends an unfinished search brief to onboarding", async () => {
+  it("sends a new unfinished account to onboarding", async () => {
     getProfileMock.mockResolvedValue({ onboarding: emptyJobSearchProfile() });
-    await expect(postAuthPath("user")).resolves.toBe("/onboarding");
+    await expect(postSignUpPath("user")).resolves.toBe("/onboarding");
   });
 
-  it("sends a finished or skipped brief to the dashboard", async () => {
+  it("sends a finished or skipped new account to the dashboard", async () => {
     getProfileMock.mockResolvedValue({
       onboarding: { ...emptyJobSearchProfile(), skipped: true },
     });
-    await expect(postAuthPath("user")).resolves.toBe("/dashboard");
+    await expect(postSignUpPath("user")).resolves.toBe("/dashboard");
 
     getProfileMock.mockResolvedValue({
       onboarding: {
@@ -45,7 +52,21 @@ describe("post-auth routing", () => {
         completedAt: "2027-01-02T12:00:00.000Z",
       },
     });
-    await expect(postAuthPath("user")).resolves.toBe("/dashboard");
+    await expect(postSignUpPath("user")).resolves.toBe("/dashboard");
+  });
+
+  it("keeps a returning sign-in off onboarding", () => {
+    expect(signInReturnPath(undefined)).toBe("/dashboard");
+    expect(signInReturnPath("/onboarding")).toBe("/dashboard");
+    expect(signInReturnPath("/onboarding?step=jobs")).toBe("/dashboard");
+    expect(signInReturnPath("/resume")).toBe("/resume");
+  });
+
+  it("treats signup confirmation as the first account visit", () => {
+    expect(isFirstAccountConfirm("signup")).toBe(true);
+    expect(isFirstAccountConfirm("email")).toBe(true);
+    expect(isFirstAccountConfirm("magiclink")).toBe(false);
+    expect(isFirstAccountConfirm("recovery")).toBe(false);
   });
 
   it("keeps landing calls signed out when auth is unavailable", async () => {
@@ -57,14 +78,13 @@ describe("post-auth routing", () => {
     await expect(landingCtas()).resolves.toEqual(signedOutLandingCtas);
   });
 
-  it("labels the signed-in landing action from onboarding state", async () => {
+  it("sends a signed-in landing visit to the dashboard", async () => {
     isSupabaseConfiguredMock.mockReturnValue(true);
     getUserMock.mockResolvedValue({ id: "user" });
-    getProfileMock.mockResolvedValue({ onboarding: emptyJobSearchProfile() });
     await expect(landingCtas()).resolves.toEqual({
-      startHref: "/onboarding",
-      accountHref: "/onboarding",
-      accountLabel: "Continue",
+      startHref: signedInHomePath,
+      accountHref: signedInHomePath,
+      accountLabel: "Dashboard",
     });
   });
 });

@@ -24,4 +24,13 @@ describe("logout homepage", () => {
     assert.match(button, /window\.location\.replace\("\/"\)/);
     assert.match(errorPage, /homeHref="\/"/);
   });
+
+  it("keeps onboarding off the returning sign-in path", () => {
+    const action = read("src/server/actions/auth.ts");
+    const signedIn = read("src/components/auth/signed-in-redirect.tsx");
+    assert.match(action, /signInReturnPath\(parsedInput\.next\)/);
+    assert.equal(action.includes('"/onboarding"'), false);
+    assert.match(signedIn, /signInReturnPath/);
+    assert.equal(signedIn.includes("postAuthPath"), false);
+  });
 });

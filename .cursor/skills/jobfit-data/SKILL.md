@@ -21,7 +21,9 @@ Read [architecture.md](../../../architecture.md) before changing persistence.
 
 - RLS policies scope rows to `auth.uid()`. A missing `withUserScope` call is a data leak.
 - Do not select `file_base64` for list views. Use `fileMime <> ''` for `hasFile`.
-- Read cookies outside `'use cache'` and pass `userId` into the cached function.
+- Read cookies outside the cache and pass `userId` into the cached function.
+- Keep request-time workspace reads on `'use cache: remote'` in `src/server/db/queries.ts`.
+- Local and self-hosted cache files stay in `.data/next-cache`. Do not add a second in-memory Map cache beside the Next handlers.
 - Keep local `.data/fits` behavior working when `DATABASE_URL` is empty.
 - Never print `DATABASE_URL`, cookies, user ids, or resume ids in logs or replies.
 

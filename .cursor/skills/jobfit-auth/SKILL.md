@@ -10,7 +10,7 @@ Read the auth section in [architecture.md](../../../architecture.md).
 ## Steps
 
 1. Keep session work on the existing Supabase server and proxy helpers.
-2. After sign-in, send the user through `postAuthPath`: incomplete onboarding to `/onboarding`, otherwise `/dashboard`.
+2. After sign-up or the first signup confirmation, send an unfinished account through `postSignUpPath`. Later sign-in and password reset go to `/dashboard`.
 3. Recovery links expire after 15 minutes. Use `isPasswordResetExpired` and `recovery_sent_at`. An unreadable timestamp counts as expired. A missing timestamp does not.
 4. Recovery confirm and callback land on `/reset-password`. `safeAuthNext` still blocks `/reset-password` as a normal sign-in return path.
 5. If email copy changes, update the HTML in `emails/` and the preview at `/email-preview`.

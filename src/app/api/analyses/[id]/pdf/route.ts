@@ -5,7 +5,7 @@ import { statusCopy, verdictCopy } from "@/lib/i18n/labels";
 import { analysisPdfBytes } from "@/lib/pdf/documents";
 import { apiRateLimitChecks, assertRateLimits } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
-import { getAnalysis } from "@/lib/workspace";
+import { getAnalysis } from "@/server/db/queries";
 
 export async function GET(
   request: Request,

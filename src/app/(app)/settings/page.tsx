@@ -11,7 +11,7 @@ import {
 import { SettingsFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
 import { requireUser } from "@/lib/auth";
-import { getDisplayName, getProfile } from "@/server/db/queries";
+import { getDashboardProfile } from "@/server/db/queries";
 import { JobSearchSettingsForm } from "@/components/settings/job-search-form";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
@@ -55,8 +55,7 @@ async function AuthenticatedSettings() {
 async function SettingsContent() {
   const user = await requireUser();
   const { dict } = await getRequestI18n();
-  const displayName = await getDisplayName(user.id);
-  const profile = await getProfile(user.id);
+  const profile = await getDashboardProfile(user.id);
 
   return (
     <div {...stylex.props(styles.stack)}>
@@ -71,14 +70,14 @@ async function SettingsContent() {
         <h2 id="settings-search" {...stylex.props(styles.title)}>{dict.settings.search}</h2>
         <p {...stylex.props(styles.copy)}>{dict.settings.searchCopy}</p>
         <div {...stylex.props(styles.formWrap)}>
-          <JobSearchSettingsForm displayName={displayName} profile={profile.onboarding} />
+          <JobSearchSettingsForm displayName={profile.displayName} profile={profile.onboarding} />
         </div>
       </section>
       <section aria-labelledby="settings-account" {...stylex.props(styles.panel)} data-tour="settings-account">
         <h2 id="settings-account" {...stylex.props(styles.title)}>{dict.settings.account}</h2>
         <div {...stylex.props(styles.formWrap)}>
           <AccountSettingsForm
-            displayName={displayName}
+            displayName={profile.displayName}
             email={user.email ?? ""}
           />
         </div>

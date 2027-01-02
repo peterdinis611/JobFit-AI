@@ -5,13 +5,13 @@ import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { actionClient } from "@/lib/safe-action";
-import { confirmationRedirectUrl, authError, safeAuthNext } from "@/lib/auth-email";
+import { confirmationRedirectUrl, authError } from "@/lib/auth-email";
 import {
   isPasswordResetExpired,
   PASSWORD_RESET_EXPIRED,
 } from "@/lib/password-reset";
 import { normalizeDisplayName, normalizeEmail } from "@/lib/normalize";
-import { postAuthPath } from "@/lib/post-auth";
+import { postSignUpPath, signInReturnPath, signedInHomePath } from "@/lib/post-auth";
 import { assertRateLimits, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -79,7 +79,7 @@ export const signUpAction = actionClient
     if (!data.session) {
       return { notice: "Account created. Confirm your email, then sign in." };
     }
-    redirect(await postAuthPath(data.user?.id ?? data.session.user.id));
+    redirect(await postSignUpPath(data.user?.id ?? data.session.user.id));
   });
 
 export const signInAction = actionClient
@@ -107,8 +107,7 @@ export const signInAction = actionClient
         ) || "You",
       );
     }
-    const fallback = data.user ? await postAuthPath(data.user.id) : "/onboarding";
-    redirect(safeAuthNext(parsedInput.next, fallback));
+    redirect(signInReturnPath(parsedInput.next));
   });
 
 export const resendConfirmationAction = actionClient
@@ -177,5 +176,5 @@ export const updatePasswordAction = actionClient
     }
     const { error } = await supabase.auth.updateUser({ password: parsedInput.password });
     if (error) throw new Error(authError(error.message, error.code));
-    redirect(await postAuthPath(data.user.id));
+    redirect(signedInHomePath);
   });

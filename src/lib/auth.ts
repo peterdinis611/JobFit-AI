@@ -1,9 +1,11 @@
 import { cache } from "react";
-import { cacheLife } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signInHref } from "@/lib/auth-email";
 import { currentRequestPath } from "@/lib/request-path";
 import { normalizeDisplayName, normalizeEmail } from "@/lib/normalize";
+import { isRecordId } from "@/lib/record-id";
+import { SESSION_EMAIL_HEADER, SESSION_USER_HEADER } from "@/lib/session-headers";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ensureProfile as ensureWorkspaceProfile } from "@/lib/workspace";
 
@@ -13,8 +15,15 @@ export type SessionUser = {
 };
 
 async function readUser(): Promise<SessionUser | null> {
-  "use cache: private";
-  cacheLife("minutes");
+  const headerStore = await headers();
+  const headerId = headerStore.get(SESSION_USER_HEADER);
+  if (headerId && isRecordId(headerId)) {
+    const email = headerStore.get(SESSION_EMAIL_HEADER);
+    return {
+      id: headerId,
+      email: email ? normalizeEmail(email) : undefined,
+    };
+  }
 
   const supabase = await createServerSupabase();
   if (!supabase) return null;

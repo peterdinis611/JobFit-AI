@@ -174,6 +174,7 @@ async function DashboardContent() {
                   src={`/api/resumes/${resume.id}/pdf`}
                   title={dict.dashboard.resumePdf}
                   height={420}
+                  defer
                 />
                 <div {...stylex.props(styles.wrapGap2)}>
                   <Button asChild variant="outline" xstyle={styles.btnH10Fit}>
