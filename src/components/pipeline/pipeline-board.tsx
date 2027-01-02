@@ -1,5 +1,6 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -21,6 +22,7 @@ import { statusCopy } from "@/lib/i18n/labels";
 import { useI18n } from "@/lib/i18n/provider";
 import type { PipelineItem } from "@/lib/week-queue";
 import { toast } from "@/lib/toast";
+import { styles } from "@/styles/components/pipeline/pipeline.stylex";
 
 const CARD = "pipeline-card";
 
@@ -29,8 +31,37 @@ type DragCard = {
   status: ApplicationStatus;
 };
 
+const columnTone = {
+  saved: styles.columnSaved,
+  applied: styles.columnApplied,
+  interview: styles.columnInterview,
+  rejected: styles.columnRejected,
+} as const;
+
+const columnOverTone = {
+  saved: styles.columnOverSaved,
+  applied: styles.columnOverApplied,
+  interview: styles.columnOverInterview,
+  rejected: styles.columnOverRejected,
+} as const;
+
+const statusDot = {
+  saved: styles.dot,
+  applied: styles.dotApplied,
+  interview: styles.dotInterview,
+  rejected: styles.dotRejected,
+} as const;
+
+const statusTone = {
+  saved: styles.toneSaved,
+  applied: styles.toneApplied,
+  interview: styles.toneInterview,
+  rejected: styles.toneRejected,
+} as const;
+
 export function PipelineBoard({ items }: { items: PipelineItem[] }) {
   const router = useRouter();
+  const { dict } = useI18n();
   const [pending, start] = useTransition();
   const [optimistic, setOptimistic] = useState<Partial<Record<string, ApplicationStatus>>>({});
   const boardItems = useMemo(
@@ -71,7 +102,11 @@ export function PipelineBoard({ items }: { items: PipelineItem[] }) {
   }
 
   return (
-    <div className="pipeline-board" aria-busy={pending}>
+    <div
+      {...stylex.props(styles.board)}
+      aria-busy={pending}
+      aria-label={dict.pipeline.boardLabel}
+    >
       {columns.map((column) => (
         <PipelineColumn
           key={column.status}
@@ -108,6 +143,7 @@ function PipelineColumn({
     [onMove, status],
   );
   const { dict } = useI18n();
+  const headingId = `pipeline-${status}`;
 
   return (
     <section
@@ -115,19 +151,32 @@ function PipelineColumn({
         drop(node);
       }}
       data-status={status}
-      className={`pipeline-column${over && canDrop ? " is-over" : ""}${canDrop ? " is-ready" : ""}`}
+      aria-labelledby={headingId}
+      {...stylex.props(
+        styles.column,
+        columnTone[status],
+        canDrop && styles.columnReady,
+        over && canDrop && styles.columnOver,
+        over && canDrop && columnOverTone[status],
+      )}
     >
-      <header>
-        <p>{statusCopy(dict, status)}</p>
-        <span>{items.length}</span>
+      <header {...stylex.props(styles.columnHead)}>
+        <h2 id={headingId} {...stylex.props(styles.columnTitle)}>
+          <span aria-hidden="true" {...stylex.props(styles.columnDot, statusTone[status])} />
+          {statusCopy(dict, status)}
+        </h2>
+        <p {...stylex.props(styles.columnCount)}>
+          <span className="sr-only">{dict.pipeline.countLabel}</span>
+          {items.length}
+        </p>
       </header>
-      <ul>
+      <ul {...stylex.props(styles.columnList)}>
         {items.map((item) => (
           <PipelineCard key={item.id} item={item} onMove={onMove} />
         ))}
       </ul>
       {items.length === 0 ? (
-        <p className="pipeline-column-empty">{canDrop ? dict.pipeline.dropHere : dict.pipeline.nothingHere}</p>
+        <p {...stylex.props(styles.columnEmpty)}>{canDrop ? dict.pipeline.dropHere : dict.pipeline.nothingHere}</p>
       ) : null}
     </section>
   );
@@ -149,48 +198,49 @@ function PipelineCard({
     [item.id, item.status],
   );
   const { dict } = useI18n();
+  const title = item.jobTitle || dict.pipeline.opening;
 
   return (
     <li
       ref={(node) => {
         drag(node);
       }}
-      className={`pipeline-card${dragging ? " is-dragging" : ""}`}
+      {...stylex.props(styles.card, dragging && styles.cardDragging)}
     >
-      <div className="pipeline-card-top">
-        <span className="pipeline-card-grip" aria-hidden="true">
+      <div {...stylex.props(styles.cardTop)}>
+        <span {...stylex.props(styles.cardGrip)} aria-hidden="true">
           <GripVertical />
         </span>
-        <Link href={`/analyses/${item.id}`} prefetch={true} draggable={false}>
-          <strong>{item.jobTitle || dict.pipeline.opening}</strong>
-          <span>
+        <Link href={`/analyses/${item.id}`} prefetch={true} draggable={false} {...stylex.props(styles.cardLink)}>
+          <strong>{title}</strong>
+          <span {...stylex.props(styles.cardMeta)}>
             {item.company || dict.pipeline.noCompany} · {item.score}
           </span>
         </Link>
       </div>
       <div
-        className="pipeline-card-status"
+        {...stylex.props(styles.status)}
         onPointerDown={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <span className="sr-only">Move {item.jobTitle || "opening"}</span>
         <Select
           value={item.status}
           onValueChange={(value) => onMove(item.id, value as ApplicationStatus)}
         >
           <SelectTrigger
             size="sm"
-            aria-label={`Status for ${item.jobTitle || "opening"}`}
+            xstyle={styles.trigger}
+            aria-label={`${dict.pipeline.statusFor} ${title}`}
           >
             <SelectValue>
-              <span className={`pipeline-status-dot is-${item.status}`} />
+              <span aria-hidden="true" {...stylex.props(styles.dot, statusDot[item.status])} />
               {statusCopy(dict, item.status)}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent position="popper" align="start" className="pipeline-status-menu">
+          <SelectContent position="popper" align="start" xstyle={styles.menu}>
             {applicationStatuses.map((value) => (
               <SelectItem key={value} value={value}>
-                <span className={`pipeline-status-dot is-${value}`} />
+                <span aria-hidden="true" {...stylex.props(styles.dot, statusDot[value])} />
                 {statusCopy(dict, value)}
               </SelectItem>
             ))}

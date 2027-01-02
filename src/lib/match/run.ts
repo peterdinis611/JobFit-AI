@@ -3,6 +3,7 @@ import type { CoverLetterOptions } from "@/lib/cover-letter";
 import { storedJobUrl } from "@/lib/job-import";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
 import { getProfile, getResume, saveAnalysis, setActiveResume } from "@/lib/workspace";
+import { jobSearchBrief } from "@/lib/onboarding/profile";
 
 export const MATCH_STAGES = ["resume", "compare", "save"] as const;
 export type MatchStage = (typeof MATCH_STAGES)[number];
@@ -41,6 +42,7 @@ export async function executeMatch(
     tone: input.tone,
     length: input.length,
     language: input.language,
+    searchBrief: jobSearchBrief(profile.onboarding),
   });
 
   onStage?.("save");

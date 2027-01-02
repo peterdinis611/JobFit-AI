@@ -2,12 +2,14 @@
 
 import type { ReactNode } from "react";
 import { LandingHeroVisual } from "@/components/landing/landing-hero-visual";
+import * as stylex from "@stylexjs/stylex";
 import { useI18n } from "@/lib/i18n/provider";
+import { landing } from "@/styles/components/landing/landing-shell.stylex";
 
 export function LandingSkip() {
   const { dict } = useI18n();
   return (
-    <a href="#content" className="landing-skip">
+    <a href="#content" {...stylex.props(landing.skip)}>
       {dict.common.skip}
     </a>
   );

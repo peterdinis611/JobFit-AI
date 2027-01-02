@@ -13,6 +13,8 @@ import { homeJsonLd, publicPageMetadata } from "@/lib/seo";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { styles } from "@/styles/app/(marketing)/page.stylex";
+import { sx } from "@/lib/sx";
+import { landing } from "@/styles/components/landing/landing-shell.stylex";
 
 export async function generateMetadata() {
   const { dict, locale } = await getRequestI18n();
@@ -32,12 +34,12 @@ async function HomeJsonLd() {
 
 export default function HomePage() {
   return (
-    <div className="landing-home">
+    <div {...sx("landing-home", landing.home)}>
       <Suspense fallback={null}>
         <HomeJsonLd />
       </Suspense>
       <LandingSkip />
-      <div className="landing-shell">
+      <div {...stylex.props(landing.shell)}>
         <Suspense fallback={<LandingHeaderFallback />}>
           <LandingSessionHeader />
         </Suspense>

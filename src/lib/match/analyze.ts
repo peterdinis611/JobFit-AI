@@ -19,6 +19,7 @@ export async function analyzeMatch(input: {
   jobText: string;
   jobTitle?: string;
   company?: string;
+  searchBrief?: string;
 } & CoverLetterOptions): Promise<MatchResult> {
   try {
     const { output } = await generateText({
@@ -42,6 +43,9 @@ export async function analyzeMatch(input: {
         "Never recommend adding an unproven skill. Say to add it only if the candidate truly has it.",
         input.jobTitle ? `Role title from the user: ${input.jobTitle}` : "",
         input.company ? `Company from the user: ${input.company}` : "",
+        input.searchBrief
+          ? `Candidate search brief. Do not change the score from this. Use it only for cover-letter angle and improvement tips:\n${input.searchBrief}`
+          : "",
         "--- RESUME ---",
         input.cvText.slice(0, 30000),
         "--- JOB ---",
@@ -75,6 +79,7 @@ export async function rewriteCoverLetter(input: {
   jobText: string;
   jobTitle?: string;
   company?: string;
+  searchBrief?: string;
   present?: string[];
   missing?: string[];
 } & CoverLetterOptions) {
@@ -87,6 +92,7 @@ export async function rewriteCoverLetter(input: {
         coverLetterPrompt(input, input.jobText),
         input.jobTitle ? `Role title: ${input.jobTitle}` : "",
         input.company ? `Company: ${input.company}` : "",
+        input.searchBrief ? `Candidate search brief:\n${input.searchBrief}` : "",
         "--- RESUME ---",
         input.cvText.slice(0, 30000),
         "--- JOB ---",

@@ -11,7 +11,8 @@ import { executeMatch } from "@/lib/match/run";
 import { extractResume } from "@/lib/match/extract-resume";
 import { RESUME_ERRORS } from "@/lib/resume/errors";
 import { applicationStatuses } from "@/lib/application-status";
-import { getAnalysis, getProfile, getResume } from "@/lib/workspace";
+import { completeOnboarding, getAnalysis, getProfile, getResume } from "@/lib/workspace";
+import { jobSearchBrief } from "@/lib/onboarding/profile";
 import { refreshAnalysesCache, refreshProfileCache } from "@/lib/cache-tags";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import {
@@ -108,7 +109,7 @@ export const saveResumeAction = authAction
     }
 
     refreshProfileCache(ctx.user.id);
-    if (parsedInput.after === "onboarding") redirect("/onboarding");
+    if (parsedInput.after === "onboarding") redirect("/onboarding?step=opening");
     return { ok: true };
   });
 
@@ -117,6 +118,12 @@ export const runMatchAction = authAction
   .action(async ({ parsedInput, ctx }) => {
     await assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
     const id = await executeMatch(ctx.user.id, parsedInput);
+    const profile = await getProfile(ctx.user.id);
+    const onboarding = profile.onboarding ?? { completedAt: null, skipped: false };
+    if (!onboarding.completedAt && !onboarding.skipped) {
+      await completeOnboarding(ctx.user.id, false);
+      refreshProfileCache(ctx.user.id);
+    }
     redirect(`/analyses/${id}`);
   });
 
@@ -221,11 +228,13 @@ export const applyResumeFixAction = authAction
       note: fix,
     });
 
+    const profile = await getProfile(ctx.user.id);
     const result = await analyzeMatch({
       cvText: nextText,
       jobText: analysis.jobText,
       jobTitle: analysis.jobTitle,
       company: analysis.company,
+      searchBrief: jobSearchBrief(profile.onboarding),
     });
     const id = await saveAnalysis(ctx.user.id, {
       resumeId: savedId ?? resume.id,
@@ -295,6 +304,7 @@ export const regenerateCoverLetterAction = authAction
     await assertRateLimit(`match:${ctx.user.id}`, RATE_LIMITS.match.limit, RATE_LIMITS.match.windowMs);
     const analysis = await getAnalysis(ctx.user.id, parsedInput.id);
     if (!analysis) throw new Error("That analysis is no longer available.");
+    const profile = await getProfile(ctx.user.id);
     const coverLetter = await rewriteCoverLetter({
       cvText: analysis.cvText,
       jobText: analysis.jobText,
@@ -305,6 +315,7 @@ export const regenerateCoverLetterAction = authAction
       tone: parsedInput.tone,
       length: parsedInput.length,
       language: parsedInput.language,
+      searchBrief: jobSearchBrief(profile.onboarding),
     });
     await updateAnalysisCoverLetter(ctx.user.id, parsedInput.id, coverLetter);
     refreshAnalysesCache(ctx.user.id, parsedInput.id);

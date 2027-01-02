@@ -419,22 +419,22 @@ export const settingsTourSteps: TourStepDef[] = [
 export const onboardingTourSteps: TourStepDef[] = [
   {
     id: "onboarding-welcome",
-    title: "Two steps, then the dashboard",
-    description: "Save the resume first. Then import or paste the first opening and read the fit.",
+    title: "Four steps, then the dashboard",
+    description: "First who you are, then the work you want, then the resume, then the first opening.",
   },
   {
     id: "onboarding-steps",
     element: "[data-tour='onboarding-steps']",
     title: "Follow the order",
-    description: "The resume unlocks the comparison. Skip for now if you want the empty dashboard.",
+    description: "The brief comes first. The resume unlocks the comparison. Skip for now if you want the empty dashboard.",
     side: "right",
   },
   {
     id: "onboarding-panel",
     element: "[data-tour='onboarding-panel']",
-    title: "Drop the file or paste the opening",
+    title: "Fill the sheet for this step",
     description:
-      "A PDF can land on this sheet or anywhere on the page. After the resume is saved, this panel imports or pastes the first opening.",
+      "Each step saves to the account. After the resume is saved, this panel imports or pastes the first opening.",
     side: "left",
   },
   {

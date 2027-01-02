@@ -27,6 +27,11 @@ import {
 import { parseJsonSafe } from "@/lib/safe-json";
 import { defaultFollowUpAt } from "@/lib/week-queue";
 import { normalizeVerdict, type MatchResult, type Verdict } from "@/lib/match/score";
+import {
+  emptyJobSearchProfile,
+  parseJobSearchProfile,
+  type JobSearchProfile,
+} from "@/lib/onboarding/profile";
 
 function withUserDb<T>(userId: string, run: (db: UserDb) => Promise<T>) {
   return withDbRetry(() => withUserScope(userId, run));
@@ -92,12 +97,14 @@ export type ProfileSummary = {
   displayName: string;
   resume: StoredResume | null;
   resumes: StoredResume[];
+  onboarding: JobSearchProfile;
 };
 
 export type DashboardProfileSummary = {
   displayName: string;
   resume: StoredResumeMeta | null;
   resumes: Array<{ id: string; label: string }>;
+  onboarding: JobSearchProfile;
 };
 
 export type DashboardStats = {
@@ -143,6 +150,7 @@ type LocalWorkspace = {
   resumes: LocalResume[];
   revisions: ResumeRevision[];
   analyses: StoredAnalysis[];
+  onboarding?: JobSearchProfile;
   cv?: StoredResume | null;
 };
 
@@ -173,6 +181,7 @@ async function readLocal(userId: string): Promise<LocalWorkspace | null> {
       displayName: parsed.displayName,
       activeResumeId: parsed.activeResumeId ?? resumesList[0]?.id ?? null,
       resumes: resumesList,
+      onboarding: parseJobSearchProfile(parsed.onboarding),
       revisions: parsed.revisions ?? [],
       analyses: parsed.analyses.map((item) => ({
         ...item,
@@ -204,6 +213,7 @@ function emptyWorkspace(displayName: string): LocalWorkspace {
     resumes: [],
     revisions: [],
     analyses: [],
+    onboarding: emptyJobSearchProfile(),
   };
 }
 
@@ -404,6 +414,7 @@ export type WorkspaceIndex = {
   displayName: string;
   resume: StoredResumeMeta | null;
   resumes: Array<{ id: string; label: string }>;
+  onboarding: JobSearchProfile;
   analyses: AnalysisSummary[];
 };
 
@@ -448,6 +459,7 @@ async function readWorkspaceIndexUncached(userId: string): Promise<WorkspaceInde
       displayName: profile.displayName,
       resume: profile.resume,
       resumes: profile.resumes,
+      onboarding: profile.onboarding,
       analyses: await listAnalyses(userId),
     };
   }
@@ -458,6 +470,7 @@ async function readWorkspaceIndexUncached(userId: string): Promise<WorkspaceInde
         .select({
           displayName: profiles.displayName,
           activeResumeId: profiles.activeResumeId,
+          onboarding: profiles.onboarding,
         })
         .from(profiles)
         .where(eq(profiles.id, userId))
@@ -506,6 +519,7 @@ async function readWorkspaceIndexUncached(userId: string): Promise<WorkspaceInde
     displayName: profile.displayName || "You",
     resume: active,
     resumes: items.map((item) => ({ id: item.id, label: item.label })),
+    onboarding: parseJobSearchProfile(profile.onboarding),
     analyses: snapshot.analysisRows.map(toSummary),
   };
 }
@@ -521,6 +535,7 @@ export async function getDashboardProfile(
       displayName: index.displayName,
       resume: index.resume,
       resumes: index.resumes,
+      onboarding: index.onboarding,
     };
   }
 
@@ -539,6 +554,7 @@ export async function getDashboardProfile(
         }
       : null,
     resumes: full.resumes.map((item) => ({ id: item.id, label: item.label })),
+    onboarding: full.onboarding,
   };
 }
 
@@ -549,6 +565,7 @@ async function readProfileAndResumes(userId: string) {
         .select({
           displayName: profiles.displayName,
           activeResumeId: profiles.activeResumeId,
+          onboarding: profiles.onboarding,
         })
         .from(profiles)
         .where(eq(profiles.id, userId))
@@ -575,6 +592,7 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
           .select({
             displayName: profiles.displayName,
             activeResumeId: profiles.activeResumeId,
+            onboarding: profiles.onboarding,
           })
           .from(profiles)
           .where(eq(profiles.id, userId))
@@ -588,6 +606,7 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
           displayName: profile.displayName || "You",
           resume: active,
           resumes: refreshed,
+          onboarding: parseJobSearchProfile(profile.onboarding),
         };
       }
     }
@@ -598,6 +617,7 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
       displayName: profile?.displayName || "You",
       resume: active,
       resumes: items,
+      onboarding: parseJobSearchProfile(profile?.onboarding),
     };
   }
 
@@ -613,7 +633,12 @@ export async function getProfile(userId: string): Promise<ProfileSummary> {
   }));
   const active =
     items.find((item) => item.id === workspace.activeResumeId) ?? items[0] ?? null;
-  return { displayName: workspace.displayName, resume: active, resumes: items };
+  return {
+    displayName: workspace.displayName,
+    resume: active,
+    resumes: items,
+    onboarding: parseJobSearchProfile(workspace.onboarding),
+  };
 }
 
 export async function getResume(userId: string, resumeId: string) {
@@ -847,6 +872,7 @@ export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspac
         .select({
           displayName: profiles.displayName,
           activeResumeId: profiles.activeResumeId,
+          onboarding: profiles.onboarding,
         })
         .from(profiles)
         .where(eq(profiles.id, userId))
@@ -936,6 +962,7 @@ export async function getResumeWorkspace(userId: string): Promise<ResumeWorkspac
       displayName: snapshot.profile.displayName || "You",
       resume: snapshot.items.find((item) => item.id === snapshot.profile?.activeResumeId) ?? snapshot.items[0] ?? null,
       resumes: snapshot.items,
+      onboarding: parseJobSearchProfile(snapshot.profile.onboarding),
     },
     analyses,
     revisions: snapshot.revisionRows.map((row) => ({
@@ -1430,6 +1457,31 @@ export async function clearAnalysisSources(userId: string, id: string) {
   current.jobText = "";
   current.cvText = "";
   await writeLocal(userId, workspace);
+}
+
+export async function saveJobSearchProfile(userId: string, patch: Partial<JobSearchProfile>) {
+  const current = (await getProfile(userId)).onboarding;
+  const next = parseJobSearchProfile({ ...current, ...patch });
+  if (isDatabaseConfigured()) {
+    await withUserDb(userId, (db) =>
+      db
+        .update(profiles)
+        .set({ onboarding: next, updatedAt: new Date() })
+        .where(eq(profiles.id, userId)),
+    );
+    return next;
+  }
+  const workspace = (await readLocal(userId)) ?? emptyWorkspace("You");
+  workspace.onboarding = next;
+  await writeLocal(userId, workspace);
+  return next;
+}
+
+export async function completeOnboarding(userId: string, skipped = false) {
+  return saveJobSearchProfile(userId, {
+    completedAt: new Date().toISOString(),
+    skipped,
+  });
 }
 
 export async function updateDisplayName(userId: string, displayName: string) {

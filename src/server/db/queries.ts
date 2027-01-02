@@ -43,6 +43,7 @@ async function cachedDashboardProfile(userId: string) {
     displayName: index.displayName,
     resume: index.resume,
     resumes: index.resumes,
+    onboarding: index.onboarding,
   };
 }
 

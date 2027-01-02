@@ -8,6 +8,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { MatchResult } from "@/lib/match/score";
+import type { JobSearchProfile } from "@/lib/onboarding/profile";
 
 export const applicationStatuses = [
   "saved",
@@ -23,6 +24,7 @@ export const profiles = pgTable("profiles", {
   cvFilename: text("cv_filename").notNull().default(""),
   cvText: text("cv_text").notNull().default(""),
   activeResumeId: uuid("active_resume_id"),
+  onboarding: jsonb("onboarding").$type<JobSearchProfile>().notNull().default({} as JobSearchProfile),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

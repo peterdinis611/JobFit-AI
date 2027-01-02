@@ -8,6 +8,7 @@ const {
   saveResumeMock,
   saveAnalysisMock,
   setActiveResumeMock,
+  completeOnboardingMock,
   analyzeMatchMock,
   extractResumeMock,
   redirectMock,
@@ -18,6 +19,7 @@ const {
   saveResumeMock: vi.fn(),
   saveAnalysisMock: vi.fn(),
   setActiveResumeMock: vi.fn(),
+  completeOnboardingMock: vi.fn(),
   analyzeMatchMock: vi.fn(),
   extractResumeMock: vi.fn(),
   redirectMock: vi.fn((url: string) => {
@@ -45,6 +47,7 @@ vi.mock("@/lib/workspace", () => ({
   saveResume: saveResumeMock,
   saveAnalysis: saveAnalysisMock,
   setActiveResume: setActiveResumeMock,
+  completeOnboarding: completeOnboardingMock,
   deleteResume: vi.fn(),
   deleteAnalysis: vi.fn(),
   clearAnalysisSources: vi.fn(),
@@ -147,8 +150,10 @@ describe("match server actions (PDF CV + pasted job offer flow)", () => {
         text: PDF_CV_TEXT,
       },
       resumes: [],
+      onboarding: { completedAt: null, skipped: false },
     });
     analyzeMatchMock.mockResolvedValue(MOCK_GENERATED_RESULT);
+    completeOnboardingMock.mockResolvedValue({});
     saveAnalysisMock.mockResolvedValue("analysis-999");
 
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -170,6 +175,7 @@ describe("match server actions (PDF CV + pasted job offer flow)", () => {
       tone: undefined,
       length: undefined,
       language: undefined,
+      searchBrief: "",
     });
 
     expect(saveAnalysisMock).toHaveBeenCalledWith(

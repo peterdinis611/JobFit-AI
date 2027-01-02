@@ -89,6 +89,7 @@ function AppNav() {
   }, [router]);
 
   return (
+    <nav aria-label={dict.nav.workspaceNav}>
     <SidebarMenu>
       {appNavRoutes.map((route) => {
         const Icon = icons[route.href];
@@ -127,6 +128,7 @@ function AppNav() {
         );
       })}
     </SidebarMenu>
+    </nav>
   );
 }
 

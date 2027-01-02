@@ -1,13 +1,16 @@
 "use client";
 
+import * as stylex from "@stylexjs/stylex";
 import { PreloadStatus } from "@/components/app/preload-status";
 import { useI18n } from "@/lib/i18n/provider";
+import { sx } from "@/lib/sx";
+import { landing } from "@/styles/components/landing/landing-shell.stylex";
 
 export function LandingSkeleton() {
   const { dict } = useI18n();
   return (
-    <div className="landing-home" aria-busy="true">
-      <div className="landing-shell">
+    <div {...sx("landing-home", landing.home)} aria-busy="true" aria-live="polite">
+      <div {...stylex.props(landing.shell)}>
         <div className="landing-skeleton-header">
           <span className="landing-skeleton-block landing-skeleton-brand" />
           <span className="landing-skeleton-block landing-skeleton-nav" />

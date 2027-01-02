@@ -15,7 +15,8 @@ import { requireUser } from "@/lib/auth";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { localizedRoute } from "@/lib/i18n/labels";
 import { weekQueue } from "@/lib/week-queue";
-import { styles } from "@/styles/app/(app)/pipeline/page.stylex";
+import { styles as pageStyles } from "@/styles/app/(app)/pipeline/page.stylex";
+import { styles } from "@/styles/components/pipeline/pipeline.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();
@@ -38,13 +39,13 @@ async function AuthenticatedPipeline() {
   const { dict } = await getRequestI18n();
   const route = localizedRoute(dict, "/pipeline")!;
   return (
-    <div {...stylex.props(styles.stack)}>
+    <div {...stylex.props(pageStyles.stack)}>
       <PageHeader
         title={route.title}
         description={route.description}
         crumbs={route.crumbs}
         action={
-          <Button asChild xstyle={styles.btnH10}>
+          <Button asChild xstyle={pageStyles.btnH10}>
             <Link href="/dashboard" prefetch={true}>
               {dict.pipeline.newComparison}
             </Link>
@@ -66,15 +67,20 @@ async function PipelineContent() {
   const week = weekQueue(analyses, new Date());
 
   return (
-    <div {...stylex.props(styles.stack)}>
-      <section className="pipeline-week-panel" data-tour="pipeline-week">
-        <header>
-          <p>{dict.pipeline.thisWeek}</p>
-          <h2>{dict.pipeline.weekTitle}</h2>
+    <div {...stylex.props(pageStyles.stack)}>
+      <section aria-labelledby="pipeline-week-title" data-tour="pipeline-week" {...stylex.props(styles.weekPanel)}>
+        <header {...stylex.props(styles.weekHead)}>
+          <p {...stylex.props(styles.weekKicker)}>{dict.pipeline.thisWeek}</p>
+          <h2 id="pipeline-week-title" {...stylex.props(styles.weekTitle)}>
+            {dict.pipeline.weekTitle}
+          </h2>
         </header>
         <WeekQueueList items={week} />
       </section>
-      <section data-tour="pipeline-board">
+      <section aria-labelledby="pipeline-board-title" data-tour="pipeline-board">
+        <h2 id="pipeline-board-title" className="sr-only">
+          {dict.pipeline.boardLabel}
+        </h2>
         <PipelineBoard items={analyses} />
       </section>
     </div>

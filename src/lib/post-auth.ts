@@ -1,6 +1,7 @@
 import { getUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/keys";
 import { getProfile } from "@/server/db/queries";
+import { isOnboardingComplete } from "@/lib/onboarding/profile";
 
 export const signedOutLandingCtas = {
   startHref: "/sign-up",
@@ -10,7 +11,8 @@ export const signedOutLandingCtas = {
 
 export async function postAuthPath(userId: string) {
   const profile = await getProfile(userId);
-  return profile.resume?.text ? "/dashboard" : "/onboarding";
+  if (!isOnboardingComplete(profile.onboarding)) return "/onboarding";
+  return "/dashboard";
 }
 
 export async function landingCtas() {

@@ -31,6 +31,10 @@ export function localizeMessage(dict: Dictionary, message: string | null | undef
   }
   if (text === "Password updated.") return dict.extra.passwordUpdated;
   if (text === "Account created. Confirm your email, then sign in.") return dict.extra.accountCreated;
+  if (text === "Search profile saved.") return dict.settings.searchSaved;
+  if (text === "Enter a name.") return dict.onboarding.errName;
+  if (text === "Add at least one role.") return dict.onboarding.errRole;
+  if (text === "Pick at least one work mode.") return dict.onboarding.errWorkMode;
   if (text === "Confirmation email sent. Check your inbox and spam.") return dict.extra.confirmSent;
   if (text === "If that email has an account, a reset link is on the way.") return dict.extra.resetSent;
   if (text === "Open the reset link again, then set a new password.") return dict.extra.resetAgain;

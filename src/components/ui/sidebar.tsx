@@ -28,9 +28,6 @@ import {
 import { styles } from "@/styles/components/ui/sidebar.stylex";
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = "16rem"
-const SIDEBAR_WIDTH_MOBILE = "18rem"
-const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
 type SidebarContextProps = {
@@ -115,7 +112,7 @@ function SidebarProvider({
     <SidebarContext.Provider value={contextValue}>
       <div
         data-slot="sidebar-wrapper"
-        style={{ "--sidebar-width": SIDEBAR_WIDTH, "--sidebar-width-icon": SIDEBAR_WIDTH_ICON, ...style } as React.CSSProperties}
+        style={style}
         {...sx(className, styles.wrapper, xstyle)}
         {...props}
       >
@@ -145,9 +142,9 @@ function Sidebar({
 
   if (collapsible === "none") {
     return (
-      <div data-slot="sidebar" {...sx(className, styles.staticSidebar, xstyle)} {...props}>
+      <aside data-slot="sidebar" aria-label={dict.extra.sidebar} {...sx(className, styles.staticSidebar, xstyle)} {...props}>
         {children}
-      </div>
+      </aside>
     )
   }
 
@@ -160,7 +157,6 @@ function Sidebar({
           data-slot="sidebar"
           data-mobile="true"
           side={side}
-          style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>{dict.extra.sidebar}</SheetTitle>
@@ -173,13 +169,14 @@ function Sidebar({
   }
 
   return (
-    <div
+    <aside
       {...stylex.props(styles.desktop)}
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
       data-side={side}
       data-slot="sidebar"
+      aria-label={dict.extra.sidebar}
     >
       <div data-slot="sidebar-gap" {...stylex.props(styles.gap)} />
       <div
@@ -192,7 +189,7 @@ function Sidebar({
           {children}
         </div>
       </div>
-    </div>
+    </aside>
   )
 }
 

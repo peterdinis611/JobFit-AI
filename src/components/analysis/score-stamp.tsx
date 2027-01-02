@@ -18,13 +18,19 @@ export function ScoreStamp({
   const { dict } = useI18n();
   return (
     <motion.div
-      className="match-stamp"
       data-verdict={verdict}
+      role="status"
+      aria-label={`${score}, ${verdictCopy(dict, verdict)}`}
+      {...stylex.props(
+        styles.stamp,
+        verdict === "partial" && styles.partial,
+        verdict === "miss" && styles.miss,
+      )}
       initial={reduce ? false : { scale: 0.92, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
     >
-      <span className="num">{score}</span>
+      <span {...stylex.props(styles.score)}>{score}</span>
       <span {...stylex.props(styles.label)}>
         {verdictCopy(dict, verdict)}
       </span>

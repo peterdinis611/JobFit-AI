@@ -90,7 +90,10 @@ test("signed-in upload, job import, and match keep the posting context", async (
 
   await signIn(page);
   if (page.url().includes("/onboarding")) {
-    await expect(page.getByText(/Import a job link or paste the opening/i)).toBeVisible();
+    const skip = page.getByRole("button", { name: /Skip for now|Preskočiť zatiaľ|Přeskočit zatím/i });
+    if (await skip.isVisible()) {
+      await skip.click();
+    }
   }
 
   await page.goto("/dashboard");

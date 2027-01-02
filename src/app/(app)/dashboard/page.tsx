@@ -20,6 +20,7 @@ import { ScoreMeter } from "@/components/analysis/score-meter";
 import { VerdictBadge } from "@/components/analysis/verdict-badge";
 import { getDashboardProfile, listAnalyses } from "@/server/db/queries";
 import { dashboardStatsFrom } from "@/lib/workspace";
+import { parseJobSearchProfile } from "@/lib/onboarding/profile";
 import { requireUser } from "@/lib/auth";
 import { DashboardFallback } from "@/components/app/page-fallback";
 import { RouteShell } from "@/components/app/route-shell";
@@ -29,6 +30,7 @@ import { localizedRoute } from "@/lib/i18n/labels";
 import { EveCoach } from "@/components/eve/eve-coach";
 import { sx } from "@/lib/sx";
 import { styles } from "@/styles/app/(app)/dashboard/page.stylex";
+import { styles as pipelineStyles } from "@/styles/components/pipeline/pipeline.stylex";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getRequestI18n();
@@ -88,14 +90,35 @@ async function DashboardContent() {
   const recent = analyses.slice(0, 6);
   const week = weekQueue(analyses, now).slice(0, 5);
   const fitCount = analyses.filter((item) => item.verdict === "fit").length;
+  const searchProfile = parseJobSearchProfile(profile.onboarding);
+  const searchSummary = [
+    searchProfile.targetRoles
+      .slice(0, 2)
+      .map((role) => dict.onboarding.roleNames[role as keyof typeof dict.onboarding.roleNames] ?? role)
+      .join(", "),
+    searchProfile.workModes.map((mode) => dict.onboarding.workModes[mode]).join(" / "),
+    searchProfile.preferredLocations[0] || searchProfile.location,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div {...stylex.props(styles.stack)}>
+      <section aria-labelledby="dashboard-search-brief" {...stylex.props(styles.resumeCallout)}>
+        <h2 id="dashboard-search-brief" {...stylex.props(styles.mediumFg)}>
+          {searchSummary ? `${dict.dashboard.searchBrief}: ${searchSummary}` : dict.dashboard.searchEmpty}
+        </h2>
+        <p {...stylex.props(styles.calloutCopy)}>
+          <Link href="/settings" prefetch={true}>
+            {dict.dashboard.editSearch}
+          </Link>
+        </p>
+      </section>
       {!hasResume ? (
-        <div {...stylex.props(styles.resumeCallout)}>
-          <p {...stylex.props(styles.mediumFg)}>{dict.dashboard.saveToStart}</p>
+        <section aria-labelledby="dashboard-save-start" {...stylex.props(styles.resumeCallout)}>
+          <h2 id="dashboard-save-start" {...stylex.props(styles.mediumFg)}>{dict.dashboard.saveToStart}</h2>
           <p {...stylex.props(styles.calloutCopy)}>{dict.dashboard.saveToStartCopy}</p>
-        </div>
+        </section>
       ) : null}
 
       <div {...stylex.props(styles.stats)} data-tour="stats">
@@ -187,11 +210,11 @@ async function DashboardContent() {
       </div>
 
       {week.length ? (
-        <section className="pipeline-week-panel" data-tour="this-week">
-          <header {...stylex.props(styles.weekHead)}>
+        <section aria-labelledby="dashboard-week-title" data-tour="this-week" {...stylex.props(pipelineStyles.weekPanel)}>
+          <header {...stylex.props(pipelineStyles.weekHead, styles.weekHead)}>
             <div>
-              <p>{dict.dashboard.thisWeek}</p>
-              <h2>{dict.dashboard.weekTitle}</h2>
+              <p {...stylex.props(pipelineStyles.weekKicker)}>{dict.dashboard.thisWeek}</p>
+              <h2 id="dashboard-week-title" {...stylex.props(pipelineStyles.weekTitle)}>{dict.dashboard.weekTitle}</h2>
             </div>
             <Link href="/pipeline" prefetch={true} {...stylex.props(styles.textLink)}>
               {dict.dashboard.openPipeline}
