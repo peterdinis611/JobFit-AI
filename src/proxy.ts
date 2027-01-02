@@ -45,7 +45,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const csp = contentSecurityPolicy(nonce);
+  const csp = contentSecurityPolicy(nonce, {
+    inlineStyles: path === "/email-preview",
+  });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("x-pathname");
   requestHeaders.set("x-pathname", `${path}${request.nextUrl.search}`);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ensureProfile } from "@/lib/auth";
 import { safeAuthNext } from "@/lib/auth-email";
 import { normalizeDisplayName } from "@/lib/normalize";
+import { isRecoveryNext, rejectExpiredPasswordReset } from "@/lib/password-reset";
 import { postAuthPath } from "@/lib/post-auth";
 import { assertRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
@@ -11,7 +12,8 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const requestedNext = url.searchParams.get("next");
-  const fail = new URL("/auth/error", url.origin);
+  const recovery = isRecoveryNext(requestedNext);
+  const fail = new URL(recovery ? "/auth/error?reason=reset" : "/auth/error", url.origin);
 
   try {
     await assertRateLimit(
@@ -37,6 +39,10 @@ export async function GET(request: Request) {
     return NextResponse.redirect(fail);
   }
 
+  if (recovery && (await rejectExpiredPasswordReset(supabase))) {
+    return NextResponse.redirect(fail);
+  }
+
   await ensureProfile(
     data.user.id,
     normalizeDisplayName(
@@ -44,9 +50,11 @@ export async function GET(request: Request) {
     ) || "You",
   );
 
-  const next = requestedNext
-    ? safeAuthNext(requestedNext)
-    : await postAuthPath(data.user.id);
+  const next = recovery
+    ? "/reset-password"
+    : requestedNext
+      ? safeAuthNext(requestedNext)
+      : await postAuthPath(data.user.id);
 
   return NextResponse.redirect(new URL(next, url.origin));
 }

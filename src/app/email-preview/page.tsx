@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 async function EmailPreviewContent() {
   await connection();
   const confirmHtml = await renderEmailPreview("confirm-signup.html");
+  const forgotHtml = await renderEmailPreview("forgot-password.html");
   const resetHtml = await renderEmailPreview("reset-password.html");
 
   return (
@@ -32,6 +33,14 @@ async function EmailPreviewContent() {
             title="Confirm signup email"
             srcDoc={confirmHtml}
             {...stylex.props(styles.iframe, styles.confirm)}
+          />
+        </section>
+        <section {...stylex.props(styles.section)}>
+          <h2 {...stylex.props(styles.sectionTitle)}>Forgot password</h2>
+          <iframe
+            title="Forgot password email"
+            srcDoc={forgotHtml}
+            {...stylex.props(styles.iframe, styles.reset)}
           />
         </section>
         <section {...stylex.props(styles.section)}>

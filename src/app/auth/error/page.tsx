@@ -7,11 +7,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { styles } from "@/styles/app/auth/error/page.stylex";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/auth/error">): Promise<Metadata> {
+  const params = await searchParams;
+  const reset = params.reason === "reset";
   const { dict } = await getRequestI18n();
   return {
-    title: dict.extra.linkExpiredMeta,
-    description: dict.extra.linkExpiredMetaDesc,
+    title: reset ? dict.extra.resetLinkExpiredMeta : dict.extra.linkExpiredMeta,
+    description: reset ? dict.extra.resetLinkExpiredMetaDesc : dict.extra.linkExpiredMetaDesc,
     robots: {
       index: false,
       follow: false,
@@ -19,20 +23,26 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AuthErrorPage() {
+export default function AuthErrorPage({
+  searchParams,
+}: PageProps<"/auth/error">) {
   return (
     <Suspense fallback={null}>
-      <AuthErrorContent />
+      <AuthErrorContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AuthErrorContent() {
+async function AuthErrorContent({
+  searchParams,
+}: Pick<PageProps<"/auth/error">, "searchParams">) {
+  const params = await searchParams;
+  const reset = params.reason === "reset";
   const { dict } = await getRequestI18n();
   return (
     <AuthShell
-      title={dict.extra.linkExpiredTitle}
-      description={dict.extra.linkExpiredDesc}
+      title={reset ? dict.extra.resetLinkExpiredTitle : dict.extra.linkExpiredTitle}
+      description={reset ? dict.extra.resetLinkExpiredDesc : dict.extra.linkExpiredDesc}
       footer={
         <>
           {dict.extra.needAccount}{" "}
@@ -44,15 +54,15 @@ async function AuthErrorContent() {
     >
       <Alert>
         <AlertDescription>
-          {dict.extra.linkExpiredAlert}
+          {reset ? dict.extra.resetLinkExpiredAlert : dict.extra.linkExpiredAlert}
         </AlertDescription>
       </Alert>
       <Link
-        href="/sign-in"
+        href={reset ? "/forgot-password" : "/sign-in"}
         prefetch={true}
         {...stylex.props(styles.action)}
       >
-        {dict.extra.errAuthHome}
+        {reset ? dict.extra.requestReset : dict.extra.errAuthHome}
       </Link>
     </AuthShell>
   );

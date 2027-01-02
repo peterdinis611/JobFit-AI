@@ -44,6 +44,6 @@ export const styles = stylex.create({
     height: "820px",
   },
   reset: {
-    height: "680px",
+    height: "780px",
   },
 });

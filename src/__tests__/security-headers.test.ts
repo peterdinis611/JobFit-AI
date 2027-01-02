@@ -18,6 +18,12 @@ describe("security headers", () => {
     assert.equal(csp.includes("'unsafe-inline'"), false);
   });
 
+  it("allows inline styles only when the email preview asks for them", () => {
+    const csp = contentSecurityPolicy("abc123", { inlineStyles: true });
+    assert.match(csp, /style-src 'self' 'unsafe-inline'/);
+    assert.match(csp, /script-src 'self' 'nonce-abc123' 'strict-dynamic'/);
+  });
+
   it("includes the browser hardening headers", () => {
     const keys = securityHeaders().map((header) => header.key);
     assert.equal(keys.includes("Content-Security-Policy"), true);

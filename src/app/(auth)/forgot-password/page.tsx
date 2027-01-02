@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/password-reset-forms";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getRequestI18n } from "@/lib/i18n/get-locale";
 import { styles } from "@/styles/app/(auth)/forgot-password/page.stylex";
 
@@ -16,20 +17,26 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function ForgotPasswordPage() {
+export default function ForgotPasswordPage({
+  searchParams,
+}: PageProps<"/forgot-password">) {
   return (
     <Suspense fallback={null}>
-      <ForgotPasswordContent />
+      <ForgotPasswordContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ForgotPasswordContent() {
+async function ForgotPasswordContent({
+  searchParams,
+}: Pick<PageProps<"/forgot-password">, "searchParams">) {
+  const params = await searchParams;
+  const expired = params.expired === "1";
   const { dict } = await getRequestI18n();
   return (
     <AuthShell
-      title={dict.auth.forgotTitle}
-      description={dict.auth.forgotDescription}
+      title={expired ? dict.auth.resetExpiredTitle : dict.auth.forgotTitle}
+      description={expired ? dict.auth.resetExpiredDescription : dict.auth.forgotDescription}
       footer={
         <>
           {dict.auth.remembered}{" "}
@@ -39,6 +46,11 @@ async function ForgotPasswordContent() {
         </>
       }
     >
+      {expired ? (
+        <Alert>
+          <AlertDescription>{dict.auth.resetExpiredAlert}</AlertDescription>
+        </Alert>
+      ) : null}
       <ForgotPasswordForm />
     </AuthShell>
   );

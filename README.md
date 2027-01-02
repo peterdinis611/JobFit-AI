@@ -106,8 +106,9 @@ The first dashboard visit starts a workspace tour. **Tour** in the header plays 
 3. Create a private Supabase Storage bucket named `jobfitaibucket`, or set `SUPABASE_RESUME_BUCKET`. Resume files are stored as `{userId}/{resumeId}.pdf`.
 4. In Supabase Auth, set Site URL to `http://localhost:3000` and add `http://localhost:3000/**` plus `http://localhost:3000/auth/callback` to Redirect URLs.
 5. Built-in Supabase mail only sends to team addresses, and only a couple of messages an hour. For real delivery, add custom SMTP under Authentication.
-6. Paste `emails/confirm-signup.html` into the Confirm signup template, and `emails/reset-password.html` into Reset password. Preview them at `/email-preview`.
-7. Start the app:
+6. Paste `emails/confirm-signup.html` into the Confirm signup template, and `emails/reset-password.html` into Reset password. `emails/forgot-password.html` is the same recovery mail with request-focused copy if you prefer that version. Preview them at `/email-preview`.
+7. Reset links expire after 15 minutes. The app rejects a recovery session after that window. Email OTP expiration in Supabase also controls how long confirmation and recovery links stay valid on the server; keep it at 15 minutes or longer if signup confirmation should last more than a quarter hour.
+8. Start the app:
 
 ```bash
 pnpm dev

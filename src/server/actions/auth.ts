@@ -6,6 +6,10 @@ import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { actionClient } from "@/lib/safe-action";
 import { confirmationRedirectUrl, authError, safeAuthNext } from "@/lib/auth-email";
+import {
+  isPasswordResetExpired,
+  PASSWORD_RESET_EXPIRED,
+} from "@/lib/password-reset";
 import { normalizeDisplayName, normalizeEmail } from "@/lib/normalize";
 import { postAuthPath } from "@/lib/post-auth";
 import { assertRateLimits, RATE_LIMITS } from "@/lib/rate-limit";
@@ -151,7 +155,9 @@ export const requestPasswordResetAction = actionClient
       redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
     });
     if (error) throw new Error(authError(error.message, error.code));
-    return { notice: "If that email has an account, a reset link is on the way." };
+    return {
+      notice: "If that email has an account, a reset link is on the way. It expires after 15 minutes.",
+    };
   });
 
 export const updatePasswordAction = actionClient
@@ -165,6 +171,10 @@ export const updatePasswordAction = actionClient
     ]);
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw new Error("Open the reset link again, then set a new password.");
+    if (isPasswordResetExpired(data.user.recovery_sent_at)) {
+      await supabase.auth.signOut();
+      throw new Error(PASSWORD_RESET_EXPIRED);
+    }
     const { error } = await supabase.auth.updateUser({ password: parsedInput.password });
     if (error) throw new Error(authError(error.message, error.code));
     redirect(await postAuthPath(data.user.id));

@@ -10,7 +10,10 @@ function supabaseConnectSrc() {
   }
 }
 
-export function contentSecurityPolicy(nonce?: string) {
+export function contentSecurityPolicy(
+  nonce?: string,
+  options?: { inlineStyles?: boolean },
+) {
   const scriptSrc = [
     "'self'",
     nonce ? `'nonce-${nonce}'` : "",
@@ -19,7 +22,11 @@ export function contentSecurityPolicy(nonce?: string) {
     isDev ? "'unsafe-eval'" : "",
   ];
 
-  const styleSrc = nonce ? ["'self'", `'nonce-${nonce}'`] : ["'self'"];
+  const styleSrc = options?.inlineStyles
+    ? ["'self'", "'unsafe-inline'"]
+    : nonce
+      ? ["'self'", `'nonce-${nonce}'`]
+      : ["'self'"];
 
   return [
     "default-src 'self'",

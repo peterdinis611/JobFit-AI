@@ -13,6 +13,7 @@ describe("auth next path", () => {
     assert.equal(safeAuthNext("https://evil.example"), "/dashboard");
     assert.equal(safeAuthNext("//evil.example"), "/dashboard");
     assert.equal(safeAuthNext("/sign-in"), "/dashboard");
+    assert.equal(safeAuthNext("/reset-password"), "/dashboard");
     assert.equal(safeAuthNext("/401?next=/admin"), "/dashboard");
     assert.equal(safeAuthNext("/\\evil.example"), "/dashboard");
     assert.equal(safeAuthNext("/\\/evil.example"), "/dashboard");
