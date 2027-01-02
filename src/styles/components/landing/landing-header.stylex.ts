@@ -60,7 +60,10 @@ export const styles = stylex.create({
     color: color.foreground,
   },
   account: {
-    display: "inline-flex",
+    display: {
+      default: "none",
+      "@media (min-width: 768px)": "inline-flex",
+    },
     height: "2.75rem",
     alignItems: "center",
     borderRadius: radius.xl,

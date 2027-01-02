@@ -8,9 +8,11 @@ jobfitAI compares a saved resume with a job opening and tells you whether they f
 
 ### Landing
 
-The public page explains the three steps: save a resume, import or paste an opening, then read the fit. The sample on this page is not a real resume.
+The public page explains the three steps: save a resume, import or paste an opening, then read the fit. The sample on this page is not a real resume. The header switches English, Slovak, and Czech.
 
 ![Full landing page with the sample fit](docs/screenshots/landing-full.png)
+
+![Language menu on the landing header](docs/screenshots/language-menu.png)
 
 Light and dark themes use the same layout. The theme control sits in the header.
 
@@ -24,25 +26,45 @@ On a smaller screen the same page stacks the resume and opening fields, and the 
 
 ### Accounts
 
-Sign in, create an account, or request a reset link. After sign-out the app returns to the home page.
+Sign in, create an account, or request a reset link. Reset links expire after 15 minutes. After sign-out the app returns to the home page.
 
 ![Sign in](docs/screenshots/sign-in.png)
+
+![Sign in in dark mode](docs/screenshots/sign-in-dark.png)
 
 ![Create account](docs/screenshots/sign-up.png)
 
 ![Forgot password](docs/screenshots/forgot-password.png)
 
+![Reset password](docs/screenshots/reset-password.png)
+
+![Expired reset link](docs/screenshots/reset-expired.png)
+
+![Auth error after a failed reset link](docs/screenshots/auth-error.png)
+
+### Email templates
+
+Local preview of the confirm-signup, forgot-password, and reset-password messages. Sample addresses only.
+
+![Auth email templates](docs/screenshots/email-preview.png)
+
 ### Status pages
 
-Missing pages, rate limits, and server errors use the same card. Each one can retry or go back home.
+Missing pages, signed-out workspace visits, rate limits, and service errors use the same card. Each one can retry or go back home.
 
 ![Not found](docs/screenshots/not-found.png)
+
+![Sign in required](docs/screenshots/unauthorized.png)
 
 ![Too many requests](docs/screenshots/too-many-requests.png)
 
 ![Server error](docs/screenshots/server-error.png)
 
 ![Server error in dark mode](docs/screenshots/server-error-dark.png)
+
+![Upstream service failed](docs/screenshots/bad-gateway.png)
+
+![Workspace temporarily unavailable](docs/screenshots/unavailable.png)
 
 ### Legal pages
 
